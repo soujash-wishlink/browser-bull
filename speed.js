@@ -5,6 +5,11 @@ const MAX_MS = 6000; // Each direction stops after this time.
 const WARMUP_MS = 1000; // Slow start, left out of the result of a long run.
 const DOWNLOAD_BYTES = 25_000_000; // Per stream, so 100 MB at most.
 const UPLOAD_BYTES = 10_000_000; // Per stream, so 40 MB at most.
+const SAMPLE_BYTES = 2_000_000; // The light check for the label on pages.
+const SAMPLE_WARMUP_BYTES = 500_000;
+const SAMPLE_MAX_MS = 5000;
+const FRESH_MS = 5 * 60_000;
+const RETRY_MS = 60_000; // After a failed check.
 
 export function toMbps(bytes, ms) {
   return ms > 0 ? (bytes * 8) / 1000 / ms : 0;
@@ -43,6 +48,43 @@ export function createMeter(start) {
       return toMbps(bytes, last - start);
     },
   };
+}
+
+export function isStale(speed, now) {
+  if (!speed) return true;
+  return now - speed.time >= (speed.mbps === null ? RETRY_MS : FRESH_MS);
+}
+
+// A light estimate from one small download. The first part is slower while the
+// connection speeds up, so it is left out when the download gets past it.
+export async function measureSample() {
+  const signal = AbortSignal.timeout(SAMPLE_MAX_MS);
+  const response = await fetch(`${HOST}/__down?bytes=${SAMPLE_BYTES}`, {
+    cache: "no-store",
+    credentials: "omit",
+    signal,
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const reader = response.body.getReader();
+  const start = performance.now();
+  let bytes = 0;
+  let last = start;
+  let warm = { bytes: 0, time: start };
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      last = performance.now();
+      if (warm.bytes === 0 && bytes >= SAMPLE_WARMUP_BYTES) warm = { bytes, time: last };
+    }
+  } catch (error) {
+    if (!signal.aborted) throw error; // On a slow line, use what arrived in time.
+  }
+  const mbps =
+    toMbps(bytes - warm.bytes, last - warm.time) || toMbps(bytes, last - start);
+  if (mbps === 0) throw new Error("No data was transferred");
+  return mbps;
 }
 
 export async function measurePing() {

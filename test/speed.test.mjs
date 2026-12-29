@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createMeter, formatBadge, formatMbps, median, toMbps } from "../speed.js";
+import { createMeter, formatBadge, formatMbps, isStale, median, toMbps } from "../speed.js";
 
 test("converts bytes and milliseconds to Mbps", () => {
   assert.equal(toMbps(12_500_000, 1000), 100);
@@ -31,4 +31,12 @@ test("uses the whole of a short run", () => {
   const meter = createMeter(0);
   meter.add(6_250_000, 500);
   assert.equal(meter.mbps(), 100);
+});
+
+test("checks again after 5 minutes, or 1 minute after a failure", () => {
+  assert.equal(isStale(undefined, 0), true);
+  assert.equal(isStale({ mbps: 50, time: 0 }, 299_999), false);
+  assert.equal(isStale({ mbps: 50, time: 0 }, 300_000), true);
+  assert.equal(isStale({ mbps: null, time: 0 }, 59_999), false);
+  assert.equal(isStale({ mbps: null, time: 0 }, 60_000), true);
 });
