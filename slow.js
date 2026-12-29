@@ -50,6 +50,13 @@ function showBadge(tabId, choice) {
   if (choice) chrome.action.setBadgeBackgroundColor({ tabId, color: COLOR }).catch(() => {});
 }
 
+// Puts the badge back after another tool used it for a moment.
+export async function restoreBadge(tabId) {
+  const { [tabId]: choice } = await getTabs();
+  showBadge(tabId, choice);
+  return Boolean(choice);
+}
+
 const describe = (choice) => {
   if (choice === "fail") return "API calls of this tab fail now";
   return choice ? `API calls of this tab wait ${choice} sec` : "API calls are normal again";

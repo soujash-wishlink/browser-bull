@@ -1,7 +1,9 @@
+import { aiKey } from "./keys.js";
 import { hasVideo, videoTitle } from "./page-video.js";
 import { createPeek } from "./peek.js";
 import { createRange } from "./range.js";
 import { findBest, formatKind, formatSize } from "./size.js";
+import { setUpAiRow } from "./popup-ai.js";
 import { setUpSlowRow } from "./popup-slow.js";
 import { runSpeedTest } from "./speedtest.js";
 import { formatLeft } from "./time-left.js";
@@ -22,6 +24,7 @@ const peek = createPeek(page);
 const working = new Set(); // The names of the rows that save now.
 const canPeek = () => working.size === 0;
 
+setUpAiRow(page);
 setUpSlowRow(page);
 
 // A row for a task that the background worker runs. Its one button starts the
@@ -173,12 +176,13 @@ const KEYS = {
   screenshot: "Screenshot",
   "search-tabs": "Search tabs",
   "close-duplicates": "Close duplicates",
+  "copy-for-ai": "Copy for AI",
 };
-chrome.commands.getAll().then((commands) => {
+Promise.all([chrome.commands.getAll(), aiKey()]).then(([commands, fixedKey]) => {
   for (const [name, label] of Object.entries(KEYS)) {
     const { shortcut } = commands.find((command) => command.name === name) ?? {};
     const key = document.createElement("kbd");
-    key.textContent = shortcut || "–";
+    key.textContent = shortcut || (name === "copy-for-ai" ? fixedKey : "–");
     const item = document.createElement("span");
     item.className = "key";
     item.append(key, label);

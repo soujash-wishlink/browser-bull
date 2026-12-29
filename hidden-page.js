@@ -10,7 +10,7 @@ const jobs = {
     document.addEventListener(
       "copy",
       (event) => {
-        event.clipboardData.setData("text/html", html);
+        if (html) event.clipboardData.setData("text/html", html);
         event.clipboardData.setData("text/plain", text);
         event.preventDefault();
       },

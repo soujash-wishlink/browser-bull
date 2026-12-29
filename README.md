@@ -18,6 +18,9 @@ toolbar icon.
   windows. Type a few letters of the title or the address, choose with the arrow
   keys, and press Enter to go to the tab. Before you type, the last used tabs are
   at the top.
+- **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy** next to
+  **Copy for AI**, to copy what is on the screen as short text. Paste it into any AI chat
+  instead of a screenshot. See [Copy for AI](#copy-for-ai).
 - **Press Option with `>` or `<`** (Alt on Windows and Linux) to play the video on the
   page faster or slower, from 0.25x to 3x. **Option+0** is the normal speed. The
   speed stays for the next videos on the same page. These keys do nothing while you
@@ -58,6 +61,27 @@ Nothing leaves the computer.
 - It saves the first 30,000 pixels of a very long page. On a Retina screen, a page
   longer than about 16,000 pixels gets a smaller picture.
 - Pictures that load late are loaded first, which can use some data.
+
+## Copy for AI
+
+Enhanced Browser describes the part of the page that you see: headings, text, links,
+buttons, fields and images, with the address, the last thing that you clicked and the
+text that you selected. It does this on your computer, without an AI and without the
+internet.
+
+- It never copies what you typed. A field is only "empty" or "filled in". A checkbox
+  is "on" or "off", and a dropdown shows only its label.
+- Secret values in the address, such as a token or an email address, become `…`.
+- All other text on the screen is copied, also the title and names or numbers that the
+  page shows. Read it before you paste it.
+- It says what is on the page, not how it looks. For a question about the design, use a
+  screenshot.
+- It remembers the name of the last button, field or link that you clicked in each tab,
+  in memory only. It forgets it when you close the tab or Chrome.
+- The number of tokens is an estimate: one for each 3 characters.
+- Chrome lets an extension suggest only four shortcuts, so this key works in the page
+  itself, also while you type. It does nothing on Chrome's own pages. You can also set
+  a key for it in Chrome.
 
 ## Videos that yt-dlp does not find
 
@@ -199,11 +223,11 @@ The number is the average of the last 3 seconds, and it updates every second.
 
 - **Read and change all your data on all websites:** Chrome needs this to show
   the size of each response. The extension also uses it for the title
-  and address of the page, for screenshots, and for short messages such as
-  "Copied". To protect your work, it
+  and address of the page, for screenshots, for Copy for AI, to remember the last button, field or link that
+  you clicked, and for short messages such as "Copied". To protect your work, it
   checks in each page if you typed something, and keeps only yes or no. It does
   not send page content anywhere.
-- **Modify data you copy and paste:** to copy the title as a link.
+- **Modify data you copy and paste:** to copy the title as a link, and the page as text.
 - **Manage your downloads:** to see the progress of file downloads, and to
   save screenshots.
 - **Communicate with cooperating native applications:** to start the helper when

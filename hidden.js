@@ -12,7 +12,7 @@ function update() {
       await chrome.offscreen.createDocument({
         url: "hidden.html",
         reasons: ["CLIPBOARD", "BLOBS"],
-        justification: "Copy title links, and join the parts of a screenshot.",
+        justification: "Copy title links and page text, and join the parts of a screenshot.",
       });
     } else if (users === 0 && open) await chrome.offscreen.closeDocument();
   });

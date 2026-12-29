@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Enhanced Browser",
-  "version": "0.35.0",
-  "description": "Internet speed on the icon, video downloads, recording, speed keys and floating video, page screenshots, tab search and duplicate tab cleanup.",
+  "version": "0.36.0",
+  "description": "Internet speed on the icon, video downloads, recording, speed keys and floating video, page screenshots, page text for AI chats, tab search and duplicate tab cleanup.",
   "minimum_chrome_version": "127",
   "icons": {
     "16": "icons/icon-16.png",
@@ -36,7 +36,8 @@
       "js": [
         "work.js",
         "video-speed.js",
-        "float.js"
+        "float.js",
+        "page-text.js"
       ],
       "all_frames": true,
       "match_origin_as_fallback": true,
@@ -71,6 +72,9 @@
         "default": "Alt+T"
       },
       "description": "Search open tabs"
+    },
+    "copy-for-ai": {
+      "description": "Copy what is on the screen as text for an AI chat"
     }
   }
 }
