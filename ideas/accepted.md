@@ -15,7 +15,7 @@ Tried, useful and kept.
 - **Close duplicates:** `Option+W` closes stale copies of a page in this window, and never one with your work.
 - **Tab search:** `Option+T`, a few letters and Enter go to any open tab.
 - **Calm icon:** a grey number, and only while something loads.
-- **Video title in the panel:** shows the title, and dims the row where no video is seen.
+- **Video title in the panel:** shows the title at the top, and dims the row where no video is seen.
 - **Large speed test result:** download as one large number, with upload and ping small below it.
 - **Keys in the panel:** the four shortcuts at the bottom.
 - **One message style:** the same small dark message everywhere, with a soft fade.
@@ -33,3 +33,6 @@ Tried, useful and kept.
 - **Slider for a part:** two handles for the start and the end, together with the typed times.
 - **Check button:** it looks up the qualities and sizes. A click on a quality selects it, and **Save** below starts.
 - **Preview while you slide:** the video on the page follows the handles and plays the part, and goes back at the end. **Reset** selects the whole video again.
+- **Best quality first:** 1080p, or the best one below it, is selected at the start.
+- **Clear finish:** a tick and **Open** when a video is saved.
+- **Shorter keys area:** one **Shortcuts** line that opens with a click.

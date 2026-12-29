@@ -2,10 +2,7 @@ body { width: 336px; padding: 4px 20px; }
 h2 { font-size: 14px; font-weight: 500; }
 section { padding: 14px 0; }
 section + section { border-top: 1px solid var(--line); }
-#preview { display: flex; align-items: center; gap: 12px; }
-#preview canvas { flex-shrink: 0; width: 112px; height: 63px; border-radius: 8px; background: var(--fill); }
-#preview h2 { display: -webkit-box; overflow: hidden; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-#preview p { margin-top: 2px; }
+#title h2 { display: -webkit-box; overflow: hidden; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .row { display: flex; align-items: center; gap: 12px; }
 .text { flex: 1; min-width: 0; }
 .text p { overflow: hidden; color: var(--quiet); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }

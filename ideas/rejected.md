@@ -12,3 +12,4 @@ Tried or considered, and not kept.
 - **Sound button:** a note button next to **Save**. It looked like a second button for the same thing. Replaced by **Sound** in the list after **Save**.
 - **Done notice:** a Mac notification when a long download was finished. Not needed.
 - **Dark red:** the first colour of the icon and the panel. Too strong. Replaced by a calm blue.
+- **Picture of the video:** a small picture at the top of the panel. Not useful, because the video is already on the page. The title stays.
