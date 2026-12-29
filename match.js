@@ -45,3 +45,28 @@ export function searchTabs(tabs, query) {
     .sort((a, b) => b.score - a.score || (b.tab.lastAccessed ?? 0) - (a.tab.lastAccessed ?? 0))
     .map(({ tab }) => tab);
 }
+
+// Splits a text into parts, and marks the letters that a word of the query found.
+export function markMatches(text, query) {
+  const letters = [...text];
+  const starts = []; // For each letter, its place in the plain text.
+  let whole = "";
+  for (const letter of letters) {
+    starts.push(whole.length);
+    whole += plain(letter);
+  }
+  const marked = letters.map(() => false);
+  for (const word of plain(query).split(/\s+/).filter(Boolean)) {
+    const at = whole.indexOf(word);
+    if (at < 0) continue;
+    for (let i = 0; i < letters.length; i++) {
+      if (starts[i] >= at && starts[i] < at + word.length) marked[i] = true;
+    }
+  }
+  const parts = [];
+  letters.forEach((letter, i) => {
+    if (parts.at(-1)?.match === marked[i]) parts.at(-1).text += letter;
+    else parts.push({ text: letter, match: marked[i] });
+  });
+  return parts;
+}

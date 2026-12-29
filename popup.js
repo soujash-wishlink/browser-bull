@@ -1,3 +1,4 @@
+import { hasVideo, videoTitle } from "./page-video.js";
 import { runSpeedTest } from "./speedtest.js";
 
 const byId = (id) => document.getElementById(id);
@@ -12,7 +13,7 @@ const page = chrome.tabs
 
 // A row for a task that the background worker runs. Its one button starts the
 // task, cancels it, or shows the saved file.
-function createRow(name, startLabel, notHere) {
+function createRow(name, startLabel, notHere, hintFor) {
   const button = byId(name);
   const line = byId(`${name}-status`);
   const progress = byId(`${name}-progress`);
@@ -32,17 +33,48 @@ function createRow(name, startLabel, notHere) {
     button.disabled = action === "start" && !web;
     button.textContent = { start: startLabel, cancel: "Cancel", show: "Show" }[action];
     button.title = action === "show" ? "Show in Finder" : "";
-    if (running || (here && web)) line.textContent = text;
-    else line.textContent = web ? "Saves to Downloads" : notHere;
-    line.title = (action === "show" && file) || "";
+    const hint = web ? await hintFor(current) : { text: notHere, likely: false };
+    const own = running || (here && web);
+    line.textContent = own ? text : hint.text;
+    line.title = action === "show" ? (file ?? "") : line.textContent;
+    byId(`${name}-row`).classList.toggle("unlikely", !own && !hint.likely);
     progress.hidden = !running;
     progress.value = percent ?? 0;
   };
 }
 
-const rows = { video: createRow("video", "Save", "No video on this page") };
+let videoHint = null; // The page is asked once.
+
+function getVideoHint({ id, title }) {
+  videoHint ??= hasVideo(id).then((likely) => ({
+    likely,
+    text: (likely && videoTitle(title)) || (likely ? "Saves to Downloads" : "No video seen here"),
+  }));
+  return videoHint;
+}
+
+const rows = { video: createRow("video", "Save", "No video on this page", getVideoHint) };
 for (const show of Object.values(rows)) show({ url: null }); // Nothing is saved yet.
 port.onMessage.addListener(({ name, state }) => rows[name](state));
+
+// The keys that are set in Chrome now, with short names.
+const KEYS = {
+  "copy-title": "Copy title",
+  screenshot: "Screenshot",
+  "search-tabs": "Search tabs",
+  "close-duplicates": "Close duplicates",
+};
+chrome.commands.getAll().then((commands) => {
+  for (const [name, label] of Object.entries(KEYS)) {
+    const { shortcut } = commands.find((command) => command.name === name) ?? {};
+    const key = document.createElement("kbd");
+    key.textContent = shortcut || "–";
+    const item = document.createElement("span");
+    item.className = "key";
+    item.append(key, label);
+    byId("shortcuts").append(item);
+  }
+});
 
 byId("shortcuts").addEventListener("click", async () => {
   await chrome.tabs.create({ url: chrome.runtime.getURL("shortcuts.html") });

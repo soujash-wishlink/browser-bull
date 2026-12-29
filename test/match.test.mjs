@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { searchTabs, shortAddress, siteName } from "../match.js";
+import { markMatches, searchTabs, shortAddress, siteName } from "../match.js";
 
 const tab = (title, url, lastAccessed = 0) => ({ title, url, lastAccessed });
 const titles = (tabs, query) => searchTabs(tabs, query).map(({ title }) => title);
@@ -35,4 +35,13 @@ test("makes short addresses", () => {
   assert.equal(shortAddress(""), "");
   assert.equal(siteName("https://www.a.com/b/c"), "a.com");
   assert.equal(siteName("chrome://settings/help"), "chrome://settings/help");
+});
+
+test("marks the letters that were found", () => {
+  const show = (text, query) => markMatches(text, query).map(({ text, match }) => (match ? `[${text}]` : text)).join("");
+  assert.equal(show("Café menu", "cafe"), "[Café] menu");
+  assert.equal(show("Fix login", "log fi"), "[Fi]x [log]in");
+  assert.equal(show("😀 Docs", "do"), "😀 [Do]cs");
+  assert.equal(show("Docs", "x"), "Docs");
+  assert.equal(show("Docs", ""), "Docs");
 });

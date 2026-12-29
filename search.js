@@ -1,4 +1,4 @@
-import { searchTabs, siteName } from "./match.js";
+import { markMatches, searchTabs, siteName } from "./match.js";
 
 const query = document.getElementById("query");
 const list = document.getElementById("list");
@@ -21,6 +21,14 @@ function iconOf({ url }) {
   return icon.href;
 }
 
+function fill(element, text) {
+  for (const { text: part, match } of markMatches(text, query.value)) {
+    const piece = match ? document.createElement("b") : document.createTextNode("");
+    piece.textContent = part;
+    element.append(piece);
+  }
+}
+
 function createItem(tab, index) {
   const item = document.createElement("li");
   item.id = `tab-${index}`;
@@ -30,10 +38,10 @@ function createItem(tab, index) {
   icon.alt = "";
   const title = document.createElement("span");
   title.className = "title";
-  title.textContent = tab.title || tab.url;
+  fill(title, tab.title || tab.url);
   const address = document.createElement("span");
   address.className = "address";
-  address.textContent = siteName(tab.url);
+  fill(address, siteName(tab.url));
   item.append(icon, title, address);
   item.title = tab.url;
   item.addEventListener("mousemove", () => index !== selected && select(index));

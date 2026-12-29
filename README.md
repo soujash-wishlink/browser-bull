@@ -18,8 +18,8 @@ toolbar icon.
   windows. Type a few letters of the title or the address, choose with the arrow
   keys, and press Enter to go to the tab. Before you type, the last used tabs are
   at the top.
-- **Keyboard shortcuts**, at the bottom of the panel, opens a page with all the
-  shortcuts. You can change them in Chrome from there.
+- **The keys** are at the bottom of the panel. Click them to open a page where you
+  can change them.
 
 To keep the icon visible, click the puzzle icon in the Chrome toolbar, then the
 pin next to Browser Bull.

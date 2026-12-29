@@ -17,14 +17,13 @@
         </div>
         <button id="start" type="button">Start</button>
       </div>
-      <dl id="results" hidden>
-        <div><dt>Down</dt><dd><b id="download">–</b> Mbps</dd></div>
-        <div><dt>Up</dt><dd><b id="upload">–</b> Mbps</dd></div>
-        <div><dt>Ping</dt><dd><b id="ping">–</b> ms</dd></div>
-      </dl>
+      <div id="results" hidden>
+        <p class="big"><b id="download">–</b> Mbps</p>
+        <p class="small">Up <b id="upload">–</b> Mbps<span></span>Ping <b id="ping">–</b> ms</p>
+      </div>
     </section>
 
-    <section>
+    <section id="video-row">
       <div class="row">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>
         <div class="text">
@@ -36,7 +35,7 @@
       <progress id="video-progress" max="100" aria-label="Video download" hidden></progress>
     </section>
 
-    <footer><button id="shortcuts" type="button">Keyboard shortcuts</button></footer>
+    <button id="shortcuts" type="button" title="See and change the keys"></button>
     <script type="module" src="popup.js"></script>
   </body>
 </html>

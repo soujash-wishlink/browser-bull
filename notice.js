@@ -38,5 +38,12 @@ function notice(text) {
   label.textContent = text;
   root.append(label);
   document.documentElement.append(host);
-  setTimeout(() => host.remove(), 1600);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const away = { opacity: 0, transform: still ? "none" : "translateY(8px)" };
+  const fade = { duration: 200, easing: "ease-out" };
+  label.animate([away, { opacity: 1, transform: "none" }], fade);
+  setTimeout(() => {
+    label.animate([{ opacity: 1, transform: "none" }, away], { ...fade, fill: "forwards" }).onfinish =
+      () => host.remove();
+  }, Math.min(3000, Math.max(1600, text.length * 55))); // A longer message stays longer.
 }
