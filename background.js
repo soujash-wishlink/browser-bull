@@ -90,7 +90,7 @@ function startVideo(url) {
     if (helper !== port) return;
     if (error) setVideo({ ...video, result: error });
     else if (file) setVideo({ ...video, result: `Saved to Downloads: ${file}` });
-    else setVideo({ ...video, text: `Downloading ${part}: ${Math.floor(percent)}%` });
+    else setVideo({ ...video, percent, text: `Downloading ${part}: ${Math.floor(percent)}%` });
   });
   port.onDisconnect.addListener(() => {
     const message = chrome.runtime.lastError?.message ?? "";
@@ -129,7 +129,7 @@ chrome.runtime.onConnect.addListener((port) => {
 });
 
 function setUp() {
-  chrome.action.setBadgeBackgroundColor({ color: "#b3261e" });
+  chrome.action.setBadgeBackgroundColor({ color: "#7a1e24" });
   chrome.action.setBadgeTextColor({ color: "#ffffff" });
   tick();
 }

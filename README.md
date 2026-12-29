@@ -62,7 +62,7 @@ The number is the average of the last 3 seconds, and it updates every second.
 - **Manage your downloads:** to see the progress of file downloads.
 
 - **Communicate with cooperating native applications:** to start the helper when
-  you click Download.
+  you click Save.
 
 ## Test
 

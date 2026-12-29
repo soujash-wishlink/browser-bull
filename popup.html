@@ -6,35 +6,38 @@
     <link rel="stylesheet" href="popup.css">
   </head>
   <body>
-    <header class="row">
-      <img src="icons/icon-48.png" width="24" height="24" alt="">
-      <h1>Browser Bull</h1>
+    <header>
+      <h1>Current speed</h1>
+      <p id="now"><b id="now-value">0</b> <span id="now-unit">Mbps</span></p>
     </header>
+
     <!-- Each tool is one section. -->
-    <section class="row">
-      <h2>Current speed</h2>
-      <span id="now">0 Mbps</span>
-    </section>
     <section>
       <div class="row">
-        <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17.5a8.5 8.5 0 1 1 15 0M12 13.5l4-4.5"/></svg>
+        <div class="text">
           <h2>Speed test</h2>
-          <p id="status" class="note" role="status">Uses up to 60 MB of data</p>
+          <p id="status" role="status">Uses up to 60 MB</p>
         </div>
         <button id="start" type="button">Start</button>
       </div>
-      <div id="results" class="row" hidden>
-        <p><b id="download">–</b>Mbps down</p>
-        <p><b id="upload">–</b>Mbps up</p>
-        <p><b id="ping">–</b>ms ping</p>
-      </div>
+      <dl id="results" hidden>
+        <div><dt>Down</dt><dd><b id="download">–</b> Mbps</dd></div>
+        <div><dt>Up</dt><dd><b id="upload">–</b> Mbps</dd></div>
+        <div><dt>Ping</dt><dd><b id="ping">–</b> ms</dd></div>
+      </dl>
     </section>
-    <section class="row">
-      <div class="grow">
-        <h2>Download video</h2>
-        <p id="video-status" class="note" role="status">Saves the video on this page</p>
+
+    <section>
+      <div class="row">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>
+        <div class="text">
+          <h2>Download video</h2>
+          <p id="video-status" role="status">Saves to Downloads</p>
+        </div>
+        <button id="video" type="button">Save</button>
       </div>
-      <button id="video" type="button">Download</button>
+      <progress id="video-progress" max="100" aria-label="Video download" hidden></progress>
     </section>
     <script type="module" src="popup.js"></script>
   </body>

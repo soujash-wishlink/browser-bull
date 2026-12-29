@@ -3,18 +3,24 @@ import { runSpeedTest } from "./speedtest.js";
 const byId = (id) => document.getElementById(id);
 const start = byId("start");
 const status = byId("status");
-const NOTE = "Uses up to 60 MB of data";
+const NOTE = "Uses up to 60 MB";
 
 const port = chrome.runtime.connect();
 const video = byId("video");
 let downloading = false;
 
 port.onMessage.addListener((message) => {
-  if (message.now) byId("now").textContent = message.now;
+  if (message.now) {
+    const [value, unit] = message.now.split(" ");
+    byId("now-value").textContent = value;
+    byId("now-unit").textContent = unit;
+  }
   if (message.video) {
     downloading = message.video.running;
-    video.textContent = downloading ? "Cancel" : "Download";
+    video.textContent = downloading ? "Cancel" : "Save";
     byId("video-status").textContent = message.video.text;
+    byId("video-progress").hidden = !downloading;
+    byId("video-progress").value = message.video.percent ?? 0;
   }
 });
 
@@ -50,6 +56,6 @@ start.addEventListener("click", async () => {
     else status.textContent = "The test failed. Try again.";
   } finally {
     start.disabled = false;
-    start.textContent = "Start again";
+    start.textContent = "Again";
   }
 });
