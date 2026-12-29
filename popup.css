@@ -1,4 +1,4 @@
-body { width: 304px; padding: 4px 20px; }
+body { width: 336px; padding: 4px 20px; }
 h2 { font-size: 14px; font-weight: 500; }
 section { padding: 14px 0; }
 section + section { border-top: 1px solid var(--line); }
@@ -15,14 +15,16 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.icon { display: grid; place-items: center; width: 32px; min-width: 0; height: 32px; margin-right: -6px; padding: 0; }
+.icon svg { width: 17px; height: 17px; stroke: currentColor; }
 #results { margin: 8px 0 0 34px; color: var(--quiet); }
 .big { font-size: 15px; }
 .big b { color: var(--ink); font-size: 48px; font-weight: 300; letter-spacing: -0.04em; line-height: 1.15; }
 .small { font-size: 12px; }
 .small b { color: var(--ink); font-weight: 500; }
 .small span { display: inline-block; width: 14px; }
-#video-row svg, #video-row .text { transition: opacity 0.2s; }
-#video-row.unlikely svg, #video-row.unlikely .text { opacity: 0.5; }
+#video-row .row > svg, #video-row .text { transition: opacity 0.2s; }
+#video-row.unlikely .row > svg, #video-row.unlikely .text { opacity: 0.5; }
 #video-choices { display: flex; gap: 6px; margin: 12px 0 0 34px; }
 #video-choices button { flex: 1; min-width: 0; padding: 7px 4px; border-radius: 10px; line-height: 1.3; }
 #video-choices span { display: block; color: var(--quiet); font-size: 11px; font-weight: 400; }

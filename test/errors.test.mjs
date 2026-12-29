@@ -33,6 +33,7 @@ const CASES = {
   ],
   "Your disk is full": ["unable to write data: [Errno 28] No space left on device"],
   "Video moved or deleted": ["The video was moved or deleted."],
+  "This video has no sound": ["Postprocessing: WARNING: unable to obtain file audio codec with ffprobe"],
   "Nothing saved": ["No size was chosen."],
   "Download failed": ["Something else"],
 };

@@ -1,5 +1,5 @@
 import { hasVideo, videoTitle } from "./page-video.js";
-import { formatSide, formatSize } from "./size.js";
+import { formatKind, formatSize } from "./size.js";
 import { runSpeedTest } from "./speedtest.js";
 
 const byId = (id) => document.getElementById(id);
@@ -18,8 +18,12 @@ function createRow(name, startLabel, notHere, hintFor) {
   const button = byId(name);
   const line = byId(`${name}-status`);
   const progress = byId(`${name}-progress`);
+  const sound = byId(`${name}-sound`);
   let action = "start";
 
+  sound.addEventListener("click", async () => {
+    port.postMessage({ name, action: "start", tab: await page, sound: true });
+  });
   button.addEventListener("click", async () => {
     port.postMessage({ name, action, tab: await page });
   });
@@ -34,7 +38,7 @@ function createRow(name, startLabel, notHere, hintFor) {
         pick.type = "button";
         const size = document.createElement("span");
         size.textContent = formatSize(item);
-        pick.append(formatSide(item), size);
+        pick.append(formatKind(item), size);
         pick.addEventListener("click", () => port.postMessage({ name, action: "choose", choice }));
         return pick;
       }),
@@ -50,6 +54,7 @@ function createRow(name, startLabel, notHere, hintFor) {
     action = running ? "cancel" : id && here ? "show" : "start";
     button.disabled = action === "start" && !web;
     button.textContent = { start: startLabel, cancel: "Cancel", show: "Show" }[action];
+    sound.hidden = running || !web;
     button.title = action === "show" ? "Show in Finder" : "";
     const hint = web ? await hintFor(current) : { text: notHere, likely: false };
     const own = running || (here && web);

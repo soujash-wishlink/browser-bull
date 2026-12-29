@@ -77,9 +77,11 @@ program. It runs [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 
 When you click **Save**, Browser Bull looks up the video. If it is larger than
 25 MB, it shows the size of each quality, up to 1080p, and you choose one. A
-smaller video is saved at once. The sizes are
-estimates. The lookup uses a
-little data, and it runs only after you click **Save**.
+smaller video is saved at once. The sizes are estimates. The lookup uses a little
+data, and it runs only after you click **Save**.
+
+To save only the sound, as M4A, click the note button next to **Save**, or choose
+**Sound** in the list of sizes.
 
 Videos go to your Downloads folder, as MP4. When a download is finished, the
 button changes to **Show**, which opens the video in Finder.

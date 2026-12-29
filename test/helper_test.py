@@ -35,6 +35,12 @@ class HelperTest(unittest.TestCase):
             order = command[command.index("--format-sort") + 1]
             self.assertTrue(order.startswith(start), order)
 
+    def test_saves_only_the_sound(self):
+        config = {"yt_dlp": "/bin/yt-dlp", "folder": "/tmp"}
+        command = helper.save_command(config, "/tmp/video.json", helper.SOUND)
+        self.assertIn("--extract-audio", command)
+        self.assertNotIn("--remux-video", command)
+
     def test_reads_sizes(self):
         self.assertEqual(helper.parse_size("SIZE 1920 1080 5000 NA NA NA"), (1080, 5000, True))
         self.assertEqual(helper.parse_size("SIZE 720 1280 NA 4000 NA NA"), (720, 4000, False))

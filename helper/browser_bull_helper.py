@@ -5,7 +5,8 @@ Chrome starts this program (native messaging) and only for the extension id in
 the host file that install.py writes. It accepts these messages:
 
   {"url": "...", "choose": true}  look up the video on this page, and answer
-                                  with {"choices": [{"size", "exact", "side"}]}
+                                  with {"choices": [{"size", "exact", "side", "sound"}]}
+  {"url": "...", "choose": true, "sound": true}  the same, for the sound only
   {"choice": 0}                   save the video with this choice
   {"url": "..."}                  save the best quality without a question
   {"show": "..."}                 show the last saved video in Finder, by the id
@@ -31,6 +32,7 @@ MAX_URL_LENGTH = 2048
 CHOICE_SECONDS = 600  # The addresses of a video work only for some time.
 # The qualities to offer: the best one (H.264, so 1080p at most), and smaller ones.
 LIMITS = (None, 720, 480)
+SOUND = "sound"  # Instead of a limit: no picture, saved as M4A.
 HERE = os.path.dirname(os.path.abspath(__file__))
 SAVED = os.path.join(HERE, "saved.json")  # The id and path of the last video.
 
@@ -52,7 +54,7 @@ def check_url(value):
 def base_command(config, limit=None):
     # H.264 and AAC in MP4 play in every Mac app.
     order = "vcodec:h264,lang,quality,res,fps,hdr:12,acodec:aac"
-    if limit:
+    if isinstance(limit, int):
         order = "res:{},{}".format(limit, order)
     command = [
         config["yt_dlp"],
@@ -60,10 +62,21 @@ def base_command(config, limit=None):
         "--no-playlist",
         "--playlist-items", "1",
         "--match-filters", "!is_live",
-        "--format-sort", order,
-        "--merge-output-format", "mp4",
-        "--remux-video", "mp4",
     ]
+    if limit == SOUND:
+        # If a site has no separate sound, this takes a small video and cuts it out.
+        command += [
+            "--format", "ba[acodec^=mp4a]/ba[acodec^=aac]/ba/b",
+            "--format-sort", "res:480,acodec:aac",
+            "--extract-audio",
+            "--audio-format", "m4a",
+        ]
+    else:
+        command += [
+            "--format-sort", order,
+            "--merge-output-format", "mp4",
+            "--remux-video", "mp4",
+        ]
     if config.get("ffmpeg"):
         command += ["--ffmpeg-location", config["ffmpeg"]]
     if config.get("js_runtime"):
@@ -84,6 +97,8 @@ def size_command(config, info, limit):
 def save_command(config, info, limit):
     return base_command(config, limit) + [
         "--paths", config["folder"],
+        # Unfinished files stay in the temporary folder, which is removed at the end.
+        "--paths", "temp:" + os.path.dirname(info),
         "--output", "%(title).150B [%(id)s].%(ext)s",
         "--newline",
         "--progress",
@@ -225,22 +240,25 @@ def look_up(chrome, config, url, info):
         file.write(found)
 
 
-def find_choices(chrome, config, info):
+def find_choices(chrome, config, info, limits):
     """Returns [(limit, message)], best quality first. This uses no internet."""
     processes = [
-        chrome.start_process(config, size_command(config, info, limit)) for limit in LIMITS
+        chrome.start_process(config, size_command(config, info, limit)) for limit in limits
     ]
     choices = []
-    for limit, process in zip(LIMITS, processes):
+    for limit, process in zip(limits, processes):
         lines = [line for line in process.communicate()[0].splitlines() if line.startswith("SIZE ")]
         if not lines:
             continue
         side, size, exact = parse_size(lines[0])
+        sound = limit == SOUND
         # A video that has no smaller quality gives the same one again.
-        if choices and side >= choices[-1][1]["side"]:
+        if not sound and choices and side >= choices[-1][1]["side"]:
             continue
-        choices.append((limit, {"side": side, "size": size, "exact": exact}))
-    return choices or [(None, {"side": 0, "size": None, "exact": False})]
+        choices.append((limit, {"side": side, "size": size, "exact": exact, "sound": sound}))
+    if not choices:
+        raise ValueError("No video was saved from this page.")
+    return choices
 
 
 def wait_for_choice(chrome, choices):
@@ -295,7 +313,8 @@ def main():
         look_up(chrome, config, url, info)
         limit = None
         if message.get("choose"):
-            limit = wait_for_choice(chrome, find_choices(chrome, config, info))
+            limits = (SOUND,) if message.get("sound") else LIMITS + (SOUND,)
+            limit = wait_for_choice(chrome, find_choices(chrome, config, info, limits))
         save(chrome, config, info, limit)
     except ValueError as error:
         send({"error": str(error) or "The message is not valid."})

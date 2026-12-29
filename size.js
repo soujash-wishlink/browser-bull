@@ -10,4 +10,7 @@ export function formatSize({ size }) {
 
 export const isSmall = ({ size }) => size > 0 && size <= SMALL_BYTES;
 
-export const formatSide = ({ side }) => (side > 0 ? `${side}p` : "Video");
+export function formatKind({ side, sound }) {
+  if (sound) return "Sound";
+  return side > 0 ? `${side}p` : "Video";
+}

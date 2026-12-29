@@ -9,13 +9,14 @@ let pick = null; // Answers the helper with a size, while it waits for one.
 
 const task = createTask("video", { start, choose, cancel, show });
 
-function start({ url }) {
+function start({ url }, { sound = false }) {
   if (helper) return;
   const port = chrome.runtime.connectNative(HELPER);
   helper = port;
   let result = {};
+  let onlySound = sound;
   let size = ""; // For example " 84 MB".
-  task.set({ running: true, url, text: "Looking for the video…" });
+  task.set({ running: true, url, text: sound ? "Looking for the sound…" : "Looking for the video…" });
   port.onMessage.addListener(({ choices, percent, part, file, id, error }) => {
     if (helper !== port) return;
     if (error) {
@@ -23,6 +24,7 @@ function start({ url }) {
       result.text = shortError(error);
     } else if (choices) {
       pick = (choice) => {
+        onlySound = choices[choice].sound;
         pick = null;
         size = choices[choice].size ? ` ${formatSize(choices[choice])}` : "";
         task.set({ running: true, url, text: "Starting…" });
@@ -32,7 +34,7 @@ function start({ url }) {
       else task.set({ running: true, url, choices, text: "Choose a size" });
     } else if (file) result = { file, id, text: "Saved to Downloads" };
     else {
-      const text = part === "sound" ? "Saving sound" : `Saving${size}`;
+      const text = part === "sound" && !onlySound ? "Saving sound" : `Saving${size}`;
       task.set({ running: true, url, percent, text: `${text}: ${Math.floor(percent)}%` });
     }
   });
@@ -43,11 +45,11 @@ function start({ url }) {
     if (/not found|forbidden/i.test(message)) result.text = "Install the helper first";
     task.set({ running: false, url, text: "Download failed", ...result });
   });
-  port.postMessage({ url, choose: true });
+  port.postMessage({ url, choose: true, sound });
 }
 
 // The user picked one of the sizes.
-function choose(tab, choice) {
+function choose(tab, { choice }) {
   if (task.state?.choices?.[choice]) pick?.(choice);
 }
 

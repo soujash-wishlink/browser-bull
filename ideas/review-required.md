@@ -19,8 +19,7 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Downloading
 
-- **Size and quality before saving:** show how many MB each quality needs, and let you choose. Built, being tried now.
-- **Sound only:** save only the sound, as an M4A file.
+- **Sound only:** save only the sound, as an M4A file. Built, being tried now.
 - **Subtitles:** save the subtitles with the video when the site has them.
 - **Queue:** add more videos while one is still downloading.
 - **Playlists:** save a whole playlist after showing the number of videos.
