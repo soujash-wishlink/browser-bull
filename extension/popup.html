@@ -6,9 +6,20 @@
     <link rel="stylesheet" href="popup.css">
   </head>
   <body>
-    <img src="icons/icon-128.png" width="48" height="48" alt="">
-    <h1>Browser Bull</h1>
-    <p>Version <span id="version"></span></p>
-    <script src="popup.js"></script>
+    <header>
+      <img src="icons/icon-48.png" width="24" height="24" alt="">
+      <h1>Browser Bull</h1>
+    </header>
+    <main>
+      <p class="label">Download</p>
+      <p class="main-value"><span id="download">–</span> <small>Mbps</small></p>
+      <dl>
+        <div><dt>Upload</dt><dd><span id="upload">–</span> <small>Mbps</small></dd></div>
+        <div><dt>Ping</dt><dd><span id="ping">–</span> <small>ms</small></dd></div>
+      </dl>
+      <p id="status" role="status"></p>
+      <button id="run" type="button">Test again</button>
+    </main>
+    <script type="module" src="popup.js"></script>
   </body>
 </html>
