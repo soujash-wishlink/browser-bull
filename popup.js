@@ -1,3 +1,4 @@
+import { findDuplicates } from "./duplicates.js";
 import { runSpeedTest } from "./speedtest.js";
 
 const byId = (id) => document.getElementById(id);
@@ -41,7 +42,29 @@ function createRow(name, startLabel, notHere) {
   };
 }
 
+// The row for duplicate tabs. It counts them now, so it works on every page.
+function createDuplicatesRow() {
+  const button = byId("duplicates");
+  const line = byId("duplicates-status");
+  let action = "start";
+
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    port.postMessage({ name: "duplicates", action });
+  });
+
+  return async ({ text, closed }) => {
+    const count = findDuplicates(await chrome.tabs.query({ windowType: "normal" })).length;
+    action = count === 0 && closed?.length ? "undo" : "start";
+    button.textContent = action === "undo" ? "Undo" : "Close";
+    button.disabled = action === "start" && count === 0;
+    if (count > 0) line.textContent = `${count} extra ${count === 1 ? "tab" : "tabs"}`;
+    else line.textContent = text ?? "None open";
+  };
+}
+
 const rows = {
+  duplicates: createDuplicatesRow(),
   video: createRow("video", "Save", "No video on this page"),
   screenshot: createRow("screenshot", "Take", "Not on this page"),
 };

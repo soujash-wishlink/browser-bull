@@ -6,7 +6,8 @@ toolbar icon.
 - **The toolbar icon** shows how much data Chrome receives right now, in Mbps. It
   is 0 when nothing loads.
 - **Click the icon** to open the tools: a speed test, a button that downloads the
-  video on the page, and a full page screenshot.
+  video on the page, a full page screenshot, and a button that closes duplicate
+  tabs.
 - **Press Option+S** (Alt+S on Windows and Linux) to take a screenshot of the
   whole page, not only the visible part. It is saved to Downloads as a PNG.
 - **Press Option+C** (Alt+C on Windows and Linux) to copy the page title as a
@@ -14,6 +15,8 @@ toolbar icon.
   removed from the link.
 - **Keyboard shortcuts**, at the bottom of the panel, opens a page with all the
   shortcuts. You can change them in Chrome from there.
+- **Press Option+W** (Alt+W on Windows and Linux) to close duplicate tabs. Press it
+  again within 15 seconds to open them again, or click **Undo** in the panel.
 
 To keep the icon visible, click the puzzle icon in the Chrome toolbar, then the
 pin next to Browser Bull.
@@ -45,6 +48,15 @@ Nothing leaves the computer.
 - It saves the first 30,000 pixels of a very long page. On a Retina screen, a page
   longer than about 16,000 pixels gets a smaller picture.
 - Pictures that load late are loaded first, which can use some data.
+
+## Duplicate tabs
+
+Two tabs are duplicates only if the full address is the same, also the part after
+`#`. Browser Bull looks in all windows and keeps the tab that you used last.
+
+- It never closes a tab that is in front, pinned or playing sound.
+- It never closes a whole window.
+- Text that you typed in a closed tab can be lost, also after Undo.
 
 ## Set up video downloads (macOS)
 
@@ -86,6 +98,7 @@ The number is the average of the last 3 seconds, and it updates every second.
   save screenshots.
 - **Communicate with cooperating native applications:** to start the helper when
   you click Save.
+- Chrome also needs the `sessions` permission, to open closed tabs again.
 
 ## Ideas
 

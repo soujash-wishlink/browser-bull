@@ -41,3 +41,7 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 - **Keyboard shortcut:** open the panel with a key.
 - **Hide the number:** turn off the speed on the icon when it distracts.
+
+## Tabs
+
+- **Close duplicates:** `Option+W` or the panel closes tabs with the same address, with an Undo. Built, being tried now.

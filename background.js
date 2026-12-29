@@ -1,4 +1,5 @@
 import { createLiveMeter, formatBadge, formatRate } from "./meter.js";
+import "./close-duplicates.js";
 import "./screenshot.js";
 import "./title.js";
 import "./video.js";

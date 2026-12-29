@@ -1,5 +1,5 @@
 // The long tasks that the popup shows, such as a video download. Each task has a
-// state, and the popup can start it, cancel it or show its file.
+// state, and the popup can start it, cancel it, show its file or undo it.
 const tasks = {};
 let popup = null; // The port of the open popup.
 
