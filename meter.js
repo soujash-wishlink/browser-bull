@@ -30,7 +30,7 @@ export function formatRate(mbps) {
 
 // The toolbar badge has space for about 4 characters. The number is in Mbps.
 export function formatBadge(mbps) {
-  if (mbps < 0.05) return "0";
+  if (mbps < 0.05) return ""; // Nothing loads, so show the icon only.
   if (mbps < 9.95) return mbps.toFixed(1);
   return mbps < 999.5 ? String(Math.round(mbps)) : `${(mbps / 1000).toFixed(1)}G`;
 }

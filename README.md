@@ -4,7 +4,7 @@ A Chrome extension (Manifest V3) that shows your current internet speed on its
 toolbar icon.
 
 - **The toolbar icon** shows how much data Chrome receives right now, in Mbps. It
-  is 0 when nothing loads.
+  shows no number when nothing loads.
 - **Click the icon** to open the tools: a speed test, and a button that downloads
   the video on the page.
 - **Press Option+S** (Alt+S on Windows and Linux) to take a screenshot of the

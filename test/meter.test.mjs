@@ -24,7 +24,7 @@ test("formats the label", () => {
 });
 
 test("formats the toolbar badge", () => {
-  assert.equal(formatBadge(0.01), "0");
+  assert.equal(formatBadge(0.01), "");
   assert.equal(formatBadge(3.21), "3.2");
   assert.equal(formatBadge(999), "999");
   assert.equal(formatBadge(1240), "1.2G");
