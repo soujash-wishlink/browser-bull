@@ -1,7 +1,7 @@
 // Shows a small message on a page. It goes away by itself.
-export async function showNotice(tabId, text) {
+export async function showNotice(tabId, text, frameId = 0) {
   try {
-    await chrome.scripting.executeScript({ target: { tabId }, func: notice, args: [text] });
+    await chrome.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, func: notice, args: [text] });
   } catch {
     // The tab is closed, or Chrome blocks the page, such as the Web Store.
   }
@@ -37,7 +37,10 @@ function notice(text) {
   label.setAttribute("role", "status");
   label.textContent = text;
   root.append(label);
-  document.documentElement.append(host);
+  // In full screen, only the element in full screen is visible.
+  const full = document.fullscreenElement;
+  const parent = full && !full.matches("video, iframe") ? full : document.documentElement;
+  parent.append(host);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const away = { opacity: 0, transform: still ? "none" : "translateY(8px)" };
   const fade = { duration: 200, easing: "ease-out" };

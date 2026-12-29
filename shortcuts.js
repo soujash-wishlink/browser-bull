@@ -30,6 +30,13 @@ async function render() {
   const reopen = os === "mac" ? "⌘⇧T" : "Ctrl+Shift+T";
   rows.push(createRow("Open a closed tab again (Chrome's own key)", reopen));
   document.getElementById("list").replaceChildren(...rows);
+  // These keys are fixed. See video-speed.js.
+  const alt = (key) => (os === "mac" ? `⌥${key}` : `Alt+${key}`);
+  document.getElementById("video-keys").replaceChildren(
+    createRow("Play faster, up to 3x", alt(">")),
+    createRow("Play slower", alt("<")),
+    createRow("Normal speed", alt("0")),
+  );
 }
 
 document.getElementById("change").addEventListener("click", () => {

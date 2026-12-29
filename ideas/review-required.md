@@ -25,7 +25,6 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 - **Part of a video:** save only from one time to another.
 - **Choose the folder:** save somewhere other than Downloads.
 - **Right-click a link:** save a video from its link, without opening the page.
-- **Done notice:** a Mac notification when a long download is finished. Built, being tried now.
 - **Recent downloads:** list the last few videos, each with **Show**.
 
 ## Setup
@@ -38,3 +37,7 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 - **Keyboard shortcut:** open the panel with a key.
 - **Hide the number:** turn off the speed on the icon when it distracts.
+
+## Video
+
+- **Speed control:** `Option` with `>` or `<` plays any video faster or slower, up to 3x. Built, being tried now.

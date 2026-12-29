@@ -34,13 +34,3 @@ chrome.commands.onCommand.addListener((command, tab) => {
   // Without a tab, a window that is not a browser window is in front.
   if (command === "close-duplicates" && tab) onKey(tab);
 });
-
-// Chrome adds content scripts only to pages that load after the install, so this
-// adds work.js to the pages that are already open.
-chrome.runtime.onInstalled.addListener(async () => {
-  for (const { id } of await chrome.tabs.query({ url: "<all_urls>", discarded: false })) {
-    chrome.scripting
-      .executeScript({ target: { tabId: id, allFrames: true }, files: ["work.js"] })
-      .catch(() => {}); // Chrome blocks some pages, such as the Web Store.
-  }
-});

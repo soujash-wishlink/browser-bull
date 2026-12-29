@@ -10,3 +10,4 @@ Tried or considered, and not kept.
 - **Copy clean link:** a button in the panel for the link without tracking codes. A plain link copy was not useful, and opening the panel to copy was too slow. Replaced by copying the title as a link with a key.
 - **Buttons for screenshot and duplicate tabs:** two rows in the panel, with Undo and Show. The keys are enough. Chrome's own `Cmd+Shift+T` opens closed tabs again.
 - **Sound button:** a note button next to **Save**. It looked like a second button for the same thing. Replaced by **Sound** in the list after **Save**.
+- **Done notice:** a Mac notification when a long download was finished. Not needed.

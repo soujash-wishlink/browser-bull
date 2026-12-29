@@ -18,6 +18,10 @@ toolbar icon.
   windows. Type a few letters of the title or the address, choose with the arrow
   keys, and press Enter to go to the tab. Before you type, the last used tabs are
   at the top.
+- **Press Option with `>` or `<`** (Alt on Windows and Linux) to play the video on the
+  page faster or slower, from 0.25x to 3x. **Option+0** is the normal speed. The
+  speed stays for the next videos on the same page. These keys do nothing while you
+  type, or without a video.
 - **The keys** are at the bottom of the panel. Click them to open a page where you
   can change them.
 
@@ -85,9 +89,7 @@ formats. AV1 plays on Macs with an M3 chip or newer, and other files may need an
 such as VLC.
 
 Videos go to your Downloads folder, as MP4, with the quality in the file name. When a download is finished, the
-button changes to **Show**, which opens the video in Finder. If a download takes
-longer than 15 seconds and the panel is closed, a Mac notification tells you when it
-is finished or failed. Click it to open the video in Finder.
+button changes to **Show**, which opens the video in Finder.
 Closing the popup does not stop a download, but quitting Chrome does.
 
 The helper accepts requests only from the extension in this folder. It takes one

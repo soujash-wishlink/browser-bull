@@ -1,6 +1,7 @@
 import { createLiveMeter, formatBadge, formatRate } from "./meter.js";
 import "./close-duplicates.js";
 import "./screenshot.js";
+import "./speed-relay.js";
 import "./tab-search.js";
 import "./title.js";
 import "./video.js";
@@ -83,3 +84,14 @@ function setUp() {
 }
 chrome.runtime.onInstalled.addListener(setUp);
 chrome.runtime.onStartup.addListener(setUp);
+
+// Chrome adds content scripts only to pages that load after the install, so this
+// adds them to the pages that are already open.
+const CONTENT = chrome.runtime.getManifest().content_scripts[0].js;
+chrome.runtime.onInstalled.addListener(async () => {
+  for (const { id } of await chrome.tabs.query({ url: "<all_urls>", discarded: false })) {
+    chrome.scripting
+      .executeScript({ target: { tabId: id, allFrames: true }, files: CONTENT })
+      .catch(() => {}); // Chrome blocks some pages, such as the Web Store.
+  }
+});

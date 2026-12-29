@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Browser Bull",
-  "version": "0.20.0",
-  "description": "Shows your internet speed on the icon, with video downloads, page screenshots, tab search and duplicate tab cleanup.",
+  "version": "0.21.0",
+  "description": "Internet speed on the icon, video downloads and speed keys, page screenshots, tab search and duplicate tab cleanup.",
   "minimum_chrome_version": "127",
   "icons": {
     "16": "icons/icon-16.png",
@@ -15,7 +15,6 @@
     "downloads",
     "favicon",
     "nativeMessaging",
-    "notifications",
     "offscreen",
     "scripting",
     "storage",
@@ -35,7 +34,8 @@
         "<all_urls>"
       ],
       "js": [
-        "work.js"
+        "work.js",
+        "video-speed.js"
       ],
       "all_frames": true,
       "match_origin_as_fallback": true,
