@@ -14,6 +14,10 @@ toolbar icon.
   removed from the link.
 - **Press Option+W** (Alt+W on Windows and Linux) to close duplicate tabs. To open
   a closed tab again, press Chrome's own key: Cmd+Shift+T (Ctrl+Shift+T).
+- **Press Option+T** (Alt+T on Windows and Linux) to search the open tabs of all
+  windows. Type a few letters of the title or the address, choose with the arrow
+  keys, and press Enter to go to the tab. Before you type, the last used tabs are
+  at the top.
 - **Keyboard shortcuts**, at the bottom of the panel, opens a page with all the
   shortcuts. You can change them in Chrome from there.
 
@@ -104,7 +108,9 @@ The number is the average of the last 3 seconds, and it updates every second.
   save screenshots.
 - **Communicate with cooperating native applications:** to start the helper when
   you click Save.
-- Chrome also needs the `tabs` permission, to see which tabs are empty new tabs.
+- **Read your browsing history:** Chrome uses this name for the `tabs` permission.
+  Tab search needs it for titles and addresses, and duplicate tabs needs it to see
+  empty new tabs. Browser Bull does not read or keep your history.
 
 ## Ideas
 

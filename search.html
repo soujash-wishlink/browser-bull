@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Search tabs</title>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="search.css">
+  </head>
+  <body>
+    <input
+      id="query"
+      type="text"
+      placeholder="Search open tabs"
+      aria-label="Search open tabs"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="list"
+      autocomplete="off"
+      spellcheck="false"
+      autofocus
+    >
+    <ul id="list" role="listbox" aria-label="Open tabs"></ul>
+    <p id="empty" role="status" hidden>No tab found</p>
+    <script type="module" src="search.js"></script>
+  </body>
+</html>

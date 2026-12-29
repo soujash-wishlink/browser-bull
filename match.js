@@ -1,0 +1,47 @@
+// Finds open tabs by a few letters of the title or the address.
+const plain = (text) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "") // So that "cafe" finds "café".
+    .toLowerCase();
+
+export function shortAddress(url) {
+  try {
+    const { protocol, host, pathname } = new URL(url);
+    if (!/^https?:$/.test(protocol)) return url.replace(/\/$/, "");
+    return host.replace(/^www\./, "") + (pathname === "/" ? "" : pathname);
+  } catch {
+    return url;
+  }
+}
+
+// The name of the site, or the whole address of one of Chrome's own pages.
+export function siteName(url) {
+  return /^https?:/.test(url) ? shortAddress(url).split("/")[0] : shortAddress(url);
+}
+
+// How well one word fits, from 4 (the title starts with it) to 0 (not found).
+function rate(word, title, address) {
+  if (title.startsWith(word)) return 4;
+  const at = title.indexOf(word);
+  if (at > 0 && title.split(/[^\p{L}\p{N}]+/u).some((part) => part.startsWith(word))) return 3;
+  if (address.startsWith(word)) return 3;
+  if (at > 0) return 2;
+  return address.includes(word) ? 1 : 0;
+}
+
+// Returns the tabs that have every word, best first. Tabs that fit equally well,
+// and all tabs when nothing is typed, are in the order of last use.
+export function searchTabs(tabs, query) {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  return tabs
+    .map((tab) => {
+      const title = plain(tab.title ?? "");
+      const address = plain(shortAddress(tab.url ?? ""));
+      const rates = words.map((word) => rate(word, title, address));
+      return { tab, score: rates.includes(0) ? -1 : rates.reduce((sum, rate) => sum + rate, 0) };
+    })
+    .filter(({ score }) => score >= 0)
+    .sort((a, b) => b.score - a.score || (b.tab.lastAccessed ?? 0) - (a.tab.lastAccessed ?? 0))
+    .map(({ tab }) => tab);
+}

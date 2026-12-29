@@ -1,0 +1,23 @@
+body { width: 460px; }
+input {
+  display: block;
+  width: 100%;
+  padding: 18px 20px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+}
+input::placeholder { color: var(--quiet); }
+ul { max-height: 396px; padding: 8px; overflow-y: auto; list-style: none; }
+li { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; cursor: pointer; }
+li[aria-selected="true"] { background: var(--fill); }
+img { flex-shrink: 0; width: 16px; height: 16px; }
+.title, .address { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.title { flex: 1; font-size: 14px; }
+.address { flex-shrink: 0; max-width: 150px; color: var(--quiet); font-size: 12px; }
+p { padding: 20px; color: var(--quiet); }
+[hidden] { display: none; }

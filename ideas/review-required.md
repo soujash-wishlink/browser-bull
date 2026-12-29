@@ -41,3 +41,7 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 - **Keyboard shortcut:** open the panel with a key.
 - **Hide the number:** turn off the speed on the icon when it distracts.
+
+## Tabs
+
+- **Tab search:** `Option+T` opens a search box. A few letters and Enter go to any open tab. Built, being tried now.
