@@ -1,4 +1,5 @@
 import { hasVideo, videoTitle } from "./page-video.js";
+import { createPeek } from "./peek.js";
 import { drawPreview } from "./preview.js";
 import { createRange } from "./range.js";
 import { findBest, formatKind, formatSize } from "./size.js";
@@ -16,6 +17,12 @@ const page = chrome.tabs
   .query({ active: true, lastFocusedWindow: true })
   .then(([{ id, windowId, url = "", title = "" } = {}]) => ({ id, windowId, url, title }));
 
+// The video on the page shows the part while the user moves the slider, but not during
+// a save or a recording, because these can use the same video.
+const peek = createPeek(page);
+const working = new Set(); // The names of the rows that save now.
+const canPeek = () => working.size === 0;
+
 // A row for a task that the background worker runs. Its one button starts the
 // task, cancels it, or shows the saved file.
 function createRow(name, startLabel, goLabel, notHere, hintFor) {
@@ -27,22 +34,31 @@ function createRow(name, startLabel, goLabel, notHere, hintFor) {
   let action = "start";
 
   button.addEventListener("click", async () => {
+    await peek.back();
     port.postMessage({ name, action, tab: await page });
   });
 
   let shown = { choices: [] };
   let selected = 0; // The place of the choice in the list.
   // The part of the video to save. The sizes follow it.
-  const range = createRange(byId(`${name}-range`), showButtons);
+  const range = createRange(byId(`${name}-range`), {
+    onChange: showButtons,
+    onMove: (time, seconds) => canPeek() && peek.move(time, seconds),
+    onDrop: (part, isEnd) => canPeek() && peek.play(part, isEnd),
+    onReset: () => peek.back(),
+  });
   const go = byId(`${name}-go`); // Starts with the choice and the part.
   const box = byId(`${name}-choices`);
 
-  function startChoice() {
-    port.postMessage({ name, action: "choose", choice: selected, part: range.read() });
+  async function startChoice() {
+    const message = { name, action: "choose", choice: selected, part: range.read() };
+    go.disabled = true; // Only one click counts.
+    await peek.back();
+    port.postMessage(message);
   }
   go.addEventListener("click", startChoice);
-  byId(`${name}-range`).addEventListener("keydown", ({ key }) => {
-    if (key === "Enter" && !go.disabled) startChoice();
+  byId(`${name}-range`).addEventListener("keydown", ({ key, target }) => {
+    if (key === "Enter" && target.matches(".time") && !go.disabled) startChoice();
   });
 
   function showChoices(choices, seconds) {
@@ -89,6 +105,8 @@ function createRow(name, startLabel, goLabel, notHere, hintFor) {
   }
 
   return async ({ running, url, id, file, text, percent, left, choices, seconds, other }) => {
+    if (running && !choices) working.add(name);
+    else working.delete(name);
     const current = await page;
     // Chrome does not let extensions work on its own pages.
     const web = /^https?:/.test(current.url);

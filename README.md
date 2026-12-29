@@ -143,6 +143,11 @@ click **Save** below.
 
 To save only a part, drag the two handles, or type the start and the end, such as `1:20`
 and `2:05`. Leave a field empty for the start or the end of the video.
+While you drag, the video on the page shows that place. Let go of the start to play the
+part, or of the end to play its last 3 seconds. **Reset** selects the whole
+video again. After **Save**, **Cancel** or **Reset**, or if you close the panel, the video goes back to where you were. The preview loads a little of the
+video, like a jump in the player.
+
 Enhanced Browser then loads only this part. Some videos start up to a few seconds earlier,
 because a video can be cut only at certain pictures without a loss of quality.
 

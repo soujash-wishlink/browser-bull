@@ -47,11 +47,13 @@ section .row > svg, section .text { transition: opacity 0.2s; }
 /* More than four choices go in rows of three. */
 .choices:has(:nth-child(5)) button { flex-basis: 30%; }
 .range { margin: 14px 0 0 46px; color: var(--quiet); font-size: 12px; }
-.times { display: flex; justify-content: space-between; gap: 6px; }
+.times { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.reset { min-width: 0; padding: 4px 0; background: none; color: var(--accent); font-size: 12px; }
+.reset:hover:enabled { background: none; text-decoration: underline; }
 .time {
-  width: 72px;
+  width: 60px;
   margin-left: 4px;
-  padding: 4px 8px;
+  padding: 4px 2px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: none;

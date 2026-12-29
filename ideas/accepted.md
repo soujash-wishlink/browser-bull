@@ -32,3 +32,4 @@ Tried, useful and kept.
 - **Clear progress:** a thicker line with the percent and the time left.
 - **Slider for a part:** two handles for the start and the end, together with the typed times.
 - **Check button:** it looks up the qualities and sizes. A click on a quality selects it, and **Save** below starts.
+- **Preview while you slide:** the video on the page follows the handles and plays the part, and goes back at the end. **Reset** selects the whole video again.
