@@ -44,4 +44,4 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Links
 
-- **Copy clean link:** copy the page's link without tracking codes, or its title as a link for Slack. Built, being tried now.
+- **Copy title as link:** `Option+C` copies the page title as a link for Slack. Built, being tried now.

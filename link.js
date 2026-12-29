@@ -44,6 +44,7 @@ const escape = (text) =>
 export function titledLink(title, link) {
   const name = title.replace(/^\(\d+\+?\)\s*/, "").trim() || link; // No unread count.
   return {
+    name,
     html: `<a href="${escape(link)}">${escape(name)}</a>`,
     text: name === link ? link : `${name} ${link}`,
   };

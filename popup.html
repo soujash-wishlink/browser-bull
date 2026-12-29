@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <title>Browser Bull</title>
+    <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="popup.css">
   </head>
   <body>
@@ -35,19 +36,7 @@
       <progress id="video-progress" max="100" aria-label="Video download" hidden></progress>
     </section>
 
-    <section>
-      <div class="row">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>
-        <div class="text">
-          <h2>Copy link</h2>
-          <p id="link-status" role="status">No tracking</p>
-        </div>
-        <div class="pair">
-          <button id="copy-link" type="button" title="Copy the clean link">Link</button>
-          <button id="copy-title" type="button" title="Copy the page title as a link, for Slack">Title</button>
-        </div>
-      </div>
-    </section>
+    <footer><button id="shortcuts" type="button">Keyboard shortcuts</button></footer>
     <script type="module" src="popup.js"></script>
   </body>
 </html>

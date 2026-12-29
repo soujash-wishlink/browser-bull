@@ -7,3 +7,4 @@ Tried or considered, and not kept.
 - **Movable ball:** a ball on every page that opened the tools. The pinned icon does the same without covering the page.
 - **Speed in the panel:** the current speed as a large number. The icon already shows it.
 - **Full error text:** the message from yt-dlp in the panel. It was long and hard to read. Replaced by one short line.
+- **Copy clean link:** a button in the panel for the link without tracking codes. A plain link copy was not useful, and opening the panel to copy was too slow. Replaced by copying the title as a link with a key.

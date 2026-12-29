@@ -1,0 +1,32 @@
+import { splitKeys } from "./keys.js";
+
+const create = (tag, className, ...children) => {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.append(...children);
+  return element;
+};
+
+// Shows the keys that are set in Chrome now. The user can change them, and Chrome
+// leaves a key empty if another extension already uses it.
+async function render() {
+  const commands = await chrome.commands.getAll();
+  const rows = commands.map(({ name, description, shortcut }) => {
+    const keys = splitKeys(shortcut).map((key) => create("kbd", "", key));
+    return create(
+      "li",
+      "",
+      create("span", "name", name === "_execute_action" ? "Open the panel" : description),
+      keys.length ? create("span", "keys", ...keys) : create("span", "unset", "Not set"),
+    );
+  });
+  // The shortcuts that have a key come first.
+  rows.sort((a, b) => Boolean(b.querySelector("kbd")) - Boolean(a.querySelector("kbd")));
+  document.getElementById("list").replaceChildren(...rows);
+}
+
+document.getElementById("change").addEventListener("click", () => {
+  chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
+});
+addEventListener("focus", render); // After a change on Chrome's own page.
+render();

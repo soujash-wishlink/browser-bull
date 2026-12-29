@@ -5,12 +5,13 @@ toolbar icon.
 
 - **The toolbar icon** shows how much data Chrome receives right now, in Mbps. It
   is 0 when nothing loads.
-- **Click the icon** to open the tools:
-  - **Speed test**
-  - **Download video:** saves the video on the page.
-  - **Copy link:** copies the page's link without known tracking codes, such as
-    `utm_source` and `fbclid`. **Title** copies the page title as a link, for apps
-    such as Slack. All other parts of the link stay, also affiliate codes.
+- **Click the icon** to open the tools: a speed test, and a button that downloads
+  the video on the page.
+- **Press Option+C** (Alt+C on Windows and Linux) to copy the page title as a
+  link, for apps such as Slack. Known tracking codes, such as `utm_source`, are
+  removed from the link.
+- **Keyboard shortcuts**, at the bottom of the panel, opens a page with all the
+  shortcuts. You can change them in Chrome from there.
 
 To keep the icon visible, click the puzzle icon in the Chrome toolbar, then the
 pin next to Browser Bull.
@@ -62,10 +63,11 @@ The number is the average of the last 3 seconds, and it updates every second.
 ## Permissions
 
 - **Read and change all your data on all websites:** Chrome needs this to show
-  the size of each response. The extension adds nothing to pages, does not read
-  page content and does not send it anywhere.
+  the size of each response. The extension also uses it for the title
+  and address of the page, and for the short "Copied" message. It does not read
+  page content and does not send anything anywhere.
+- **Modify data you copy and paste:** to copy the title as a link.
 - **Manage your downloads:** to see the progress of file downloads.
-
 - **Communicate with cooperating native applications:** to start the helper when
   you click Save.
 

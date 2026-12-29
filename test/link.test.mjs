@@ -37,6 +37,7 @@ test("keeps affiliate codes", () => {
 
 test("makes a titled link that is safe HTML", () => {
   assert.deepEqual(titledLink("(3) A <b> & \"c\"", "https://a.com/?a=1&b=2"), {
+    name: 'A <b> & "c"',
     html: '<a href="https://a.com/?a=1&#38;b=2">A &#60;b&#62; &#38; &#34;c&#34;</a>',
     text: 'A <b> & "c" https://a.com/?a=1&b=2',
   });

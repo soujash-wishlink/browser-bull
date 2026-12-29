@@ -1,5 +1,6 @@
 import { shortError } from "./errors.js";
 import { createLiveMeter, formatBadge, formatRate } from "./meter.js";
+import "./title.js";
 
 const PAGES = { urls: ["http://*/*", "https://*/*"] };
 const TICK_MS = 1000;
