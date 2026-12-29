@@ -25,7 +25,6 @@ function start({ windowId }) {
   return alone(async () => {
     const { extra } = await findDuplicates(windowId);
     if (extra.length === 0) return;
-    const time = Date.now();
     await Promise.allSettled(extra.map(({ id }) => chrome.tabs.remove(id)));
     // A page can ask to stay open, so look which tabs are really closed.
     const left = new Set((await chrome.tabs.query({ windowId })).map(({ id }) => id));
@@ -33,38 +32,23 @@ function start({ windowId }) {
       .filter(({ id }) => !left.has(id))
       .map(({ url, index }) => ({ url, index }));
     const text = `Closed ${countTabs(closed.length)}`;
-    task.set({ text, closed, time, windowId });
+    task.set({ text, closed, windowId });
   });
 }
 
 function undo() {
   return alone(async () => {
-    const { closed, time, windowId } = task.state ?? {};
+    const { closed, windowId } = task.state ?? {};
     if (!closed?.length) return;
     task.set({ text: "Opening the tabs…", windowId });
-    const front = await chrome.windows.getLastFocused();
-    const active = await chrome.tabs.query({ active: true });
-    // Chrome remembers the last 25 closed tabs, with their history.
-    const remembered = (await chrome.sessions.getRecentlyClosed())
-      .filter(({ tab, lastModified }) => tab && lastModified * 1000 >= time - 2000)
-      .map(({ tab }) => tab);
-    const opened = [];
-    for (const { url, index } of closed) {
-      const found = remembered.findIndex((tab) => tab.url === url);
-      const [tab] = found < 0 ? [] : remembered.splice(found, 1);
-      const restored = tab && (await chrome.sessions.restore(tab.sessionId).catch(() => null));
-      const { id } = restored?.tab ?? (await chrome.tabs.create({ url, active: false }));
-      opened.push({ id, index });
-    }
     // From left to right, so that each tab gets its old place. If the window is
-    // closed now, the tab stays where it is.
-    opened.sort((a, b) => a.index - b.index);
-    for (const { id, index } of opened) {
-      await chrome.tabs.move(id, { windowId, index }).catch(() => {});
+    // closed now, the tab opens in the window in front.
+    for (const { url, index } of closed.sort((a, b) => a.index - b.index)) {
+      const tab = { url, active: false };
+      await chrome.tabs
+        .create({ ...tab, windowId, index })
+        .catch(() => chrome.tabs.create(tab));
     }
-    // Chrome brings each restored tab to the front, so put the old ones back.
-    for (const { id } of active) await chrome.tabs.update(id, { active: true }).catch(() => {});
-    await chrome.windows.update(front.id, { focused: true });
     task.set({ text: `Opened ${countTabs(closed.length)}`, windowId });
   });
 }

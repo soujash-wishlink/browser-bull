@@ -21,8 +21,19 @@ test("keeps the tab in front, a pinned tab and a tab with sound", () => {
   }
 });
 
-test("ignores Chrome's own pages and tabs that go to another page", () => {
-  assert.deepEqual(stale(tab(1), tab(2), tab(3, "chrome://newtab/"), tab(4, "chrome://newtab/")), []);
+test("keeps one new tab: the one in front, or else the last one", () => {
+  const url = "chrome://newtab/";
+  assert.deepEqual(stale(tab(1, url), tab(2, url), tab(3, url)), [1, 2]);
+  assert.deepEqual(stale(tab(1, url), tab(2, url, { active: true }), tab(3, url)), [1, 3]);
+});
+
+test("counts Chrome's own pages, but not pages of other extensions", () => {
+  assert.deepEqual(stale(tab(1, "chrome://extensions/"), tab(2, "chrome://extensions/")), [1]);
+  assert.deepEqual(stale(tab(1, "chrome-extension://a/b"), tab(2, "chrome-extension://a/b")), []);
+  assert.deepEqual(stale(tab(1), tab(2)), []);
+});
+
+test("ignores tabs that go to another page", () => {
   assert.deepEqual(stale(tab(1, A), tab(2, A, { pendingUrl: "https://b.com/" })), []);
 });
 

@@ -56,6 +56,7 @@ Two tabs are duplicates only if the full address is the same, also the part afte
 older copies that you do not use.
 
 - It looks only in the window that you use now.
+- Empty new tabs and Chrome's own pages, such as Extensions, count too.
 - It never closes a tab where you typed or changed something, such as a comment
   that you did not send or a form. Text in a search box does not count.
 - It never closes the tab in front, a pinned tab or a tab that plays sound.
@@ -104,7 +105,7 @@ The number is the average of the last 3 seconds, and it updates every second.
   save screenshots.
 - **Communicate with cooperating native applications:** to start the helper when
   you click Save.
-- Chrome also needs the `sessions` permission, to open closed tabs again.
+- Chrome also needs the `tabs` permission, to see which tabs are empty new tabs.
 
 ## Ideas
 

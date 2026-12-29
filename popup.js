@@ -54,7 +54,9 @@ function createDuplicatesRow() {
     port.postMessage({ name: "duplicates", action, tab: await page });
   });
 
-  return async ({ text, closed, windowId }) => {
+  let state = {};
+  async function render() {
+    let { text, closed, windowId } = state;
     const current = await page;
     const { extra, withWork } = await findDuplicates(current.windowId);
     const count = extra.length;
@@ -64,6 +66,15 @@ function createDuplicatesRow() {
     button.disabled = action === "start" && count === 0;
     if (count > 0) line.textContent = `${count} extra ${count === 1 ? "tab" : "tabs"}`;
     else line.textContent = text ?? (withWork ? `Kept ${withWork} with your work` : "None open");
+  }
+
+  // Tabs can open, load or close while the panel is open.
+  chrome.tabs.onUpdated.addListener((id, { status }) => status === "complete" && render());
+  chrome.tabs.onRemoved.addListener(render);
+
+  return (next) => {
+    state = next;
+    render();
   };
 }
 

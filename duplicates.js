@@ -3,19 +3,23 @@
 // tab in front, a pinned tab, a tab that plays sound and a tab with the user's
 // work are not stale.
 const isInUse = (tab) => tab.active || tab.pinned || tab.audible;
+const NEW_TAB = "chrome://newtab/";
 const ANSWER_MS = 1000;
 
 // Returns the older copies that are not in use.
 export function findOlder(tabs) {
   const groups = new Map();
   for (const tab of tabs) {
-    // Without an address, this is one of Chrome's own pages. A tab that is on its
-    // way to another page is not a duplicate.
-    if (!/^https?:/.test(tab.url ?? "") || (tab.pendingUrl && tab.pendingUrl !== tab.url)) continue;
+    // Websites and Chrome's own pages. A page of another extension can hold work,
+    // and it does not answer. A tab on its way to another page is not a duplicate.
+    if (!/^(https?|chrome):/.test(tab.url ?? "")) continue;
+    if (tab.pendingUrl && tab.pendingUrl !== tab.url) continue;
     groups.set(tab.url, [...(groups.get(tab.url) ?? []), tab]);
   }
   return [...groups.values()].flatMap((group) => {
     group.sort((a, b) => b.id - a.id); // Chrome gives a newer tab a higher id.
+    // New tabs are all empty, so one is enough: the one in front, if there is one.
+    if (group[0].url === NEW_TAB) group.sort((a, b) => Boolean(b.active) - Boolean(a.active));
     return group.slice(1).filter((tab) => !isInUse(tab));
   });
 }
@@ -30,7 +34,7 @@ async function hasWork(tab) {
     })
     .then(
       (frames) => frames.some(({ frameId, result }) => result || (frameId === 0 && result === null)),
-      () => false, // An error page, or a file such as a PDF.
+      () => false, // An error page, a PDF, or one of Chrome's own pages.
     );
   const late = new Promise((resolve) => setTimeout(resolve, ANSWER_MS, true));
   return Promise.race([answers, late]);
