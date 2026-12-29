@@ -12,6 +12,9 @@ the host file that install.py writes. It accepts these messages:
                                   {"begin": true}, {"video": "base64"},
                                   {"audio": {"part": 0, "data": "base64"}} and
                                   {"finish": {"speed", "starts": [seconds]}}
+  {"collect": "title"}            save the parts that a player loaded. They come after it:
+                                  {"part": {"track": 0, "offset": 0, "data": "base64"}},
+                                  {"reset": track} and {"finish": {"seconds"}}
   {"show": "..."}                 show the last saved video in Finder, by the id
                                   that it got
 
@@ -32,6 +35,9 @@ import tempfile
 import threading
 import unicodedata
 from urllib.parse import urlsplit
+
+sys.dont_write_bytecode = True  # Keeps the folder of the helper clean.
+from parts import Parts
 
 MAX_MESSAGE_BYTES = 8192
 MAX_PART_BYTES = 32 * 1024 * 1024  # For one part of a recording.
@@ -247,10 +253,9 @@ def sound_list(speed, sounds):
     return "\n".join(lines) + "\n"
 
 
-def join_command(config, folder, speed, sounds):
+def recording_arguments(folder, speed, sounds):
     reader = ["-protocol_whitelist", "file"]
-    command = [config["ffmpeg"], "-hide_banner", "-loglevel", "error", "-nostdin", "-y"]
-    command += reader + ["-f", "matroska", "-i", os.path.join(folder, "video.mkv")]
+    command = reader + ["-f", "matroska", "-i", os.path.join(folder, "video.mkv")]
     if sounds:
         command += reader + ["-f", "concat", "-i", os.path.join(folder, "audio.txt")]
         # The first step closes the gaps between the parts. The second step plays the
@@ -433,10 +438,79 @@ def receive_recording(chrome):
                 raise ValueError("The message is not valid.")
 
 
+def run_ffmpeg(chrome, config, arguments):
+    command = [config["ffmpeg"], "-hide_banner", "-loglevel", "error", "-nostdin", "-y"]
+    process = chrome.start_process(config, command + arguments)
+    output = process.communicate()[0]
+    if process.returncode != 0:
+        raise ValueError("ffmpeg failed: " + output.strip()[-300:])
+
+
+def finish_file(chrome, config, name):
+    path = free_path(config["folder"], name)
+    shutil.move(os.path.join(chrome.folder, "joined.mp4"), path)
+    send(remember(path))
+
+
+def receive_parts(chrome):
+    parts = Parts(chrome.folder)
+    while True:
+        message = chrome.messages.get()
+        if not isinstance(message, dict) or len(message) != 1:
+            raise ValueError("The message is not valid.")
+        ((key, value),) = message.items()
+        if key == "part" and isinstance(value, dict) and is_number(value.get("offset")):
+            parts.track(value.get("track")).add(value["offset"], decode(value.get("data")))
+        elif key == "reset":
+            parts.track(value).reset()
+        elif key == "finish" and isinstance(value, dict) and is_number(value.get("seconds")):
+            return parts.write(value["seconds"])
+        else:
+            raise ValueError("The message is not valid.")
+
+
+def join_runs(folder, name, runs):
+    """Returns the ffmpeg input for the files of a track, each at its own time."""
+    reader = ["-protocol_whitelist", "file"]
+    if len(runs) == 1:
+        return reader + ["-f", "mp4", "-i", runs[0][0]]
+    lines = ["ffconcat version 1.0"]
+    for (path, start, _), following in zip(runs, runs[1:] + [None]):
+        lines.append("file " + os.path.basename(path))
+        if following:
+            lines.append("duration {:.6f}".format(following[1] - start))
+    path = os.path.join(folder, name + ".txt")
+    with open(path, "w", encoding="utf-8") as file:
+        file.write("\n".join(lines) + "\n")
+    return reader + ["-f", "concat", "-i", path]
+
+
+def parts_arguments(folder, picture, sound):
+    arguments = join_runs(folder, "picture", picture)
+    if sound:
+        arguments += join_runs(folder, "sound", sound)
+    arguments += ["-map", "0:v:0", "-map", "1:a:0" if sound else "0:a:0?"]
+    if len(picture) == 1:
+        arguments += ["-c:v", "copy"]
+    else:
+        # The player changed the quality, so make all of the picture the same size.
+        height = max(run[2] for run in picture)
+        encoder = ["h264_videotoolbox", "-q:v", "65"] if sys.platform == "darwin" else ["libx264"]
+        size = "scale=-2:{0}:flags=bicubic,setsar=1,format=yuv420p".format(height - height % 2)
+        arguments += ["-filter:v", size, "-c:v"] + encoder
+    arguments += ["-c:a", "copy"] if len(sound or picture) == 1 else ["-c:a", "aac", "-b:a", "192k"]
+    return arguments + ["-movflags", "+faststart", "-f", "mp4", os.path.join(folder, "joined.mp4")]
+
+
+def save_parts(chrome, config, name):
+    """Joins the parts that the player loaded. The quality stays the same."""
+    picture, sound = receive_parts(chrome)
+    run_ffmpeg(chrome, config, parts_arguments(chrome.folder, picture, sound))
+    finish_file(chrome, config, name)
+
+
 def save_recording(chrome, config, name):
     """Joins the picture and the sound to a video at the normal speed."""
-    if not config.get("ffmpeg") or not os.path.isfile(config["ffmpeg"]):
-        raise ValueError("ffmpeg was not found.")
     speed, starts = receive_recording(chrome)
     # A very short part can be empty.
     sounds = [
@@ -446,13 +520,8 @@ def save_recording(chrome, config, name):
     ]
     with open(os.path.join(chrome.folder, "audio.txt"), "w", encoding="utf-8") as file:
         file.write(sound_list(speed, sounds))
-    process = chrome.start_process(config, join_command(config, chrome.folder, speed, sounds))
-    output = process.communicate()[0]
-    if process.returncode != 0:
-        raise ValueError("ffmpeg failed: " + output.strip()[-300:])
-    path = free_path(config["folder"], name)
-    shutil.move(os.path.join(chrome.folder, "joined.mp4"), path)
-    send(remember(path))
+    run_ffmpeg(chrome, config, recording_arguments(chrome.folder, speed, sounds))
+    finish_file(chrome, config, name)
 
 
 def main():
@@ -466,19 +535,21 @@ def main():
         if "show" in message:
             subprocess.run(["open", "-R", find_saved(message["show"])], check=False)
             return
-        is_recording = "record" in message
-        if is_recording:
-            name = safe_name(message["record"])
+        is_stream = "record" in message or "collect" in message
+        if is_stream:
+            name = safe_name(message.get("record", message.get("collect")))
         else:
             url = check_url(message.get("url"))
         with open(os.path.join(HERE, "config.json"), encoding="utf-8") as file:
             config = json.load(file)
         config["folder"] = os.path.expanduser("~/Downloads")
         chrome.folder = tempfile.mkdtemp(prefix="browser-bull-")
-        if is_recording:
+        if is_stream:
+            if not config.get("ffmpeg") or not os.path.isfile(config["ffmpeg"]):
+                raise ValueError("ffmpeg was not found.")
             chrome.limit = MAX_PART_BYTES
             chrome.start()
-            save_recording(chrome, config, name)
+            (save_recording if "record" in message else save_parts)(chrome, config, name)
             chrome.leave()
         chrome.start()
         info = os.path.join(chrome.folder, "video.json")

@@ -20,7 +20,10 @@ SUPPORT = os.path.expanduser("~/Library/Application Support")
 TARGET = os.path.join(SUPPORT, "Browser Bull")
 HOSTS = os.path.join(SUPPORT, "Google/Chrome/NativeMessagingHosts")
 HOST_FILE = os.path.join(HOSTS, HOST + ".json")
-FILES = ("browser_bull_helper.py", "config.json")
+PROGRAM = "browser_bull_helper.py"
+MODULE = "parts.py"
+CONFIG = "config.json"
+FILES = (PROGRAM, MODULE, CONFIG)
 SEARCH = os.pathsep.join(
     [
         # Homebrew first: a yt-dlp from pip is often old, and sites change.
@@ -76,10 +79,11 @@ def install():
 
     os.makedirs(TARGET, mode=0o700, exist_ok=True)
     os.makedirs(HOSTS, exist_ok=True)
-    helper = os.path.join(TARGET, FILES[0])
-    with open(os.path.join(SOURCE, FILES[0]), encoding="utf-8") as file:
-        write(helper, file.read(), 0o700)
-    write(os.path.join(TARGET, FILES[1]), json.dumps(config, indent=2) + "\n", 0o600)
+    helper = os.path.join(TARGET, PROGRAM)
+    for name, mode in ((MODULE, 0o600), (PROGRAM, 0o700)):
+        with open(os.path.join(SOURCE, name), encoding="utf-8") as file:
+            write(os.path.join(TARGET, name), file.read(), mode)
+    write(os.path.join(TARGET, CONFIG), json.dumps(config, indent=2) + "\n", 0o600)
     host = {
         "name": HOST,
         "description": "Browser Bull video downloads",

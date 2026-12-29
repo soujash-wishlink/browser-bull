@@ -8,6 +8,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "helper"))
 import browser_bull_helper as helper
 import install
+import parts
 
 
 class HelperTest(unittest.TestCase):
@@ -118,6 +119,88 @@ class HelperTest(unittest.TestCase):
             "file audio-0.mkv", "outpoint 2.000000", "duration 2.000000",
             "file audio-2.mkv",
         ])
+
+
+def box(kind, *content):
+    body = b"".join(content)
+    return struct.pack(">I4s", len(body) + 8, kind) + body
+
+
+def numbers(*values):
+    return struct.pack(">{}I".format(len(values)), *values)
+
+
+def init_part(height, entry=b"avc1"):
+    """The header of a video with 1000 ticks for each second."""
+    tkhd = box(b"tkhd", numbers(0, 0, 0, 1), bytes(64), numbers(height << 16))
+    media = box(
+        b"mdia",
+        box(b"mdhd", numbers(0, 0, 0, 1000, 0, 0)),
+        box(b"hdlr", numbers(0, 0), b"vide", bytes(12)),
+        box(b"minf", box(b"stbl", box(b"stsd", numbers(0, 1), box(entry)))),
+    )
+    trex = box(b"mvex", box(b"trex", numbers(0, 1, 1, 1000, 0, 0)))
+    return box(b"ftyp", b"isom") + box(b"moov", box(b"trak", tkhd, media), trex)
+
+
+def media_part(second, seconds, data):
+    traf = box(
+        b"traf",
+        box(b"tfhd", numbers(0, 1)),
+        box(b"tfdt", numbers(0, second * 1000)),
+        box(b"trun", numbers(0, seconds)),
+    )
+    return box(b"moof", traf) + box(b"mdat", data)
+
+
+class PartsTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.parts = parts.Parts(folder.name)
+        self.track = self.parts.track(0)
+        self.addCleanup(self.track.file.close)
+
+    def saved(self, seconds):
+        runs, _ = self.parts.write(seconds)
+        texts = []
+        for path, _, _ in runs:
+            with open(path, "rb") as file:
+                data = file.read()
+            texts.append(b"".join(data[a:b] for kind, a, b in parts.boxes(data) if kind == b"mdat"))
+        return texts
+
+    def test_puts_repeated_parts_in_order(self):
+        self.track.add(0, init_part(720))
+        for second, data in ((4, b"C"), (0, b"A"), (2, b"B"), (2, b"b"), (0, b"a")):
+            self.track.add(0, media_part(second, 2, data))
+        self.assertEqual(self.saved(6), [b"abC"])
+
+    def test_takes_the_best_quality_for_each_time(self):
+        self.track.add(0, init_part(1080) + media_part(0, 2, b"A") + media_part(4, 2, b"C"))
+        self.track.add(0, init_part(360) + media_part(0, 2, b"a") + media_part(2, 2, b"b"))
+        self.assertEqual(self.saved(6), [b"A", b"b", b"C"])
+
+    def test_a_part_can_come_in_pieces_and_with_an_offset(self):
+        data = init_part(720) + media_part(10, 2, b"A")
+        for i in range(0, len(data), 7):
+            self.track.add(-10, data[i:i + 7])
+        self.assertEqual(self.track.parts[0][:2], (0, 2))
+
+    def test_refuses_a_video_with_a_missing_part(self):
+        self.track.add(0, init_part(720) + media_part(0, 2, b"A") + media_part(4, 2, b"C"))
+        for seconds in (6, 60):
+            with self.assertRaises(ValueError):
+                self.parts.write(seconds)
+
+    def test_refuses_a_protected_video(self):
+        with self.assertRaisesRegex(ValueError, "DRM"):
+            self.track.add(0, init_part(720, b"encv"))
+
+    def test_refuses_data_that_is_not_mp4(self):
+        for data in (b"\x00" * 32, b"\xff" * 32, media_part(0, 2, b"A")):
+            with self.assertRaises(ValueError):
+                parts.Track(self.track.path + "x").add(0, data)
 
 
 EXPECTED = "mglmjhaknofaoinkbjlapbhklblolnoc"

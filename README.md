@@ -56,10 +56,26 @@ Nothing leaves the computer.
   longer than about 16,000 pixels gets a smaller picture.
 - Pictures that load late are loaded first, which can use some data.
 
+## Get a video from the player
+
+Some sites play a video, but yt-dlp cannot download it. Then **Save** becomes **Get**.
+A player loads a video in small parts. Browser Bull loads the page again, jumps
+through the video so that the player loads all of it, copies the parts, and joins them.
+
+- You get the original picture and sound, without lost frames. The time depends on
+  your internet and the site, not on the length of the video.
+- If the video does not start by itself, press play on it.
+- It uses about the same internet as watching the video once.
+- If the player changes the quality in the middle, all of the picture gets the best
+  size. This takes longer at the end.
+- It works for players that use MP4 parts, which most players do. For other players
+  the button becomes **Record**.
+- It refuses copy-protected videos (DRM), such as Netflix, and live videos.
+
 ## Record a video
 
-Some sites play a video, but yt-dlp cannot download it. Then **Save** becomes
-**Record**, and you choose a speed. Browser Bull plays the video at this speed in the
+If Browser Bull cannot get the video from the player, the button becomes **Record**,
+and you choose a speed. Browser Bull plays the video at this speed in the
 tab and reads its pictures and sound. The helper program puts them together at the
 normal speed, as an MP4 in Downloads.
 
@@ -120,7 +136,7 @@ button changes to **Show**, which opens the video in Finder.
 Closing the popup does not stop a download, but quitting Chrome does.
 
 The helper accepts requests only from the extension in this folder. It takes one
-web address and the number of a size, or a recording and the title of its page. It
+web address and the number of a size, or a video from a page and the title of the page. It
 checks them, and never accepts options, commands or file paths. Run the installer
 again if you move the folder or if the helper changes. To remove the helper, run
 `/usr/bin/python3 helper/install.py --uninstall`.

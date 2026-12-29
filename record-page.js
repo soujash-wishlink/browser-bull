@@ -280,7 +280,12 @@
     look() {
       const { video, area } = findVideo() ?? {};
       if (!video || !Number.isFinite(video.duration)) return null;
-      return { area, seconds: video.duration, isProtected: video.mediaKeys !== null };
+      return {
+        area,
+        seconds: video.duration,
+        isProtected: video.mediaKeys !== null,
+        hasParts: !/^https?:/.test(video.currentSrc),
+      };
     },
 
     // The worker connects after this.

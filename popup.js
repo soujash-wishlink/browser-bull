@@ -41,7 +41,7 @@ function createRow(name, startLabel, notHere, hintFor) {
     );
   }
 
-  return async ({ running, url, id, file, text, percent, choices, recordable }) => {
+  return async ({ running, url, id, file, text, percent, choices, other }) => {
     const current = await page;
     // Chrome does not let extensions work on its own pages.
     const web = /^https?:/.test(current.url);
@@ -49,9 +49,9 @@ function createRow(name, startLabel, notHere, hintFor) {
     const here = url === undefined || url === current.url;
     if (running) action = "cancel";
     else if (id && here) action = "show";
-    else action = recordable && here ? "record" : "start";
+    else action = (here && other) || "start";
     button.disabled = action === "start" && !web;
-    const labels = { start: startLabel, record: "Record", cancel: "Cancel", show: "Show" };
+    const labels = { start: startLabel, collect: "Get", record: "Record", cancel: "Cancel", show: "Show" };
     button.textContent = labels[action];
     button.title = action === "show" ? "Show in Finder" : "";
     const hint = web ? await hintFor(current) : { text: notHere, likely: false };
