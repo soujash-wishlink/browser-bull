@@ -30,7 +30,7 @@ class HelperTest(unittest.TestCase):
 
     def test_limits_the_quality(self):
         config = {"yt_dlp": "/bin/yt-dlp", "folder": "/tmp"}
-        for limit, start in ((None, "vcodec:h264"), (720, "res:720,vcodec:h264")):
+        for limit, start in ((None, "vcodec:h264"), (720, "res:720,vcodec:h264"), (2160, "res:2160,vcodec,")):
             command = helper.save_command(config, "/tmp/video.json", limit)
             order = command[command.index("--format-sort") + 1]
             self.assertTrue(order.startswith(start), order)
@@ -45,6 +45,8 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(helper.parse_size("SIZE 1920 1080 5000 NA NA NA"), (1080, 5000, True))
         self.assertEqual(helper.parse_size("SIZE 720 1280 NA 4000 NA NA"), (720, 4000, False))
         self.assertEqual(helper.parse_size("SIZE 640 360 NA NA 800.0 10"), (360, 1_000_000, False))
+        self.assertEqual(helper.parse_size("SIZE 1920 800 5000 NA NA NA"), (1080, 5000, True))
+        self.assertEqual(helper.parse_size("SIZE 7680 3200 5000 NA NA NA"), (4320, 5000, True))
         self.assertEqual(helper.parse_size("SIZE NA NA NA NA NA NA"), (0, None, False))
 
     def test_reads_yt_dlp_output(self):

@@ -8,5 +8,7 @@ export function formatSize({ size }) {
 
 export function formatKind({ side, sound }) {
   if (sound) return "Sound";
+  if (side >= 4000) return "8K";
+  if (side >= 2000) return "4K";
   return side > 0 ? `${side}p` : "Video";
 }

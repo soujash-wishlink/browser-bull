@@ -76,9 +76,13 @@ program. It runs [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 3. Click the reload icon on the extension card.
 
 When you click **Save**, Browser Bull looks up the video and shows what you can
-save: up to three qualities, 1080p at most, and only the sound, as M4A. Each choice
+save: the qualities up to 8K, and only the sound, as M4A. Each choice
 has its size, which is an estimate. The lookup uses a little data, and it runs only
 after you click **Save**.
+
+Up to 1080p, a video plays in every Mac app. YouTube has 4K and 8K only in newer
+formats. AV1 plays on Macs with an M3 chip or newer, and other files may need an app
+such as VLC.
 
 Videos go to your Downloads folder, as MP4. When a download is finished, the
 button changes to **Show**, which opens the video in Finder.

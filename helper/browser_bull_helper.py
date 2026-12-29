@@ -29,9 +29,10 @@ from urllib.parse import urlsplit
 MAX_MESSAGE_BYTES = 8192
 MAX_URL_LENGTH = 2048
 CHOICE_SECONDS = 600  # The addresses of a video work only for some time.
-# The qualities to offer: the best one (H.264, so 1080p at most), and smaller ones.
+# The qualities to offer: 8K, 4K, the best H.264 one (1080p at most), and smaller ones.
 SOUND = "sound"  # Instead of a limit: no picture, saved as M4A.
-LIMITS = (None, 720, 480, SOUND)
+LIMITS = (4320, 2160, None, 720, 480, SOUND)
+FULL_HD = 1080
 HERE = os.path.dirname(os.path.abspath(__file__))
 SAVED = os.path.join(HERE, "saved.json")  # The id and path of the last video.
 
@@ -53,7 +54,10 @@ def check_url(value):
 def base_command(config, limit=None):
     # H.264 and AAC in MP4 play in every Mac app.
     order = "vcodec:h264,lang,quality,res,fps,hdr:12,acodec:aac"
-    if isinstance(limit, int):
+    if isinstance(limit, int) and limit > FULL_HD:
+        # Sites have no H.264 for this. AV1 comes first: newer Macs can play it.
+        order = "res:{},vcodec,lang,quality,fps,hdr:12,acodec:aac".format(limit)
+    elif isinstance(limit, int):
         order = "res:{},{}".format(limit, order)
     command = [
         config["yt_dlp"],
@@ -110,7 +114,7 @@ def save_command(config, info, limit):
 
 
 def parse_size(line):
-    """Turns a SIZE line into (shorter side in pixels, size in bytes, exact)."""
+    """Turns a SIZE line into (quality such as 1080, size in bytes, exact)."""
 
     def number(text):
         try:
@@ -121,7 +125,9 @@ def parse_size(line):
     width, height, size, about, rate, seconds = map(number, line.split()[1:7])
     # Without a size, use the bit rate (kbit/s) and the length.
     guess = about or rate * 1000 / 8 * seconds
-    return int(min(width, height)), int(size or guess) or None, size > 0
+    # A wide film of 1920x800 is also called 1080p.
+    quality = max(min(width, height), max(width, height) * 9 / 16)
+    return round(quality), int(size or guess) or None, size > 0
 
 
 def parse_line(line):
@@ -251,6 +257,9 @@ def find_choices(chrome, config, info):
             continue
         side, size, exact = parse_size(lines[0])
         sound = limit == SOUND
+        # Without 4K, the first lookups find a smaller video in a newer format.
+        if not sound and (limit or 0) > FULL_HD and side <= FULL_HD:
+            continue
         # A video that has no smaller quality gives the same one again.
         if not sound and choices and side >= choices[-1][1]["side"]:
             continue
