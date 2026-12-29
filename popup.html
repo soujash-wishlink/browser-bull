@@ -19,7 +19,7 @@
       <div class="row">
         <div>
           <h2>Speed test</h2>
-          <p id="status" role="status">Uses up to 60 MB of data</p>
+          <p id="status" class="note" role="status">Uses up to 60 MB of data</p>
         </div>
         <button id="start" type="button">Start</button>
       </div>
@@ -28,6 +28,13 @@
         <p><b id="upload">–</b>Mbps up</p>
         <p><b id="ping">–</b>ms ping</p>
       </div>
+    </section>
+    <section class="row">
+      <div class="grow">
+        <h2>Download video</h2>
+        <p id="video-status" class="note" role="status">Saves the video on this page</p>
+      </div>
+      <button id="video" type="button">Download</button>
     </section>
     <script type="module" src="popup.js"></script>
   </body>

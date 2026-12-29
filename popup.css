@@ -14,7 +14,8 @@ h1 { font-size: 16px; }
 h2 { font-size: 14px; font-weight: 600; }
 section { margin-top: 12px; padding-top: 12px; border-top: 1px solid light-dark(#e4dfdc, #45403e); }
 #now { font-size: 20px; font-weight: 700; }
-#status, #results { color: light-dark(#5f5a58, #b5aeab); font-size: 12px; }
+.note, #results { color: light-dark(#5f5a58, #b5aeab); font-size: 12px; }
+.grow { min-width: 0; overflow-wrap: anywhere; }
 #results { margin-top: 12px; text-align: center; }
 #results p { flex: 1; }
 #results b { display: block; color: light-dark(#1f1c1b, #f4efec); font-size: 18px; }

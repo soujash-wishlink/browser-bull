@@ -5,8 +5,24 @@ const start = byId("start");
 const status = byId("status");
 const NOTE = "Uses up to 60 MB of data";
 
-chrome.runtime.connect().onMessage.addListener((text) => {
-  byId("now").textContent = text;
+const port = chrome.runtime.connect();
+const video = byId("video");
+let downloading = false;
+
+port.onMessage.addListener((message) => {
+  if (message.now) byId("now").textContent = message.now;
+  if (message.video) {
+    downloading = message.video.running;
+    video.textContent = downloading ? "Cancel" : "Download";
+    byId("video-status").textContent = message.video.text;
+  }
+});
+
+video.addEventListener("click", async () => {
+  if (downloading) return port.postMessage({ cancel: true });
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  if (/^https?:/.test(tab?.url ?? "")) port.postMessage({ download: tab.url });
+  else byId("video-status").textContent = "Open a web page with a video first.";
 });
 
 const formatMbps = (mbps) => (mbps < 10 ? mbps.toFixed(1) : String(Math.round(mbps)));

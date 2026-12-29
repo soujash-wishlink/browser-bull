@@ -8,6 +8,8 @@ const started = new Map(); // Request id to the time when its data started.
 const downloads = new Map(); // Download id to { bytes, time } at the last tick.
 const downloadUrls = new Set();
 let popup = null; // The port of the open popup.
+let video = null; // The state of the last video download.
+let helper = null; // The port of the helper while it downloads.
 let timer = null; // Runs only while data arrives or the popup is open.
 
 // Page traffic. Chrome gives the size of a response, but not its progress.
@@ -59,7 +61,7 @@ async function tick() {
   const downloading = await addDownloads();
   const mbps = meter.mbps(Date.now());
   const text = formatRate(mbps);
-  popup?.postMessage(text);
+  popup?.postMessage({ now: text });
   chrome.action.setBadgeText({ text: formatBadge(mbps) });
   chrome.action.setTitle({ title: `Browser Bull: ${text}` });
   // At zero, stop until the next request, so that an idle Chrome does no work.
@@ -73,8 +75,52 @@ function startTicking() {
   timer ??= setInterval(tick, TICK_MS);
 }
 
+// Video downloads. The helper program on the computer runs yt-dlp.
+function setVideo(state) {
+  video = state;
+  popup?.postMessage({ video });
+}
+
+function startVideo(url) {
+  if (helper) return;
+  const port = chrome.runtime.connectNative("com.browserbull.helper");
+  helper = port;
+  setVideo({ running: true, text: "Looking for the video…" });
+  port.onMessage.addListener(({ percent, part, file, error }) => {
+    if (helper !== port) return;
+    if (error) setVideo({ ...video, result: error });
+    else if (file) setVideo({ ...video, result: `Saved to Downloads: ${file}` });
+    else setVideo({ ...video, text: `Downloading ${part}: ${Math.floor(percent)}%` });
+  });
+  port.onDisconnect.addListener(() => {
+    const message = chrome.runtime.lastError?.message ?? "";
+    if (helper !== port) return; // The user cancelled it.
+    helper = null;
+    const missing = /not found|forbidden/i.test(message);
+    setVideo({
+      running: false,
+      text: missing
+        ? "Install the helper first. See the README."
+        : (video.result ?? "The download stopped."),
+    });
+  });
+  port.postMessage({ url });
+}
+
+function cancelVideo() {
+  const port = helper;
+  helper = null;
+  port?.disconnect(); // The helper stops yt-dlp when this closes.
+  setVideo({ running: false, text: "Cancelled." });
+}
+
 chrome.runtime.onConnect.addListener((port) => {
   popup = port;
+  if (video) port.postMessage({ video });
+  port.onMessage.addListener((message) => {
+    if (message.download) startVideo(message.download);
+    if (message.cancel) cancelVideo();
+  });
   port.onDisconnect.addListener(() => {
     if (popup === port) popup = null;
   });

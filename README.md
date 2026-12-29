@@ -5,7 +5,8 @@ toolbar icon.
 
 - **The toolbar icon** shows how much data Chrome receives right now, in Mbps. It
   is 0 when nothing loads.
-- **Click the icon** to open the tools: current speed and a speed test.
+- **Click the icon** to open the tools: current speed, a speed test, and a
+  button that downloads the video on the page.
 
 To keep the icon visible, click the puzzle icon in the Chrome toolbar, then the
 pin next to Browser Bull.
@@ -13,6 +14,8 @@ pin next to Browser Bull.
 Browser Bull uses no data of its own until you click **Start** for a speed test.
 One test uses at most 56 MB, against Cloudflare's public speed test servers, so
 Cloudflare sees your IP address. The test stops if you close the popup.
+
+Download only videos that you have the right to save.
 
 ## Load it in Chrome
 
@@ -22,6 +25,23 @@ Cloudflare sees your IP address. The test stops if you close the popup.
 
 There is no build step. After you change a file, click the reload icon on the
 extension card.
+
+## Set up video downloads (macOS)
+
+Chrome extensions cannot run programs, so video downloads need a small helper
+program. It runs [yt-dlp](https://github.com/yt-dlp/yt-dlp).
+
+1. `brew install yt-dlp ffmpeg`
+2. `/usr/bin/python3 helper/install.py`, from this folder
+3. Click the reload icon on the extension card.
+
+Videos go to your Downloads folder, as MP4. The full video uses your data.
+Closing the popup does not stop a download, but quitting Chrome does.
+
+The helper accepts requests only from the extension in this folder. It takes one
+web address, checks it, and never accepts options or commands. If you move the
+folder, run the installer again. To remove the helper, run
+`/usr/bin/python3 helper/install.py --uninstall`.
 
 ## What the current speed measures
 
@@ -41,6 +61,9 @@ The number is the average of the last 3 seconds, and it updates every second.
   page content and does not send it anywhere.
 - **Manage your downloads:** to see the progress of file downloads.
 
+- **Communicate with cooperating native applications:** to start the helper when
+  you click Download.
+
 ## Test
 
-`node --test`
+`node --test` and `python3 test/helper_test.py`
