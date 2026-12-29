@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatKind, formatSize } from "../size.js";
+import { findBest, formatKind, formatSize } from "../size.js";
 
 test("formats sizes", () => {
   assert.equal(formatSize({ size: 1_575_000 }), "1.6 MB");
@@ -20,4 +20,11 @@ test("formats the speeds of a recording", () => {
   assert.equal(formatSize({ seconds: 37.5 }), "38 sec");
   assert.equal(formatSize({ seconds: 61 }), "2 min");
   assert.equal(formatSize({ seconds: 5400 }), "1 h 30 min");
+});
+
+test("finds the best choice", () => {
+  assert.equal(findBest([{ side: 4320 }, { side: 2160 }, { side: 1080 }, { side: 720 }]), 2);
+  assert.equal(findBest([{ side: 480 }, { sound: true, side: 0 }]), 0);
+  assert.equal(findBest([{ speed: 2 }, { speed: 4 }]), 0);
+  assert.equal(findBest([]), -1);
 });

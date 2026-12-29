@@ -1,6 +1,6 @@
 import { hasVideo, videoTitle } from "./page-video.js";
 import { createRange } from "./range.js";
-import { formatKind, formatSize } from "./size.js";
+import { findBest, formatKind, formatSize } from "./size.js";
 import { runSpeedTest } from "./speedtest.js";
 import { formatLeft } from "./time-left.js";
 
@@ -44,6 +44,7 @@ function createRow(name, startLabel, notHere, hintFor) {
     const { choices, seconds } = shown;
     const part = range.read();
     const share = part && seconds ? ((part.end ?? seconds) - part.start) / seconds : 1;
+    const best = findBest(choices);
     const box = byId(`${name}-choices`);
     box.hidden = choices.length === 0;
     box.replaceChildren(
@@ -54,6 +55,7 @@ function createRow(name, startLabel, notHere, hintFor) {
         const bytes = seconds || !part ? item.size * share : null;
         const wait = item.seconds && item.seconds * share; // Of a recording.
         size.textContent = formatSize({ ...item, size: bytes, seconds: wait });
+        pick.classList.toggle("best", choice === best);
         pick.disabled = part === undefined;
         pick.append(formatKind(item), size);
         pick.addEventListener("click", () => {
