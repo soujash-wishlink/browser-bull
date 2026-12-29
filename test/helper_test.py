@@ -19,7 +19,7 @@ class HelperTest(unittest.TestCase):
     def test_refuses_everything_else(self):
         for value in (None, 5, "", "--exec=id", "file:///etc/passwd", "javascript:1", "https://",
                       "https://a.com/ --exec id", "https://a.com/\n", "https://u:p@a.com/",
-                      "https://a.com/" + "x" * 2048):
+                      "https://a.com/" + "x" * 4096):
             with self.assertRaises(ValueError, msg=repr(value)):
                 helper.check_url(value)
 
@@ -86,6 +86,26 @@ class HelperTest(unittest.TestCase):
     def test_extension_id(self):
         # The id that Chrome gives an extension in this folder.
         self.assertEqual(install.extension_id("/tmp/browser-bull"), EXPECTED)
+
+    def test_checks_a_video_list(self):
+        headers = {"referer": "https://a.com/", "cookie": "a=1; b=x=y", "x-other": "z"}
+        stream = {"url": "https://cdn.a.com/v.m3u8", "headers": headers}
+        url, known, cookies = helper.check_stream(stream)
+        self.assertEqual(known, {"Referer": "https://a.com/"})
+        lines = helper.cookie_file(url, cookies).splitlines()
+        self.assertEqual(lines[1], "cdn.a.com\tFALSE\t/\tTRUE\t0\ta\t1")
+        self.assertTrue(lines[2].endswith("\tb\tx=y"))
+        for value in (None, {"url": "https://a.com/"}, {"url": "file:///x", "headers": {}},
+                      {"url": "https://a.com/", "headers": {"referer": "a\nCookie: b"}},
+                      {"url": "https://a.com/", "headers": {"cookie": 5}}):
+            with self.assertRaises(ValueError, msg=repr(value)):
+                helper.check_stream(value)
+
+    def test_the_title_of_a_page_is_not_a_template(self):
+        config = {"yt_dlp": "/bin/yt-dlp", "folder": "/tmp", "title": "100% %(url)s"}
+        command = helper.save_command(config, "/tmp/x/video.json", None, " 720p")
+        name = command[command.index("--output") + 1]
+        self.assertEqual(name, "100%% %%(url)s 720p.%(ext)s")
 
     def test_a_title_becomes_a_safe_file_name(self):
         self.assertEqual(helper.safe_name("../../My: clip\n/x\u202e"), "My clip x")

@@ -6,6 +6,9 @@ the host file that install.py writes. It accepts these messages:
 
   {"url": "...", "choose": true}  look up the video on this page, and answer
                                   with {"choices": [{"size", "exact", "side", "sound"}]}
+  {"streams": [...], "title": "...", "choose": true}
+                                  the same for the video lists that a page loaded, each
+                                  with its "url" and the "headers" of the browser
   {"choice": 0}                   save the video with this choice
   {"url": "..."}                  save the best quality without a question
   {"record": "title"}             save a recording of the tab. The parts come after it:
@@ -39,14 +42,18 @@ from urllib.parse import urlsplit
 sys.dont_write_bytecode = True  # Keeps the folder of the helper clean.
 from parts import Parts
 
-MAX_MESSAGE_BYTES = 8192
+MAX_MESSAGE_BYTES = 65536
 MAX_PART_BYTES = 32 * 1024 * 1024  # For one part of a recording.
 RECORDING_SPEEDS = (1, 1.5, 2, 4, 8, 16)  # The same as in record.js and record-page.js.
 SOUND_RATE = 48000
 OPUS_START_SAMPLES = 312  # The encoder of Chrome adds this silence at the start.
 MAX_NAME_BYTES = 150
 WAITING_PARTS = 200  # So that a slow disk does not fill the memory.
-MAX_URL_LENGTH = 2048
+MAX_URL_LENGTH = 4096
+MAX_STREAMS = 4
+HEADERS = {"referer": "Referer", "origin": "Origin", "user-agent": "User-Agent"}
+# Parts of a video that load at the same time.
+PARALLEL_PARTS = 16
 CHOICE_SECONDS = 600  # The addresses of a video work only for some time.
 # The qualities to offer: 8K, 4K, the best H.264 one (1080p at most), and smaller ones.
 SOUND = "sound"  # Instead of a limit: no picture, saved as M4A.
@@ -70,6 +77,30 @@ def check_url(value):
     return value
 
 
+def check_stream(value):
+    """Returns (address, headers, cookies) of a video list, else raises ValueError."""
+    headers = value.get("headers") if isinstance(value, dict) else None
+    if not isinstance(headers, dict):
+        raise ValueError("The message is not valid.")
+    for text in headers.values():
+        if not isinstance(text, str) or any(ord(char) < 32 or ord(char) == 127 for char in text):
+            raise ValueError("The message is not valid.")
+    known = {HEADERS[name]: text for name, text in headers.items() if name in HEADERS}
+    return check_url(value.get("url")), known, headers.get("cookie", "")
+
+
+def cookie_file(url, cookies):
+    """The cookies in the format that yt-dlp reads. They go only to the host of the list."""
+    lines = ["# Netscape HTTP Cookie File"]
+    parts = urlsplit(url)
+    secure = "TRUE" if parts.scheme == "https" else "FALSE"
+    for pair in cookies.split("; "):
+        name, equals, value = pair.partition("=")
+        if name and equals and "\t" not in pair:
+            lines.append("\t".join([parts.hostname, "FALSE", "/", secure, "0", name, value]))
+    return "\n".join(lines) + "\n"
+
+
 def base_command(config, limit=None):
     # H.264 and AAC in MP4 play in every Mac app.
     order = "vcodec:h264,lang,quality,res,fps,hdr:12,acodec:aac"
@@ -84,7 +115,12 @@ def base_command(config, limit=None):
         "--no-playlist",
         "--playlist-items", "1",
         "--match-filters", "!is_live",
+        "--concurrent-fragments", str(PARALLEL_PARTS),
     ]
+    for name, value in config.get("headers", {}).items():
+        command += ["--add-headers", name + ":" + value]
+    if config.get("cookies"):
+        command += ["--cookies", config["cookies"]]
     if limit == SOUND:
         # If a site has no separate sound, this takes a small video and cuts it out.
         command += [
@@ -125,11 +161,14 @@ def quality_name(choice):
 
 
 def save_command(config, info, limit, name=""):
+    title = "%(title).150B [%(id)s]"
+    if config.get("title"):  # A video list has no title of its own.
+        title = config["title"].replace("%", "%%")
     return base_command(config, limit) + [
         "--paths", config["folder"],
         # Unfinished files stay in the temporary folder, which is removed at the end.
         "--paths", "temp:" + os.path.dirname(info),
-        "--output", "%(title).150B [%(id)s]" + name + ".%(ext)s",
+        "--output", title + name + ".%(ext)s",
         # Without this, yt-dlp leaves out a missing part and still says "saved".
         "--abort-on-unavailable-fragments",
         "--newline",
@@ -341,6 +380,35 @@ class Chrome(threading.Thread):
         return process
 
 
+def look_up_streams(chrome, config, streams, info):
+    """Finds the best of the video lists of a page, and writes it to the file info."""
+    best = None
+    problem = None
+    for number, (url, headers, cookies) in enumerate(streams):
+        path = "{}-{}".format(info, number)
+        options = {"headers": headers}
+        if cookies:
+            options["cookies"] = path + "-cookies"
+            with open(options["cookies"], "w", encoding="utf-8") as file:
+                file.write(cookie_file(url, cookies))
+        try:
+            look_up(chrome, {**config, **options}, url, path)
+        except ValueError as error:
+            problem = problem or error
+            continue
+        with open(path, encoding="utf-8") as file:
+            found = json.load(file)
+        # The main list has all qualities. The list of one quality or of the sound has one.
+        rank = (len(found.get("formats") or []), found.get("duration") or 0)
+        if best is None or rank > best[0]:
+            best = (rank, path, options)
+    if best is None:
+        raise problem
+    _, path, options = best
+    os.replace(path, info)
+    return options
+
+
 def look_up(chrome, config, url, info):
     """Writes what yt-dlp knows about the video to the file info."""
     process = chrome.start_process(config, lookup_command(config, url), subprocess.PIPE)
@@ -539,7 +607,14 @@ def main():
         if is_stream:
             name = safe_name(message.get("record", message.get("collect")))
         else:
-            url = check_url(message.get("url"))
+            streams = message.get("streams")
+            if streams is None:
+                url = check_url(message.get("url"))
+            elif isinstance(streams, list) and 0 < len(streams) <= MAX_STREAMS:
+                streams = [check_stream(stream) for stream in streams]
+                title = safe_name(message.get("title"))
+            else:
+                raise ValueError("The message is not valid.")
         with open(os.path.join(HERE, "config.json"), encoding="utf-8") as file:
             config = json.load(file)
         config["folder"] = os.path.expanduser("~/Downloads")
@@ -553,7 +628,10 @@ def main():
             chrome.leave()
         chrome.start()
         info = os.path.join(chrome.folder, "video.json")
-        look_up(chrome, config, url, info)
+        if streams:
+            config.update(look_up_streams(chrome, config, streams, info), title=title)
+        else:
+            look_up(chrome, config, url, info)
         limit, name = None, ""
         if message.get("choose"):
             limit, choice = wait_for_choice(chrome, find_choices(chrome, config, info))

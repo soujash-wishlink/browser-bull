@@ -5,6 +5,7 @@ import { videoTitle } from "./page-video.js";
 import { collect, openPlayer } from "./parts.js";
 import { SPEEDS, findRecordable, record } from "./record.js";
 import { formatSize } from "./size.js";
+import { getStreams } from "./streams.js";
 import { createTask } from "./tasks.js";
 
 const HELPER = "com.browserbull.helper";
@@ -35,8 +36,13 @@ const task = createTask("video", {
 });
 
 function start(tab) {
+  if (!helper) download(tab, { url: tab.url, choose: true }, true);
+}
+
+// Saves the video with yt-dlp. If it can't use the page, it uses the video lists that
+// the page loaded.
+function download(tab, message, isPage) {
   const { url } = tab;
-  if (helper) return;
   const port = chrome.runtime.connectNative(HELPER);
   helper = port;
   let result = {};
@@ -63,15 +69,23 @@ function start(tab) {
       task.set({ running: true, url, percent, text: `${text}: ${Math.floor(percent)}%` });
     }
   });
-  port.onDisconnect.addListener(() => {
-    const message = chrome.runtime.lastError?.message ?? "";
+  port.onDisconnect.addListener(async () => {
+    const problem = chrome.runtime.lastError?.message ?? "";
     if (helper !== port) return; // The user cancelled it.
+    if (/not found|forbidden/i.test(problem)) result.text = NO_HELPER;
+    const streams = isPage && !result.file && !NO_RECORDING.includes(result.text);
+    const list = streams ? await getStreams(tab.id) : [];
+    const found = list.length > 0 ? await findRecordable(tab.id) : null;
+    if (helper !== port) return;
     helper = pick = null;
-    if (/not found|forbidden/i.test(message)) result.text = NO_HELPER;
+    if (list.length > 0 && !found?.isProtected) {
+      const title = videoTitle(tab.title).slice(0, 300);
+      return download(tab, { streams: list, title, choose: true }, false);
+    }
     task.set({ running: false, url, text: "Download failed", ...result });
     if (!result.file) offerRecording(tab, result.text);
   });
-  port.postMessage({ url, choose: true });
+  port.postMessage(message);
 }
 
 // If the page plays the video, the button can get it in another way.

@@ -56,9 +56,17 @@ Nothing leaves the computer.
   longer than about 16,000 pixels gets a smaller picture.
 - Pictures that load late are loaded first, which can use some data.
 
+## Videos that yt-dlp does not find
+
+yt-dlp does not know every site. Then **Save** uses the video lists (HLS or DASH)
+that the page loaded, with the title of the page. It loads 16 parts at the same time,
+so this is fast. The helper gets the address of the list, and the browser details that
+the site needs, such as cookies. They stay on your computer, in memory and in a
+temporary folder, and go only to the site that has the video.
+
 ## Get a video from the player
 
-Some sites play a video, but yt-dlp cannot download it. Then **Save** becomes **Get**.
+If this does not work either, **Save** becomes **Get**.
 A player loads a video in small parts. Browser Bull loads the page again, jumps
 through the video so that the player loads all of it, copies the parts, and joins them.
 
