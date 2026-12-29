@@ -25,6 +25,8 @@ export async function setUpSlowRow(page) {
     const [, label] = CHOICES.find(([choice]) => choice === current) ?? [];
     if (!label) line.textContent = NOTE;
     else line.textContent = current === "fail" ? "Every call fails" : `Every call waits ${label}`;
+    // For the closed Developer line, so that a slow tab is not a surprise.
+    byId("slow-note").textContent = current ? `Slow APIs: ${label.toLowerCase()}` : "";
     button.textContent = current ? "Stop" : "Set";
     if (current) box.hidden = false;
     for (const pick of box.children) {
