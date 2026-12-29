@@ -1,14 +1,18 @@
 # Browser Bull
 
-A Chrome extension (Manifest V3) that shows how much data Chrome receives right
-now. It is near zero when nothing loads, and goes up when a page, a video or a
-file downloads. It is not a speed test: it makes no network requests of its own.
+A Chrome extension (Manifest V3) that puts a small ball on every web page.
 
-- **On every web page:** a small label in the bottom right corner. Clicks go
-  through it. You can turn it off in the popup.
-- **On the toolbar button:** the same number, in Mbps.
+- **The ball** shows how much data Chrome receives right now. It is near zero
+  when nothing loads. Drag it where you want it: it keeps its place on all pages.
+- **Click the ball** to open the tools: current speed and a speed test.
+- **The toolbar button** shows the current speed in Mbps. Its popup can turn the
+  ball off.
 
-Chrome does not let extensions add a label to its own pages, such as the new tab
+Browser Bull uses no data of its own until you click **Start** for a speed test.
+One test uses at most 56 MB, against Cloudflare's public speed test servers, so
+Cloudflare sees your IP address. The test stops if you leave the page.
+
+Chrome does not let extensions add the ball to its own pages, such as the new tab
 page, `chrome://` pages and the Chrome Web Store.
 
 ## Load it in Chrome
@@ -20,7 +24,7 @@ page, `chrome://` pages and the Chrome Web Store.
 There is no build step. After you change a file, click the reload icon on the
 extension card.
 
-## What it measures
+## What the current speed measures
 
 The number is the average of the last 3 seconds, and it updates every second.
 
@@ -33,9 +37,9 @@ The number is the average of the last 3 seconds, and it updates every second.
 
 ## Permissions
 
-- **Read and change all your data on all websites:** to add the label to each
+- **Read and change all your data on all websites:** to add the ball to each
   page and to see the size of each response. The extension does not read page
-  content and does not send anything anywhere.
+  content and does not send it anywhere.
 - **Manage your downloads:** to see the progress of file downloads.
 
 ## Test

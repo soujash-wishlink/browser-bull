@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Browser Bull",
-  "version": "0.4.0",
-  "description": "Shows how much data Chrome receives right now, on every page.",
+  "version": "0.5.0",
+  "description": "A movable ball on every page that shows your current internet speed and opens your browser tools.",
   "minimum_chrome_version": "123",
   "icons": {
     "16": "icons/icon-16.png",
