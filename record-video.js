@@ -22,7 +22,7 @@ async function start(tab) {
     const choices = SPEEDS.map((speed) => ({ speed, seconds: found.seconds / speed }));
     const { choice, part } = await new Promise((resolve) => {
       saver.pick = (choice, part) => resolve({ choice, part });
-      say({ choices, seconds: found.seconds, text: "2x is best, faster is rougher" });
+      say({ choices, seconds: found.seconds, text: "2x looks best" });
     });
     if (!isMine()) return;
     saver.pick = null;

@@ -21,13 +21,14 @@ Tried, useful and kept.
 - **One message style:** the same small dark message everywhere, with a soft fade.
 - **Marked letters in tab search:** the letters that match are bold.
 - **Size before saving:** a video shows the size of each quality, and you choose one.
-- **Sound only:** the list after **Save** has the sound too, as an M4A file.
+- **Sound only:** the list after **Check** has the sound too, as an M4A file.
 - **4K and 8K:** in the same list, when a video has them.
 - **Speed control:** `Option` with `>` or `<` plays any video faster or slower, up to 3x.
-- **Many parts at once:** when yt-dlp doesn't know a site, **Save** uses the video list that the page loaded, 16 parts at a time.
-- **Get from the player:** when **Save** can't get a video, copy the original parts that the player loads.
-- **Record video:** its own row in the panel, for videos that **Save** can't get. It plays the video at 2x to 16x, records it and saves it at the normal speed.
+- **Many parts at once:** when yt-dlp doesn't know a site, **Check** uses the video list that the page loaded, 16 parts at a time.
+- **Get from the player:** when the download fails, copy the original parts that the player loads.
+- **Record video:** its own row in the panel, for when the download fails. It plays the video at 2x to 16x, records it and saves it at the normal speed.
 - **Floating video:** `Option+P` keeps a video on top while you use other tabs.
 - **Part of a video:** save or record only from one time to another.
 - **Clear progress:** a thicker line with the percent and the time left.
 - **Slider for a part:** two handles for the start and the end, together with the typed times.
+- **Check button:** it looks up the qualities and sizes. Saving starts when you choose one.

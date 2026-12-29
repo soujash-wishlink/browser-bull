@@ -61,7 +61,7 @@ Nothing leaves the computer.
 
 ## Videos that yt-dlp does not find
 
-yt-dlp does not know every site. Then **Save** uses the video lists (HLS or DASH)
+yt-dlp does not know every site. Then **Check** uses the video lists (HLS or DASH)
 that the page loaded, with the title of the page. It loads 16 parts at the same time,
 so this is fast. The helper gets the address of the list, and the browser details that
 the site needs, such as cookies. They stay on your computer, in memory and in a
@@ -69,7 +69,7 @@ temporary folder, and go only to the site that has the video.
 
 ## Get a video from the player
 
-If this does not work either, **Save** becomes **Get**.
+If this does not work either, **Check** becomes **Get**.
 A player loads a video in small parts. Enhanced Browser loads the page again, jumps
 through the video so that the player loads all of it, copies the parts, and joins them.
 
@@ -85,7 +85,7 @@ through the video so that the player loads all of it, copies the parts, and join
 
 ## Record a video
 
-**Record video** has its own row in the panel, for videos that **Save** cannot get. Click
+**Record video** has its own row in the panel, for videos that **Check** cannot get. Click
 **Record** and choose a speed. To record only a part, set the start and the end first. Enhanced Browser plays the video at this speed in the
 tab and reads its pictures and sound. The helper program puts them together at the
 normal speed, as an MP4 in Downloads.
@@ -133,10 +133,10 @@ program. It runs [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 2. `/usr/bin/python3 helper/install.py`, from this folder
 3. Click the reload icon on the extension card.
 
-When you click **Save**, Enhanced Browser looks up the video and shows what you can
+When you click **Check**, Enhanced Browser looks up the video and shows what you can
 save: the qualities up to 8K, and only the sound, as M4A. Each choice
 has its size, which is an estimate. The lookup uses a little data, and it runs only
-after you click **Save**.
+after you click **Check**.
 
 To save only a part, drag the two handles under the qualities, or type the start and the
 end, such as `1:20` and `2:05`. Leave a field empty for the start or the end of the video.
@@ -147,11 +147,11 @@ Up to 1080p, a video plays in every Mac app. YouTube has 4K and 8K only in newer
 formats. AV1 plays on Macs with an M3 chip or newer, and other files may need an app
 such as VLC.
 
-Sites change often, and then an old yt-dlp cannot find their videos. If **Save** fails
+Sites change often, and then an old yt-dlp cannot find their videos. If **Check** fails
 for this reason and your yt-dlp is more than 3 days old, the button becomes **Update**.
 It runs `brew upgrade yt-dlp`, or yt-dlp's own update if it did not come from Homebrew.
 It uses the internet only after you click. Homebrew can also update the programs that
-yt-dlp needs. Then press **Save** again. If there is no newer version yet, the panel
+yt-dlp needs. Then press **Check** again. If there is no newer version yet, the panel
 says so.
 
 Videos go to your Downloads folder, as MP4, with the quality in the file name. When a download is finished, the
@@ -187,7 +187,7 @@ The number is the average of the last 3 seconds, and it updates every second.
 - **Manage your downloads:** to see the progress of file downloads, and to
   save screenshots.
 - **Communicate with cooperating native applications:** to start the helper when
-  you click Save.
+  you click Check.
 - **Read your browsing history:** Chrome uses this name for the `tabs` permission.
   Tab search needs it for titles and addresses, and duplicate tabs needs it to see
   empty new tabs. Enhanced Browser does not read or keep your history.

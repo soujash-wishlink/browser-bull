@@ -28,7 +28,7 @@ const CASES = {
   ],
   "This video is protected": ["[x] abc: This video is DRM protected"],
   "Video not available": ["[youtube] abc: Video unavailable. This video has been removed by the uploader"],
-  "Downloader may be out of date": [
+  "Downloader may be old": [
     "unable to download video data: HTTP Error 403: Forbidden",
     "[x] abc: Unable to extract title; please report this issue. Confirm you are on the latest version",
   ],

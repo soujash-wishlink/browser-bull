@@ -26,7 +26,7 @@ export function update({ port, say, end }) {
       return end({ text: shortError(error) });
     }
     chrome.storage.session.set({ [CHECKED]: Date.now() });
-    end({ text: updated ? "Updated, press Save again" : "Already the newest version" });
+    end({ text: updated ? "Updated, now press Check" : "Already the newest version" });
   });
   port.postMessage({ update: true });
 }

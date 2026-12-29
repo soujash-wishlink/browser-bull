@@ -1,6 +1,6 @@
 // Turns the text of a yt-dlp or helper error into one short line for the popup.
 // The first match wins, so the special cases come before the general ones.
-export const OUTDATED = "Downloader may be out of date";
+export const OUTDATED = "Downloader may be old";
 const RULES = [
   [/moved or deleted|only the last saved/i, "Video moved or deleted"],
   [/update .* yourself/i, "Update yt-dlp in Terminal"],

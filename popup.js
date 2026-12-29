@@ -103,7 +103,7 @@ const seesVideo = (id) => (likely ??= hasVideo(id));
 async function getVideoHint({ id, title }) {
   if (!(await seesVideo(id))) return { likely: false, text: "No video seen here" };
   const isShown = await preview; // Then the title is at the top.
-  return { likely: true, text: (!isShown && videoTitle(title)) || "Saves to Downloads" };
+  return { likely: true, text: (!isShown && videoTitle(title)) || "Shows quality and size" };
 }
 
 // The picture and the title of the video at the top. Returns false if there is none.
@@ -124,12 +124,12 @@ async function showPreview() {
 const preview = showPreview();
 
 async function getRecordHint({ id }) {
-  return { likely: await seesVideo(id), text: "For videos that Save can't get" };
+  return { likely: await seesVideo(id), text: "If the download fails" };
 }
 
 const NO_PAGE = "No video on this page";
 const rows = {
-  video: createRow("video", "Save", NO_PAGE, getVideoHint),
+  video: createRow("video", "Check", NO_PAGE, getVideoHint),
   record: createRow("record", "Record", NO_PAGE, getRecordHint),
 };
 for (const show of Object.values(rows)) show({ url: null }); // Nothing is saved yet.
