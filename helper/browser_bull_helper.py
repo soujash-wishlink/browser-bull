@@ -2,25 +2,35 @@
 """Downloads one video with yt-dlp for the Browser Bull extension.
 
 Chrome starts this program (native messaging) and only for the extension id in
-the host file that install.py writes. It accepts one message:
+the host file that install.py writes. It accepts these messages:
 
-  {"url": "..."}   download the video on this page
-  {"show": "..."}  show the last saved video in Finder, by the id it got
+  {"url": "...", "choose": true}  look up the video on this page, and answer
+                                  with {"choices": [{"size", "exact", "side"}]}
+  {"choice": 0}                   save the video with this choice
+  {"url": "..."}                  save the best quality without a question
+  {"show": "..."}                 show the last saved video in Finder, by the id
+                                  that it got
 
 Nothing in a message can become a yt-dlp option, a shell command or a file path.
 """
 import json
 import os
+import queue
 import secrets
+import shutil
 import signal
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 from urllib.parse import urlsplit
 
 MAX_MESSAGE_BYTES = 8192
 MAX_URL_LENGTH = 2048
+CHOICE_SECONDS = 600  # The addresses of a video work only for some time.
+# The qualities to offer: the best one (H.264, so 1080p at most), and smaller ones.
+LIMITS = (None, 720, 480)
 HERE = os.path.dirname(os.path.abspath(__file__))
 SAVED = os.path.join(HERE, "saved.json")  # The id and path of the last video.
 
@@ -39,15 +49,40 @@ def check_url(value):
     return value
 
 
-def build_command(config, url):
+def base_command(config, limit=None):
+    # H.264 and AAC in MP4 play in every Mac app.
+    order = "vcodec:h264,lang,quality,res,fps,hdr:12,acodec:aac"
+    if limit:
+        order = "res:{},{}".format(limit, order)
     command = [
         config["yt_dlp"],
         "--ignore-config",
         "--no-playlist",
         "--playlist-items", "1",
         "--match-filters", "!is_live",
-        # H.264 and AAC in MP4 play in every Mac app. This is 1080p at most.
-        "--preset-alias", "mp4",
+        "--format-sort", order,
+        "--merge-output-format", "mp4",
+        "--remux-video", "mp4",
+    ]
+    if config.get("ffmpeg"):
+        command += ["--ffmpeg-location", config["ffmpeg"]]
+    if config.get("js_runtime"):
+        command += ["--js-runtimes", config["js_runtime"]]
+    return command
+
+
+def lookup_command(config, url):
+    return base_command(config) + ["--dump-json", "--", url]
+
+
+def size_command(config, info, limit):
+    fields = "width", "height", "filesize", "filesize_approx", "tbr", "duration"
+    template = "SIZE " + " ".join("%({})s".format(field) for field in fields)
+    return base_command(config, limit) + ["--simulate", "--print", template, "--load-info-json", info]
+
+
+def save_command(config, info, limit):
+    return base_command(config, limit) + [
         "--paths", config["folder"],
         "--output", "%(title).150B [%(id)s].%(ext)s",
         "--newline",
@@ -56,12 +91,23 @@ def build_command(config, url):
         "--progress-template",
         "download:PROGRESS %(info.vcodec)s %(progress._percent_str)s",
         "--print", "after_move:FILE %(filepath)s",
+        "--load-info-json", info,
     ]
-    if config.get("ffmpeg"):
-        command += ["--ffmpeg-location", config["ffmpeg"]]
-    if config.get("js_runtime"):
-        command += ["--js-runtimes", config["js_runtime"]]
-    return command + ["--", url]
+
+
+def parse_size(line):
+    """Turns a SIZE line into (shorter side in pixels, size in bytes, exact)."""
+
+    def number(text):
+        try:
+            return float(text)
+        except ValueError:
+            return 0
+
+    width, height, size, about, rate, seconds = map(number, line.split()[1:7])
+    # Without a size, use the bit rate (kbit/s) and the length.
+    guess = about or rate * 1000 / 8 * seconds
+    return int(min(width, height)), int(size or guess) or None, size > 0
 
 
 def parse_line(line):
@@ -118,72 +164,147 @@ def send(message):
     sys.stdout.buffer.flush()
 
 
-def stop(process):
-    try:
-        os.killpg(process.pid, signal.SIGTERM)
-    except ProcessLookupError:
-        pass
+class Chrome(threading.Thread):
+    """Reads the messages. When Chrome leaves, it stops yt-dlp and this program."""
 
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.messages = queue.Queue()
+        self.processes = []
+        self.folder = None  # The temporary folder of this video.
 
-def stop_when_chrome_leaves(process):
-    # Chrome closes stdin when the user cancels or quits Chrome.
-    sys.stdin.buffer.read(1)
-    stop(process)
+    def run(self):
+        while True:
+            try:
+                message = read_message(sys.stdin.buffer)
+            except ValueError:
+                message = {}
+            if message is None:
+                # Chrome closes stdin when the user cancels or quits Chrome.
+                self.leave()
+            self.messages.put(message)
 
+    def leave(self):
+        for process in self.processes:
+            if process.poll() is not None:
+                continue
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except (ProcessLookupError, PermissionError):
+                pass
+        if self.folder:
+            shutil.rmtree(self.folder, ignore_errors=True)
+        # Not a normal exit: this thread can still hold the lock on stdin.
+        os._exit(0)
 
-def main():
-    try:
-        message = read_message(sys.stdin.buffer)
-        if message is None:
-            return
-        if isinstance(message, dict) and "show" in message:
-            subprocess.run(["open", "-R", find_saved(message["show"])], check=False)
-            return
-        url = check_url(message.get("url") if isinstance(message, dict) else None)
-    except ValueError as error:
-        send({"error": str(error) or "The message is not valid."})
-        return
-
-    with open(os.path.join(HERE, "config.json"), encoding="utf-8") as file:
-        config = json.load(file)
-    config["folder"] = os.path.expanduser("~/Downloads")
-
-    try:
+    def start_process(self, config, command, stderr=subprocess.STDOUT):
         process = subprocess.Popen(
-            build_command(config, url),
+            command,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
+            stderr=stderr,
             encoding="utf-8",
             errors="replace",
             env={**os.environ, "PATH": config["path"], "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1"},
             start_new_session=True,
         )
-    except OSError:
-        send({"error": "yt-dlp was not found. Run the helper installer again."})
-        return
-    threading.Thread(target=stop_when_chrome_leaves, args=(process,), daemon=True).start()
+        self.processes.append(process)
+        return process
 
+
+def look_up(chrome, config, url, info):
+    """Writes what yt-dlp knows about the video to the file info."""
+    process = chrome.start_process(config, lookup_command(config, url), subprocess.PIPE)
+    output, errors = process.communicate()
+    found = next((line for line in output.splitlines() if line.startswith("{")), None)
+    if found is None:
+        results = [parse_line(line.strip()) for line in errors.splitlines()]
+        messages = [result["error"] for result in results if result and "error" in result]
+        raise ValueError(messages[-1] if messages else "No video was saved from this page.")
+    with open(info, "w", encoding="utf-8") as file:
+        file.write(found)
+
+
+def find_choices(chrome, config, info):
+    """Returns [(limit, message)], best quality first. This uses no internet."""
+    processes = [
+        chrome.start_process(config, size_command(config, info, limit)) for limit in LIMITS
+    ]
+    choices = []
+    for limit, process in zip(LIMITS, processes):
+        lines = [line for line in process.communicate()[0].splitlines() if line.startswith("SIZE ")]
+        if not lines:
+            continue
+        side, size, exact = parse_size(lines[0])
+        # A video that has no smaller quality gives the same one again.
+        if choices and side >= choices[-1][1]["side"]:
+            continue
+        choices.append((limit, {"side": side, "size": size, "exact": exact}))
+    return choices or [(None, {"side": 0, "size": None, "exact": False})]
+
+
+def wait_for_choice(chrome, choices):
+    send({"choices": [message for _, message in choices]})
+    try:
+        message = chrome.messages.get(timeout=CHOICE_SECONDS)
+    except queue.Empty:
+        raise ValueError("No size was chosen.") from None
+    number = message.get("choice") if isinstance(message, dict) else None
+    if type(number) is not int or not 0 <= number < len(choices):
+        raise ValueError("The message is not valid.")
+    return choices[number][0]
+
+
+def save(chrome, config, info, limit):
+    process = chrome.start_process(config, save_command(config, info, limit))
     last = None
     saved = failed = False
+    for line in process.stdout:
+        result = parse_line(line.strip())
+        if result is None or result == last:
+            continue
+        last = result
+        if "path" in result:
+            result = remember(result["path"])
+        saved = saved or "file" in result
+        failed = failed or "error" in result
+        send(result)
+    process.wait()
+    if not saved and not failed:
+        raise ValueError("No video was saved from this page.")
+
+
+def main():
+    chrome = Chrome()
     try:
-        for line in process.stdout:
-            result = parse_line(line.strip())
-            if result is None or result == last:
-                continue
-            last = result
-            if "path" in result:
-                result = remember(result["path"])
-            saved = saved or "file" in result
-            failed = failed or "error" in result
-            send(result)
-        process.wait()
-        if not saved and not failed:
-            send({"error": "No video was saved from this page."})
+        message = read_message(sys.stdin.buffer)
+        if message is None:
+            return
+        if not isinstance(message, dict):
+            raise ValueError("The message is not valid.")
+        if "show" in message:
+            subprocess.run(["open", "-R", find_saved(message["show"])], check=False)
+            return
+        url = check_url(message.get("url"))
+        with open(os.path.join(HERE, "config.json"), encoding="utf-8") as file:
+            config = json.load(file)
+        config["folder"] = os.path.expanduser("~/Downloads")
+        chrome.folder = tempfile.mkdtemp(prefix="browser-bull-")
+        chrome.start()
+        info = os.path.join(chrome.folder, "video.json")
+        look_up(chrome, config, url, info)
+        limit = None
+        if message.get("choose"):
+            limit = wait_for_choice(chrome, find_choices(chrome, config, info))
+        save(chrome, config, info, limit)
+    except ValueError as error:
+        send({"error": str(error) or "The message is not valid."})
+    except FileNotFoundError:
+        send({"error": "yt-dlp was not found. Run the helper installer again."})
     except BrokenPipeError:
-        stop(process)
-    # Not a normal exit: the thread can still hold the lock on stdin.
-    os._exit(0)
+        pass  # Chrome is gone.
+    if chrome.folder:
+        chrome.leave()
 
 
 if __name__ == "__main__":

@@ -14,3 +14,9 @@ Tried, useful and kept.
 - **Full page screenshot:** `Option+S` saves the whole page as one picture.
 - **Close duplicates:** `Option+W` closes stale copies of a page in this window, and never one with your work.
 - **Tab search:** `Option+T`, a few letters and Enter go to any open tab.
+- **Calm icon:** a grey number, and only while something loads.
+- **Video title in the panel:** shows the title, and dims the row where no video is seen.
+- **Large speed test result:** download as one large number, with upload and ping small below it.
+- **Keys in the panel:** the four shortcuts at the bottom.
+- **One message style:** the same small dark message everywhere, with a soft fade.
+- **Marked letters in tab search:** the letters that match are bold.

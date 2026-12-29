@@ -33,6 +33,7 @@ const CASES = {
   ],
   "Your disk is full": ["unable to write data: [Errno 28] No space left on device"],
   "Video moved or deleted": ["The video was moved or deleted."],
+  "Nothing saved": ["No size was chosen."],
   "Download failed": ["Something else"],
 };
 

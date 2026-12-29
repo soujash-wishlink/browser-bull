@@ -1,4 +1,5 @@
 import { hasVideo, videoTitle } from "./page-video.js";
+import { formatSide, formatSize } from "./size.js";
 import { runSpeedTest } from "./speedtest.js";
 
 const byId = (id) => document.getElementById(id);
@@ -23,7 +24,24 @@ function createRow(name, startLabel, notHere, hintFor) {
     port.postMessage({ name, action, tab: await page });
   });
 
-  return async ({ running, url, id, file, text, percent }) => {
+  // One button for each size of the video.
+  function showChoices(choices) {
+    const box = byId(`${name}-choices`);
+    box.hidden = choices.length === 0;
+    box.replaceChildren(
+      ...choices.map((item, choice) => {
+        const pick = document.createElement("button");
+        pick.type = "button";
+        const size = document.createElement("span");
+        size.textContent = formatSize(item);
+        pick.append(formatSide(item), size);
+        pick.addEventListener("click", () => port.postMessage({ name, action: "choose", choice }));
+        return pick;
+      }),
+    );
+  }
+
+  return async ({ running, url, id, file, text, percent, choices }) => {
     const current = await page;
     // Chrome does not let extensions work on its own pages.
     const web = /^https?:/.test(current.url);
@@ -38,7 +56,8 @@ function createRow(name, startLabel, notHere, hintFor) {
     line.textContent = own ? text : hint.text;
     line.title = action === "show" ? (file ?? "") : line.textContent;
     byId(`${name}-row`).classList.toggle("unlikely", !own && !hint.likely);
-    progress.hidden = !running;
+    showChoices(running ? (choices ?? []) : []);
+    progress.hidden = !running || choices !== undefined;
     progress.value = percent ?? 0;
   };
 }

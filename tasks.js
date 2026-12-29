@@ -29,9 +29,9 @@ chrome.runtime.onConnect.addListener((port) => {
       if (task.state && popup === port) port.postMessage({ name, state: task.state });
     });
   }
-  port.onMessage.addListener(async ({ name, action, tab }) => {
+  port.onMessage.addListener(async ({ name, action, tab, choice }) => {
     await tasks[name].restored;
-    tasks[name][action](tab);
+    tasks[name][action](tab, choice);
   });
   port.onDisconnect.addListener(() => {
     if (popup === port) popup = null;
