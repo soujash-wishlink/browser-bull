@@ -1,7 +1,7 @@
 const overlay = document.getElementById("overlay");
 
-chrome.runtime.connect().onMessage.addListener((text) => {
-  document.getElementById("now").textContent = text;
+chrome.runtime.connect().onMessage.addListener(({ now }) => {
+  if (now) document.getElementById("now").textContent = now;
 });
 
 chrome.storage.local.get("overlay").then((saved) => {
