@@ -5,8 +5,12 @@ toolbar icon.
 
 - **The toolbar icon** shows how much data Chrome receives right now, in Mbps. It
   is 0 when nothing loads.
-- **Click the icon** to open the tools: a speed test, and a button that downloads the
-  video on the page.
+- **Click the icon** to open the tools:
+  - **Speed test**
+  - **Download video:** saves the video on the page.
+  - **Copy link:** copies the page's link without known tracking codes, such as
+    `utm_source` and `fbclid`. **Title** copies the page title as a link, for apps
+    such as Slack. All other parts of the link stay, also affiliate codes.
 
 To keep the icon visible, click the puzzle icon in the Chrome toolbar, then the
 pin next to Browser Bull.

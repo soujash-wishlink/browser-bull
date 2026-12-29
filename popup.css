@@ -46,6 +46,8 @@ button {
   font-weight: 500;
   cursor: pointer;
 }
+.pair { display: flex; gap: 6px; }
+.pair button { min-width: 0; }
 button:hover:enabled { background: var(--fill-hover); }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button:disabled { color: var(--quiet); cursor: default; }
