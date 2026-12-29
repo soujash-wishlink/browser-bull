@@ -1,5 +1,6 @@
 import { createLiveMeter, formatBadge, formatRate } from "./meter.js";
 import "./close-duplicates.js";
+import "./float-relay.js";
 import "./screenshot.js";
 import "./speed-relay.js";
 import "./tab-search.js";

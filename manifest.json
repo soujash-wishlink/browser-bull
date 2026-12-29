@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Browser Bull",
-  "version": "0.25.0",
-  "description": "Internet speed on the icon, video downloads, recording and speed keys, page screenshots, tab search and duplicate tab cleanup.",
+  "version": "0.26.0",
+  "description": "Internet speed on the icon, video downloads, recording, speed keys and floating video, page screenshots, tab search and duplicate tab cleanup.",
   "minimum_chrome_version": "127",
   "icons": {
     "16": "icons/icon-16.png",
@@ -35,7 +35,8 @@
       ],
       "js": [
         "work.js",
-        "video-speed.js"
+        "video-speed.js",
+        "float.js"
       ],
       "all_frames": true,
       "match_origin_as_fallback": true,

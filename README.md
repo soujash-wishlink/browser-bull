@@ -22,6 +22,9 @@ toolbar icon.
   page faster or slower, from 0.25x to 3x. **Option+0** is the normal speed. The
   speed stays for the next videos on the same page. These keys do nothing while you
   type, or without a video.
+- **Press Option+P** (Alt+P on Windows and Linux) to float the video in a small window
+  that stays on top while you use other tabs and apps. Press it again, in any tab, to
+  put the video back. If the video is in a frame from another site, click it first.
 - **The keys** are at the bottom of the panel. Click them to open a page where you
   can change them.
 

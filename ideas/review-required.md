@@ -19,9 +19,6 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Downloading
 
-- **Many parts at once:** when yt-dlp doesn't know a site, **Save** uses the video list that the page loaded, 16 parts at a time. Built, being tried now.
-- **Get from the player:** when **Save** can't get a video, copy the original parts that the player loads. Built, being tried now.
-- **Record a video:** when the player's parts don't work either, play it at 2x to 16x, record it and save it at the normal speed. Built, being tried now.
 - **Subtitles:** save the subtitles with the video when the site has them.
 - **Queue:** add more videos while one is still downloading.
 - **Playlists:** save a whole playlist after showing the number of videos.
@@ -40,3 +37,7 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 - **Keyboard shortcut:** open the panel with a key.
 - **Hide the number:** turn off the speed on the icon when it distracts.
+
+## Watching
+
+- **Floating video:** `Option+P` keeps a video on top while you use other tabs. Built, being tried now.

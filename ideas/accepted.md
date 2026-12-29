@@ -24,3 +24,6 @@ Tried, useful and kept.
 - **Sound only:** the list after **Save** has the sound too, as an M4A file.
 - **4K and 8K:** in the same list, when a video has them.
 - **Speed control:** `Option` with `>` or `<` plays any video faster or slower, up to 3x.
+- **Many parts at once:** when yt-dlp doesn't know a site, **Save** uses the video list that the page loaded, 16 parts at a time.
+- **Get from the player:** when **Save** can't get a video, copy the original parts that the player loads.
+- **Record a video:** when the player's parts don't work either, play it at 2x to 16x, record it and save it at the normal speed.
