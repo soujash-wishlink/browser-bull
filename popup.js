@@ -26,12 +26,12 @@ function createRow(name, startLabel, notHere, hintFor) {
   });
 
   // The times for a part of the video. The sizes follow them.
-  const range = byId(`${name}-range`); // Not in every row.
+  const range = byId(`${name}-range`);
   const from = byId(`${name}-from`);
   const to = byId(`${name}-to`);
   let shown = { choices: [] };
-  const getRange = () => (!range || range.hidden ? null : readRange(from.value, to.value, shown.seconds));
-  range?.addEventListener("input", () => {
+  const getRange = () => (range.hidden ? null : readRange(from.value, to.value, shown.seconds));
+  range.addEventListener("input", () => {
     range.classList.toggle("wrong", getRange() === undefined);
     showButtons();
   });
@@ -39,12 +39,10 @@ function createRow(name, startLabel, notHere, hintFor) {
   function showChoices(choices, seconds) {
     if (JSON.stringify(shown) === JSON.stringify({ choices, seconds })) return;
     shown = { choices, seconds };
-    if (range) {
-      range.hidden = choices.length === 0 || seconds === undefined;
-      range.classList.remove("wrong");
-      from.value = to.value = "";
-      to.placeholder = seconds ? formatTime(seconds) : "end";
-    }
+    range.hidden = choices.length === 0 || seconds === undefined;
+    range.classList.remove("wrong");
+    from.value = to.value = "";
+    to.placeholder = seconds ? formatTime(seconds) : "end";
     showButtons();
   }
 
@@ -61,7 +59,8 @@ function createRow(name, startLabel, notHere, hintFor) {
         pick.type = "button";
         const size = document.createElement("span");
         const bytes = seconds || !part ? item.size * share : null;
-        size.textContent = formatSize({ ...item, size: bytes });
+        const wait = item.seconds && item.seconds * share; // Of a recording.
+        size.textContent = formatSize({ ...item, size: bytes, seconds: wait });
         pick.disabled = part === undefined;
         pick.append(formatKind(item), size);
         pick.addEventListener("click", () => {

@@ -33,7 +33,7 @@
         <button id="video" type="button">Save</button>
       </div>
       <div id="video-choices" class="choices" role="group" aria-label="Choose one" hidden></div>
-      <div id="video-range" hidden>
+      <div id="video-range" class="range" hidden>
         <label>From <input id="video-from" placeholder="0:00" size="6" autocomplete="off"></label>
         <label>to <input id="video-to" placeholder="end" size="6" autocomplete="off"></label>
       </div>
@@ -50,6 +50,10 @@
         <button id="record" type="button">Record</button>
       </div>
       <div id="record-choices" class="choices" role="group" aria-label="Choose a speed" hidden></div>
+      <div id="record-range" class="range" hidden>
+        <label>From <input id="record-from" placeholder="0:00" size="6" autocomplete="off"></label>
+        <label>to <input id="record-to" placeholder="end" size="6" autocomplete="off"></label>
+      </div>
       <progress id="record-progress" max="100" aria-label="Recording" hidden></progress>
     </section>
 

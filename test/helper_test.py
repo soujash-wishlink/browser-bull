@@ -141,14 +141,16 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(os.path.basename(second), "Clip (2).mp4")
 
     def test_checks_the_end_of_a_recording(self):
-        good = {"speed": 1.5, "starts": [0, 4.5]}
-        self.assertEqual(helper.check_finish(good, 2), (1.5, [0, 4.5]))
-        for value, parts in ((None, 0), (good, 1), ({"speed": 32, "starts": []}, 0),
-                             ({"speed": 2, "starts": [3, 1]}, 2), ({"speed": 2, "starts": [-1]}, 1),
-                             ({"speed": 2, "starts": ["0"]}, 1), ({"speed": True, "starts": []}, 0),
-                             ({"speed": 2, "starts": [float("nan")]}, 1)):
-            with self.assertRaises(ValueError, msg=repr(value)):
-                helper.check_finish(value, parts)
+        good = {"speed": 1.5, "starts": [0, 4.5], "seconds": 9.5}
+        self.assertEqual(helper.check_finish(good, 2), (1.5, [0, 4.5], 9.5))
+        bad = [{"speed": 32}, {"speed": True}, {"starts": [3, 1]}, {"starts": [-1, 0]},
+               {"starts": ["0", 1]}, {"starts": [0, float("nan")]}, {"starts": [0]},
+               {"seconds": 0}, {"seconds": None}, {"seconds": float("nan")}]
+        for change in bad:
+            with self.assertRaises(ValueError, msg=repr(change)):
+                helper.check_finish({**good, **change}, 2)
+        with self.assertRaises(ValueError):
+            helper.check_finish(None, 0)
 
     def test_each_part_of_the_sound_keeps_its_time(self):
         text = helper.sound_list(2, [(0, 0.5), (2, 4.5)])

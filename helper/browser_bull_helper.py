@@ -15,7 +15,7 @@ the host file that install.py writes. It accepts these messages:
   {"record": "title"}             save a recording of the tab. The parts come after it:
                                   {"begin": true}, {"video": "base64"},
                                   {"audio": {"part": 0, "data": "base64"}} and
-                                  {"finish": {"speed", "starts": [seconds]}}
+                                  {"finish": {"speed", "starts": [seconds], "seconds"}}
   {"collect": "title"}            save the parts that a player loaded. They come after it:
                                   {"part": {"track": 0, "offset": 0, "data": "base64"}},
                                   {"reset": track} and {"finish": {"seconds"}}
@@ -311,15 +311,19 @@ def is_number(value):
 
 
 def check_finish(value, parts):
-    """Returns the speed and the time in the video where each part of the sound starts."""
-    speed, starts = (value.get("speed"), value.get("starts")) if isinstance(value, dict) else (0, 0)
+    """Returns the speed, the time where each part of the sound starts, and the length."""
+    if not isinstance(value, dict):
+        raise ValueError("The message is not valid.")
+    speed, starts, seconds = (value.get(key) for key in ("speed", "starts", "seconds"))
+    if not is_number(seconds) or not 0 < seconds < MAX_SECONDS:
+        raise ValueError("The message is not valid.")
     if not is_number(speed) or speed not in RECORDING_SPEEDS or not isinstance(starts, list):
         raise ValueError("The message is not valid.")
     if len(starts) != parts or not all(map(is_number, starts)):
         raise ValueError("The message is not valid.")
     if any(not a <= b for a, b in zip([0] + starts, starts + [float("inf")])):
         raise ValueError("The message is not valid.")
-    return speed, starts
+    return speed, starts, seconds
 
 
 def sound_list(speed, sounds):
@@ -333,7 +337,7 @@ def sound_list(speed, sounds):
     return "\n".join(lines) + "\n"
 
 
-def recording_arguments(folder, speed, sounds):
+def recording_arguments(folder, speed, sounds, seconds):
     reader = ["-protocol_whitelist", "file"]
     command = reader + ["-f", "matroska", "-i", os.path.join(folder, "video.mkv")]
     if sounds:
@@ -349,6 +353,7 @@ def recording_arguments(folder, speed, sounds):
         )
         command += ["-filter:a", tune, "-c:a", "aac", "-b:a", "192k"]
     return command + [
+        "-t", "{:.3f}".format(seconds),
         "-c:v", "copy",
         "-video_track_timescale", "90000",
         "-movflags", "+faststart",
@@ -621,7 +626,7 @@ def save_parts(chrome, config, name):
 
 def save_recording(chrome, config, name):
     """Joins the picture and the sound to a video at the normal speed."""
-    speed, starts = receive_recording(chrome)
+    speed, starts, seconds = receive_recording(chrome)
     # A very short part can be empty.
     sounds = [
         (part, start)
@@ -630,7 +635,7 @@ def save_recording(chrome, config, name):
     ]
     with open(os.path.join(chrome.folder, "audio.txt"), "w", encoding="utf-8") as file:
         file.write(sound_list(speed, sounds))
-    run_ffmpeg(chrome, config, recording_arguments(chrome.folder, speed, sounds))
+    run_ffmpeg(chrome, config, recording_arguments(chrome.folder, speed, sounds, seconds))
     finish_file(chrome, config, name)
 
 

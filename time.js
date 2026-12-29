@@ -26,3 +26,10 @@ export function readRange(from, to, seconds) {
   if (start === 0 && (end === null || (seconds && end >= seconds))) return null;
   return { start, end: seconds && end >= seconds ? null : end };
 }
+
+// The end of a file name, which can't have a colon. The helper does the same.
+export function rangeName(range) {
+  if (!range) return "";
+  const end = range.end === null ? "end" : formatTime(range.end);
+  return ` ${formatTime(range.start)}-${end}`.replaceAll(":", ".");
+}

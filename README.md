@@ -86,7 +86,7 @@ through the video so that the player loads all of it, copies the parts, and join
 ## Record a video
 
 **Record video** has its own row in the panel, for videos that **Save** cannot get. Click
-**Record** and choose a speed. Browser Bull plays the video at this speed in the
+**Record** and choose a speed. To record only a part, type the start and the end first. Browser Bull plays the video at this speed in the
 tab and reads its pictures and sound. The helper program puts them together at the
 normal speed, as an MP4 in Downloads.
 

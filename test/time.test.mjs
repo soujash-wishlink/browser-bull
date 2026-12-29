@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatTime, parseTime, readRange } from "../time.js";
+import { formatTime, parseTime, rangeName, readRange } from "../time.js";
 
 test("reads times", () => {
   assert.equal(parseTime("1:20"), 80);
@@ -26,4 +26,10 @@ test("reads the start and the end", () => {
   for (const [from, to] of [["20", "10"], ["10", "10"], ["200", ""], ["x", ""], ["", "x"]]) {
     assert.equal(readRange(from, to, 100), undefined, `${from} ${to}`);
   }
+});
+
+test("writes the times in a file name", () => {
+  assert.equal(rangeName(null), "");
+  assert.equal(rangeName({ start: 80, end: 3723 }), " 1.20-1.02.03");
+  assert.equal(rangeName({ start: 5, end: null }), " 0.05-end");
 });

@@ -75,9 +75,14 @@
     return encoder;
   }
 
-  function captureSound(video) {
+  // Chrome sends the sound to only one stream of a video. After the end of a video, an
+  // older stream can take it, so each video keeps its first one.
+  const streams = (globalThis.browserBullStreams ??= new WeakMap());
+
+  function capture(video) {
     try {
-      return new MediaStream(video.captureStream().getAudioTracks());
+      if (!streams.has(video)) streams.set(video, video.captureStream());
+      return streams.get(video);
     } catch (error) {
       // Chrome does not allow this for a protected video.
       if (error.name === "NotSupportedError") throw new Refused("This video is protected");
@@ -85,9 +90,10 @@
     }
   }
 
-  // Records the whole video at one speed. The result is "done", "slow" if pictures
+  // Records the video at one speed. The result is "done", "slow" if pictures
   // got lost, or "larger" if the site changed to a better quality near the start.
-  async function record(video, speed, canRetry, send, signal) {
+  // The range is { start, end } in seconds. Its end is null for the end of the video.
+  async function record(video, speed, range, canRetry, send, signal) {
     const events = new AbortController();
     const on = (target, type, listener) =>
       target.addEventListener(type, listener, { signal: events.signal });
@@ -107,10 +113,10 @@
     try {
       video.pause();
       const atStart = new Promise((resolve) => on(video, "seeked", resolve));
-      video.currentTime = 0;
+      video.currentTime = range.start;
       await Promise.race([atStart, finished]);
       video.playbackRate = speed;
-      const sound = captureSound(video);
+      const captured = capture(video);
 
       let lastTime = -1;
       let lastKey = -Infinity;
@@ -118,14 +124,17 @@
         const isKey = time - lastKey >= KEY_SECONDS;
         if (isKey) lastKey = time;
         lastTime = time;
-        const picture = new VideoFrame(video, {
-          timestamp: Math.round(time * 1e6),
-          visibleRect: { x: 0, y: 0, ...sizeOf(video) },
-        });
-        encoder.encode(picture, { keyFrame: isKey });
+        const timestamp = Math.round((time - range.start) * 1e6);
+        const picture = new VideoFrame(video, { timestamp });
+        // Not the size of the video element, which changes later than its picture.
+        const { x, y, width, height } = picture.visibleRect;
+        const visibleRect = { x, y, width: even(width), height: even(height) };
+        const cut = new VideoFrame(picture, { timestamp, visibleRect });
+        encoder.encode(cut, { keyFrame: isKey });
+        cut.close();
         picture.close();
       };
-      encode(0);
+      encode(range.start);
       await encoder.flush(); // The first picture is slow, so wait for it before playing.
       lastKey = -Infinity;
 
@@ -135,6 +144,7 @@
       const onPicture = (now, { mediaTime, presentedFrames }) => {
         if (result) return;
         video.requestVideoFrameCallback(onPicture);
+        if (range.end !== null && mediaTime >= range.end) return stop("done");
         if (mediaTime <= lastTime || encoder.encodeQueueSize > MAX_QUEUE) return;
         first ??= { now, presentedFrames };
         seen++;
@@ -143,7 +153,10 @@
         } catch (error) {
           return stop(error);
         }
-        if (seen % 15 === 0) send({ percent: Math.min(99, (mediaTime / video.duration) * 100) });
+        if (seen % 15 === 0) {
+          const share = (mediaTime - range.start) / ((range.end ?? video.duration) - range.start);
+          send({ percent: Math.min(99, share * 100) });
+        }
         const time = now - first.now;
         if (!canRetry || time < TRY_MS.from || time > TRY_MS.to) return;
         const dropped = video.getVideoPlaybackQuality().droppedVideoFrames - droppedBefore;
@@ -154,14 +167,14 @@
 
       // The sound has a new part after each pause, with the time where it starts, so
       // that it cannot move away from the picture.
-      const hasSound = sound.getAudioTracks().length > 0;
       const starts = [];
       const pieces = [];
       let recorder = null;
       const startSound = () => {
-        if (!hasSound || recorder || result || video.paused) return;
-        const part = starts.push(video.currentTime) - 1;
-        recorder = new MediaRecorder(sound, {
+        const tracks = captured.getAudioTracks().filter(({ readyState }) => readyState === "live");
+        if (tracks.length === 0 || recorder || result || video.paused) return;
+        const part = starts.push(Math.max(0, video.currentTime - range.start)) - 1;
+        recorder = new MediaRecorder(new MediaStream(tracks), {
           mimeType: "audio/webm;codecs=opus",
           audioBitsPerSecond: 256_000,
         });
@@ -184,6 +197,8 @@
       on(video, "waiting", stopSound);
       on(video, "pause", stopSound);
       on(video, "playing", startSound);
+      // After a video was at its end, Chrome adds the sound only when it plays again.
+      on(captured, "addtrack", startSound);
       on(video, "ended", () => stop("done"));
       // The site can load the next video before "ended".
       on(video, "emptied", () =>
@@ -191,7 +206,7 @@
       );
       const { duration } = video;
       const jump = Math.max(1, speed / 2); // The events come only a few times a second.
-      let timeBefore = 0;
+      let timeBefore = range.start;
       on(video, "timeupdate", () => {
         if (!video.seeking) timeBefore = video.currentTime;
       });
@@ -202,7 +217,7 @@
       });
       on(video, "seeked", startSound);
       on(video, "resize", () => {
-        if (sizeOf(video).width > size.width && video.currentTime < 30) stop("larger");
+        if (sizeOf(video).width > size.width && video.currentTime < range.start + 30) stop("larger");
       });
       let corrections = 0;
       on(video, "ratechange", () => {
@@ -235,7 +250,8 @@
       }
       if (result === "done") {
         await encoder.flush();
-        send({ finish: { speed, starts } });
+        const seconds = (range.end ?? duration) - range.start;
+        send({ finish: { speed, starts, seconds } });
       }
     } finally {
       clearInterval(watch);
@@ -246,7 +262,7 @@
     return result;
   }
 
-  async function start(chosen, send, signal) {
+  async function start({ speed: chosen, range }, send, signal) {
     const speeds = chosen === SMOOTH[0] ? SMOOTH : [chosen];
     const { video } = findVideo() ?? {};
     if (!video) throw new Refused("No video on this page");
@@ -263,7 +279,7 @@
     try {
       for (let i = 0; i < speeds.length; ) {
         send({ begin: true });
-        const result = await record(video, speeds[i], i < speeds.length - 1, send, signal);
+        const result = await record(video, speeds[i], range, i < speeds.length - 1, send, signal);
         if (result === "done") return;
         if (result === "slow") i++;
       }
@@ -289,7 +305,7 @@
     },
 
     // The worker connects after this.
-    listen(speed) {
+    listen(options) {
       chrome.runtime.onConnect.addListener(function onConnect(port) {
         chrome.runtime.onConnect.removeListener(onConnect);
         const cancel = new AbortController();
@@ -297,7 +313,7 @@
         const send = (message) => {
           if (!cancel.signal.aborted) port.postMessage(message);
         };
-        start(speed, send, cancel.signal).catch((error) => {
+        start(options, send, cancel.signal).catch((error) => {
           console.log("Browser Bull could not record the video:", error);
           send({ error: error instanceof Refused ? error.message : "Can't record this video" });
         });

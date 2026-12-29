@@ -1,6 +1,7 @@
 // Records a video that yt-dlp can't download. record-page.js plays it fast in the
 // tab, and the helper program joins the picture and the sound to one file.
 import { videoTitle } from "./page-video.js";
+import { rangeName } from "./time.js";
 
 const FILES = ["mkv.js", "record-page.js"];
 // Chrome does not play faster than 16x.
@@ -24,14 +25,14 @@ export async function findRecordable(tabId) {
 
 // Sends the video of the tab to the port of the helper. Returns the function that
 // stops it.
-export async function record({ id: tabId, title }, { frameId, speed }, helper, report) {
+export async function record({ id: tabId, title }, { frameId, speed, part }, helper, report) {
   await chrome.scripting.executeScript({
     target: { tabId, frameIds: [frameId] },
     func: (value) => globalThis.browserBullRecord.listen(value),
-    args: [speed],
+    args: [{ speed, range: part ?? { start: 0, end: null } }],
   });
   const page = chrome.tabs.connect(tabId, { frameId });
-  helper.postMessage({ record: videoTitle(title).slice(0, 300) });
+  helper.postMessage({ record: videoTitle(title).slice(0, 100) + rangeName(part) });
   page.onMessage.addListener((message) => {
     if (message.percent !== undefined || message.waiting !== undefined) return report(message);
     if (message.error) return report(message);

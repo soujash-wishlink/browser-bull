@@ -20,15 +20,15 @@ async function start(tab) {
     if (!found) return end({ text: "No video on this page" });
     if (found.isProtected) return end({ text: PROTECTED });
     const choices = SPEEDS.map((speed) => ({ speed, seconds: found.seconds / speed }));
-    const choice = await new Promise((resolve) => {
-      saver.pick = resolve;
-      say({ choices, text: "2x is best, faster is rougher" });
+    const { choice, part } = await new Promise((resolve) => {
+      saver.pick = (choice, part) => resolve({ choice, part });
+      say({ choices, seconds: found.seconds, text: "2x is best, faster is rougher" });
     });
     if (!isMine()) return;
     saver.pick = null;
     say({ text: "Starting…" });
     let isFinishing = false;
-    const from = { ...found, speed: choices[choice].speed };
+    const from = { ...found, speed: choices[choice].speed, part };
     const stop = await record(tab, from, port, ({ percent, waiting, finishing, error }) => {
       if (isFinishing) return;
       if (error) return end({ text: error });
