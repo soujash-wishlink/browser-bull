@@ -6,39 +6,47 @@ const status = byId("status");
 const NOTE = "Uses up to 60 MB";
 
 const port = chrome.runtime.connect();
-const video = byId("video");
-const videoStatus = byId("video-status");
-const progress = byId("video-progress");
 const page = chrome.tabs
   .query({ active: true, lastFocusedWindow: true })
-  .then(([tab]) => tab?.url ?? "");
-let action = "download"; // What the video button does: download, cancel or show.
+  .then(([{ id, windowId, url = "", title = "" } = {}]) => ({ id, windowId, url, title }));
 
-async function showVideoState({ running, url, id, file, text, percent }) {
-  const current = await page;
-  // yt-dlp knows too many sites to guess which pages have a video, but Chrome's
-  // own pages never have one.
-  const web = /^https?:/.test(current);
-  // The result of a download belongs to its own page. Other pages start fresh.
-  const here = url === undefined || url === current;
-  action = running ? "cancel" : id && here ? "show" : "download";
-  video.disabled = action === "download" && !web;
-  video.textContent = { cancel: "Cancel", show: "Show", download: "Save" }[action];
-  video.title = action === "show" ? "Show in Finder" : "";
-  if (running || (here && web)) videoStatus.textContent = text;
-  else videoStatus.textContent = web ? "Saves to Downloads" : "No video on this page";
-  videoStatus.title = (action === "show" && file) || "";
-  progress.hidden = !running;
-  progress.value = percent ?? 0;
+// A row for a task that the background worker runs. Its one button starts the
+// task, cancels it, or shows the saved file.
+function createRow(name, startLabel, notHere) {
+  const button = byId(name);
+  const line = byId(`${name}-status`);
+  const progress = byId(`${name}-progress`);
+  let action = "start";
+
+  button.addEventListener("click", async () => {
+    port.postMessage({ name, action, tab: await page });
+  });
+
+  return async ({ running, url, id, downloadId, file, text, percent }) => {
+    const current = await page;
+    // Chrome does not let extensions work on its own pages.
+    const web = /^https?:/.test(current.url);
+    // A result belongs to its own page. Other pages start fresh.
+    const here = url === undefined || url === current.url;
+    const saved = id ?? downloadId;
+    action = running ? "cancel" : saved && here ? "show" : "start";
+    button.disabled = action === "start" && !web;
+    button.textContent = { start: startLabel, cancel: "Cancel", show: "Show" }[action];
+    button.title = action === "show" ? "Show in Finder" : "";
+    if (running || (here && web)) line.textContent = text;
+    else line.textContent = web ? "Saves to Downloads" : notHere;
+    line.title = (action === "show" && file) || "";
+    progress.hidden = !running;
+    progress.value = percent ?? 0;
+  };
 }
 
-showVideoState({ url: null }); // Nothing was downloaded yet.
-port.onMessage.addListener(showVideoState);
-
-video.addEventListener("click", async () => {
-  if (action !== "download") return port.postMessage({ [action]: true });
-  port.postMessage({ download: await page });
-});
+const rows = {
+  video: createRow("video", "Save", "No video on this page"),
+  screenshot: createRow("screenshot", "Take", "Not on this page"),
+};
+for (const show of Object.values(rows)) show({ url: null }); // Nothing is saved yet.
+port.onMessage.addListener(({ name, state }) => rows[name](state));
 
 byId("shortcuts").addEventListener("click", async () => {
   await chrome.tabs.create({ url: chrome.runtime.getURL("shortcuts.html") });

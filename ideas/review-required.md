@@ -41,3 +41,7 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 - **Keyboard shortcut:** open the panel with a key.
 - **Hide the number:** turn off the speed on the icon when it distracts.
+
+## Pages
+
+- **Full page screenshot:** `Option+S` or the panel saves the whole page as one picture. Built, being tried now.

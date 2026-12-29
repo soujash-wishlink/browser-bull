@@ -5,8 +5,10 @@ toolbar icon.
 
 - **The toolbar icon** shows how much data Chrome receives right now, in Mbps. It
   is 0 when nothing loads.
-- **Click the icon** to open the tools: a speed test, and a button that downloads
-  the video on the page.
+- **Click the icon** to open the tools: a speed test, a button that downloads the
+  video on the page, and a full page screenshot.
+- **Press Option+S** (Alt+S on Windows and Linux) to take a screenshot of the
+  whole page, not only the visible part. It is saved to Downloads as a PNG.
 - **Press Option+C** (Alt+C on Windows and Linux) to copy the page title as a
   link, for apps such as Slack. Known tracking codes, such as `utm_source`, are
   removed from the link.
@@ -30,6 +32,19 @@ Download only videos that you have the right to save.
 
 There is no build step. After you change a file, click the reload icon on the
 extension card.
+
+## Full page screenshots
+
+Browser Bull scrolls the page, takes one picture for each screen and joins them.
+Nothing leaves the computer.
+
+- Keep the tab in front until it is finished. It takes about half a second for
+  each screen.
+- Bars that stay on the screen show once, at the top. Bars at the bottom, such as
+  cookie messages, are left out.
+- It saves the first 30,000 pixels of a very long page. On a Retina screen, a page
+  longer than about 16,000 pixels gets a smaller picture.
+- Pictures that load late are loaded first, which can use some data.
 
 ## Set up video downloads (macOS)
 
@@ -64,10 +79,11 @@ The number is the average of the last 3 seconds, and it updates every second.
 
 - **Read and change all your data on all websites:** Chrome needs this to show
   the size of each response. The extension also uses it for the title
-  and address of the page, and for the short "Copied" message. It does not read
-  page content and does not send anything anywhere.
+  and address of the page, for screenshots, and for short messages such as
+  "Copied". It does not send page content anywhere.
 - **Modify data you copy and paste:** to copy the title as a link.
-- **Manage your downloads:** to see the progress of file downloads.
+- **Manage your downloads:** to see the progress of file downloads, and to
+  save screenshots.
 - **Communicate with cooperating native applications:** to start the helper when
   you click Save.
 
