@@ -3,7 +3,6 @@
 import { withHiddenPage } from "./hidden.js";
 import { showNotice } from "./notice.js";
 import { fileName } from "./picture.js";
-import { createTask } from "./tasks.js";
 
 const MAX_HEIGHT = 30_000; // CSS pixels, about 30 screens.
 const CAPTURE_MS = 550; // Chrome allows two pictures each second.
@@ -17,56 +16,43 @@ const STYLE = `
 class Stopped extends Error {} // The message is for the user.
 
 let run = null; // { cancelled } while a screenshot runs.
-const task = createTask("screenshot", { start, cancel, show });
-
-function cancel() {
-  if (run) run.cancelled = true;
-}
-
-async function show() {
-  const { downloadId } = task.state ?? {};
-  if (!downloadId) return;
-  // The first search makes Chrome check if the file is still there.
-  await chrome.downloads.search({ id: downloadId });
-  await new Promise((resolve) => setTimeout(resolve, 200));
-  const [file] = await chrome.downloads.search({ id: downloadId });
-  if (file?.exists) chrome.downloads.show(downloadId);
-  else task.set({ running: false, text: "Picture moved or deleted" });
-}
 
 async function start(tab) {
-  if (run || !/^https?:/.test(tab?.url ?? "")) return;
-  const current = (run = { cancelled: false });
-  const { url } = tab;
-  let end;
+  if (!/^https?:/.test(tab?.url ?? "")) return;
+  if (run) {
+    // The key again stops it. A key that is held down repeats, so wait a second.
+    if (Date.now() - run.time > 1000) run.cancelled = true;
+    return;
+  }
+  run = { cancelled: false, time: Date.now() };
+  let notice;
   try {
-    const { downloadId, cut } = await withHiddenPage((ask) => take(tab, current, ask));
-    end = { downloadId, text: cut ? "Saved the first part" : "Saved to Downloads" };
+    const cut = await withHiddenPage((ask) => take(tab, run, ask));
+    notice = cut ? "Screenshot saved, only the first part of this long page" : "Screenshot saved to Downloads";
   } catch (error) {
     console.log("Screenshot failed:", error);
-    end = { text: error instanceof Stopped ? error.message : "Screenshot failed" };
+    notice = error instanceof Stopped ? error.message : "Screenshot failed";
   }
   run = null;
-  task.set({ running: false, url, ...end });
-  await showNotice(tab.id, end.downloadId ? `Screenshot: ${end.text.toLowerCase()}` : end.text);
+  // The user can be on another tab now, so show it on the tab in front.
+  const [front] = await chrome.tabs.query({ active: true, windowId: tab.windowId });
+  await showNotice(front?.id ?? tab.id, notice);
 }
 
 async function take(tab, current, ask) {
   const target = { tabId: tab.id };
-  const progress = (percent, text) => task.set({ running: true, url: tab.url, percent, text });
   const inPage = async (func, ...args) => {
     const [{ result }] = await chrome.scripting.executeScript({ target, func, args });
     return result;
   };
   // Chrome takes a picture of the tab in front, so it must stay this tab.
   const check = async () => {
-    if (current.cancelled) throw new Stopped("Cancelled");
+    if (current.cancelled) throw new Stopped("Screenshot stopped");
     const { active, url } = await chrome.tabs.get(tab.id);
-    if (!active) throw new Stopped("Stopped: tab changed");
-    if (url.split("#")[0] !== tab.url.split("#")[0]) throw new Stopped("Stopped: page changed");
+    if (!active) throw new Stopped("Screenshot stopped, because the tab changed");
+    if (url.split("#")[0] !== tab.url.split("#")[0]) throw new Stopped("Screenshot stopped, because the page changed");
   };
 
-  progress(0, "Loading the page…");
   await chrome.scripting.insertCSS({ target, css: STYLE, origin: "USER" });
   let cut;
   try {
@@ -85,8 +71,6 @@ async function take(tab, current, ask) {
       const image = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "png" });
       await check();
       await ask("part", { ...page, height, image, top, first: y === 0 });
-      const percent = Math.min(99, Math.floor(((y + page.area.height) / height) * 100));
-      progress(percent, `Taking picture: ${percent}%`);
     }
   } finally {
     await inPage(() => globalThis.browserBullScreenshot?.finish()).catch(() => {});
@@ -99,7 +83,7 @@ async function take(tab, current, ask) {
     filename: fileName(tab.title ?? "", new Date()),
   });
   await downloaded(downloadId); // The hidden page holds the picture until then.
-  return { downloadId, cut };
+  return cut;
 }
 
 function downloaded(id) {
@@ -108,7 +92,7 @@ function downloaded(id) {
       if (!state || state === "in_progress") return;
       chrome.downloads.onChanged.removeListener(changed);
       if (state === "complete") resolve();
-      else reject(new Stopped("Not saved"));
+      else reject(new Stopped("Screenshot not saved"));
     };
     const changed = (delta) => delta.id === id && check(delta.state?.current);
     chrome.downloads.onChanged.addListener(changed);

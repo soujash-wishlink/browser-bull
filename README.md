@@ -5,18 +5,17 @@ toolbar icon.
 
 - **The toolbar icon** shows how much data Chrome receives right now, in Mbps. It
   is 0 when nothing loads.
-- **Click the icon** to open the tools: a speed test, a button that downloads the
-  video on the page, a full page screenshot, and a button that closes duplicate
-  tabs.
+- **Click the icon** to open the tools: a speed test, and a button that downloads
+  the video on the page.
 - **Press Option+S** (Alt+S on Windows and Linux) to take a screenshot of the
   whole page, not only the visible part. It is saved to Downloads as a PNG.
 - **Press Option+C** (Alt+C on Windows and Linux) to copy the page title as a
   link, for apps such as Slack. Known tracking codes, such as `utm_source`, are
   removed from the link.
+- **Press Option+W** (Alt+W on Windows and Linux) to close duplicate tabs. To open
+  a closed tab again, press Chrome's own key: Cmd+Shift+T (Ctrl+Shift+T).
 - **Keyboard shortcuts**, at the bottom of the panel, opens a page with all the
   shortcuts. You can change them in Chrome from there.
-- **Press Option+W** (Alt+W on Windows and Linux) to close duplicate tabs. **Undo**
-  is in the panel.
 
 To keep the icon visible, click the puzzle icon in the Chrome toolbar, then the
 pin next to Browser Bull.
@@ -42,7 +41,7 @@ Browser Bull scrolls the page, takes one picture for each screen and joins them.
 Nothing leaves the computer.
 
 - Keep the tab in front until it is finished. It takes about half a second for
-  each screen.
+  each screen. Press the key again to stop it.
 - Bars that stay on the screen show once, at the top. Bars at the bottom, such as
   cookie messages, are left out.
 - It saves the first 30,000 pixels of a very long page. On a Retina screen, a page

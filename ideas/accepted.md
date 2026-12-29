@@ -11,5 +11,5 @@ Tried, useful and kept.
 - **Light and dark:** the panel follows the setting of the Mac.
 - **Copy title as link:** `Option+C` copies the page title as a link for Slack.
 - **Shortcuts page:** lists every shortcut with the key set in Chrome.
-- **Full page screenshot:** `Option+S` or the panel saves the whole page as one picture.
-- **Close duplicates:** `Option+W` or the panel closes stale copies of a page in this window, and never one with your work.
+- **Full page screenshot:** `Option+S` saves the whole page as one picture.
+- **Close duplicates:** `Option+W` closes stale copies of a page in this window, and never one with your work.

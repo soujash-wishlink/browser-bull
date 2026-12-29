@@ -8,3 +8,4 @@ Tried or considered, and not kept.
 - **Speed in the panel:** the current speed as a large number. The icon already shows it.
 - **Full error text:** the message from yt-dlp in the panel. It was long and hard to read. Replaced by one short line.
 - **Copy clean link:** a button in the panel for the link without tracking codes. A plain link copy was not useful, and opening the panel to copy was too slow. Replaced by copying the title as a link with a key.
+- **Buttons for screenshot and duplicate tabs:** two rows in the panel, with Undo and Show. The keys are enough. Chrome's own `Cmd+Shift+T` opens closed tabs again.

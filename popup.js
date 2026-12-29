@@ -1,4 +1,3 @@
-import { findDuplicates } from "./duplicates.js";
 import { runSpeedTest } from "./speedtest.js";
 
 const byId = (id) => document.getElementById(id);
@@ -23,14 +22,13 @@ function createRow(name, startLabel, notHere) {
     port.postMessage({ name, action, tab: await page });
   });
 
-  return async ({ running, url, id, downloadId, file, text, percent }) => {
+  return async ({ running, url, id, file, text, percent }) => {
     const current = await page;
     // Chrome does not let extensions work on its own pages.
     const web = /^https?:/.test(current.url);
     // A result belongs to its own page. Other pages start fresh.
     const here = url === undefined || url === current.url;
-    const saved = id ?? downloadId;
-    action = running ? "cancel" : saved && here ? "show" : "start";
+    action = running ? "cancel" : id && here ? "show" : "start";
     button.disabled = action === "start" && !web;
     button.textContent = { start: startLabel, cancel: "Cancel", show: "Show" }[action];
     button.title = action === "show" ? "Show in Finder" : "";
@@ -42,47 +40,7 @@ function createRow(name, startLabel, notHere) {
   };
 }
 
-// The row for duplicate tabs. It counts them in this window now, so it works on
-// every page.
-function createDuplicatesRow() {
-  const button = byId("duplicates");
-  const line = byId("duplicates-status");
-  let action = "start";
-
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    port.postMessage({ name: "duplicates", action, tab: await page });
-  });
-
-  let state = {};
-  async function render() {
-    let { text, closed, windowId } = state;
-    const current = await page;
-    const { extra, withWork } = await findDuplicates(current.windowId);
-    const count = extra.length;
-    if (windowId !== undefined && windowId !== current.windowId) text = closed = undefined;
-    action = count === 0 && closed?.length ? "undo" : "start";
-    button.textContent = action === "undo" ? "Undo" : "Close";
-    button.disabled = action === "start" && count === 0;
-    if (count > 0) line.textContent = `${count} extra ${count === 1 ? "tab" : "tabs"}`;
-    else line.textContent = text ?? (withWork ? `Kept ${withWork} with your work` : "None open");
-  }
-
-  // Tabs can open, load or close while the panel is open.
-  chrome.tabs.onUpdated.addListener((id, { status }) => status === "complete" && render());
-  chrome.tabs.onRemoved.addListener(render);
-
-  return (next) => {
-    state = next;
-    render();
-  };
-}
-
-const rows = {
-  duplicates: createDuplicatesRow(),
-  video: createRow("video", "Save", "No video on this page"),
-  screenshot: createRow("screenshot", "Take", "Not on this page"),
-};
+const rows = { video: createRow("video", "Save", "No video on this page") };
 for (const show of Object.values(rows)) show({ url: null }); // Nothing is saved yet.
 port.onMessage.addListener(({ name, state }) => rows[name](state));
 
