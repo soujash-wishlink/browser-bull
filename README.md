@@ -77,7 +77,8 @@ program. It runs [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 
 When you click **Save**, Browser Bull looks up the video. If it is larger than
 25 MB, it shows the size of each quality, up to 1080p, and you choose one. A
-smaller video is saved at once. A size with `~` is an estimate. The lookup uses a
+smaller video is saved at once. The sizes are
+estimates. The lookup uses a
 little data, and it runs only after you click **Save**.
 
 Videos go to your Downloads folder, as MP4. When a download is finished, the

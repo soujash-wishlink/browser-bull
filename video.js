@@ -14,7 +14,7 @@ function start({ url }) {
   const port = chrome.runtime.connectNative(HELPER);
   helper = port;
   let result = {};
-  let size = ""; // For example " ~84 MB".
+  let size = ""; // For example " 84 MB".
   task.set({ running: true, url, text: "Looking for the video…" });
   port.onMessage.addListener(({ choices, percent, part, file, id, error }) => {
     if (helper !== port) return;
