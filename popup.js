@@ -18,12 +18,8 @@ function createRow(name, startLabel, notHere, hintFor) {
   const button = byId(name);
   const line = byId(`${name}-status`);
   const progress = byId(`${name}-progress`);
-  const sound = byId(`${name}-sound`);
   let action = "start";
 
-  sound.addEventListener("click", async () => {
-    port.postMessage({ name, action: "start", tab: await page, sound: true });
-  });
   button.addEventListener("click", async () => {
     port.postMessage({ name, action, tab: await page });
   });
@@ -54,7 +50,6 @@ function createRow(name, startLabel, notHere, hintFor) {
     action = running ? "cancel" : id && here ? "show" : "start";
     button.disabled = action === "start" && !web;
     button.textContent = { start: startLabel, cancel: "Cancel", show: "Show" }[action];
-    sound.hidden = running || !web;
     button.title = action === "show" ? "Show in Finder" : "";
     const hint = web ? await hintFor(current) : { text: notHere, likely: false };
     const own = running || (here && web);

@@ -6,7 +6,6 @@ the host file that install.py writes. It accepts these messages:
 
   {"url": "...", "choose": true}  look up the video on this page, and answer
                                   with {"choices": [{"size", "exact", "side", "sound"}]}
-  {"url": "...", "choose": true, "sound": true}  the same, for the sound only
   {"choice": 0}                   save the video with this choice
   {"url": "..."}                  save the best quality without a question
   {"show": "..."}                 show the last saved video in Finder, by the id
@@ -31,8 +30,8 @@ MAX_MESSAGE_BYTES = 8192
 MAX_URL_LENGTH = 2048
 CHOICE_SECONDS = 600  # The addresses of a video work only for some time.
 # The qualities to offer: the best one (H.264, so 1080p at most), and smaller ones.
-LIMITS = (None, 720, 480)
 SOUND = "sound"  # Instead of a limit: no picture, saved as M4A.
+LIMITS = (None, 720, 480, SOUND)
 HERE = os.path.dirname(os.path.abspath(__file__))
 SAVED = os.path.join(HERE, "saved.json")  # The id and path of the last video.
 
@@ -240,13 +239,13 @@ def look_up(chrome, config, url, info):
         file.write(found)
 
 
-def find_choices(chrome, config, info, limits):
+def find_choices(chrome, config, info):
     """Returns [(limit, message)], best quality first. This uses no internet."""
     processes = [
-        chrome.start_process(config, size_command(config, info, limit)) for limit in limits
+        chrome.start_process(config, size_command(config, info, limit)) for limit in LIMITS
     ]
     choices = []
-    for limit, process in zip(limits, processes):
+    for limit, process in zip(LIMITS, processes):
         lines = [line for line in process.communicate()[0].splitlines() if line.startswith("SIZE ")]
         if not lines:
             continue
@@ -313,8 +312,7 @@ def main():
         look_up(chrome, config, url, info)
         limit = None
         if message.get("choose"):
-            limits = (SOUND,) if message.get("sound") else LIMITS + (SOUND,)
-            limit = wait_for_choice(chrome, find_choices(chrome, config, info, limits))
+            limit = wait_for_choice(chrome, find_choices(chrome, config, info))
         save(chrome, config, info, limit)
     except ValueError as error:
         send({"error": str(error) or "The message is not valid."})

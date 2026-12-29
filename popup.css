@@ -15,8 +15,6 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.icon { display: grid; place-items: center; width: 32px; min-width: 0; height: 32px; margin-right: -6px; padding: 0; }
-.icon svg { width: 17px; height: 17px; stroke: currentColor; }
 #results { margin: 8px 0 0 34px; color: var(--quiet); }
 .big { font-size: 15px; }
 .big b { color: var(--ink); font-size: 48px; font-weight: 300; letter-spacing: -0.04em; line-height: 1.15; }

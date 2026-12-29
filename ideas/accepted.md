@@ -20,4 +20,4 @@ Tried, useful and kept.
 - **Keys in the panel:** the four shortcuts at the bottom.
 - **One message style:** the same small dark message everywhere, with a soft fade.
 - **Marked letters in tab search:** the letters that match are bold.
-- **Size before saving:** a large video shows the size of each quality, and you choose one.
+- **Size before saving:** a video shows the size of each quality, and you choose one.

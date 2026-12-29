@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatKind, formatSize, isSmall } from "../size.js";
+import { formatKind, formatSize } from "../size.js";
 
 test("formats sizes", () => {
   assert.equal(formatSize({ size: 1_575_000 }), "1.6 MB");
@@ -10,10 +10,4 @@ test("formats sizes", () => {
   assert.equal(formatKind({ side: 1080 }), "1080p");
   assert.equal(formatKind({ side: 0 }), "Video");
   assert.equal(formatKind({ side: 0, sound: true }), "Sound");
-});
-
-test("asks about a large video and about an unknown size", () => {
-  assert.equal(isSmall({ size: 25_000_000 }), true);
-  assert.equal(isSmall({ size: 25_000_001 }), false);
-  assert.equal(isSmall({ size: null }), false);
 });
