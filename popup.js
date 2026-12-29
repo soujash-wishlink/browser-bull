@@ -1,8 +1,10 @@
 import { hasVideo, videoTitle } from "./page-video.js";
+import { drawPreview } from "./preview.js";
 import { createRange } from "./range.js";
 import { findBest, formatKind, formatSize } from "./size.js";
 import { runSpeedTest } from "./speedtest.js";
 import { formatLeft } from "./time-left.js";
+import { formatTime } from "./time.js";
 
 const byId = (id) => document.getElementById(id);
 const start = byId("start");
@@ -100,8 +102,26 @@ const seesVideo = (id) => (likely ??= hasVideo(id));
 
 async function getVideoHint({ id, title }) {
   if (!(await seesVideo(id))) return { likely: false, text: "No video seen here" };
-  return { likely: true, text: videoTitle(title) || "Saves to Downloads" };
+  const isShown = await preview; // Then the title is at the top.
+  return { likely: true, text: (!isShown && videoTitle(title)) || "Saves to Downloads" };
 }
+
+// The picture and the title of the video at the top. Returns false if there is none.
+async function showPreview() {
+  const box = byId("preview");
+  const { id, windowId, url, title } = await page;
+  if (!/^https?:/.test(url)) return false;
+  const shown = await drawPreview({ id, windowId }, box.querySelector("canvas"));
+  if (!shown) return false;
+  const host = new URL(url).hostname.replace(/^www\./, "");
+  box.querySelector("h2").textContent = videoTitle(title) || host;
+  box.querySelector("h2").title = title;
+  const length = Number.isFinite(shown.seconds) && shown.seconds ? `${formatTime(shown.seconds)} · ` : "";
+  box.querySelector("p").textContent = length + host;
+  box.hidden = false;
+  return true;
+}
+const preview = showPreview();
 
 async function getRecordHint({ id }) {
   return { likely: await seesVideo(id), text: "For videos that Save can't get" };

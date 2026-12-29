@@ -34,5 +34,9 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
+- **Video picture and title:** a small picture of the video with its name at the top. Built, being tried now.
+- **Best quality marked:** one choice has a colour, such as 1080p. Built, being tried now.
+- **Clear finish:** a tick and **Open** when a video is saved. Built, being tried now.
+- **Shorter keys area:** one **Shortcuts** line that opens with a click. Built, being tried now.
 - **Keyboard shortcut:** open the panel with a key.
 - **Hide the number:** turn off the speed on the icon when it distracts.

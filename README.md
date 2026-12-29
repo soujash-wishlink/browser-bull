@@ -25,7 +25,7 @@ toolbar icon.
 - **Press Option+P** (Alt+P on Windows and Linux) to float the video in a small window
   that stays on top while you use other tabs and apps. Press it again, in any tab, to
   put the video back. If the video is in a frame from another site, click it first.
-- **The keys** are at the bottom of the panel. Click them to open a page where you
+- **The keys** are under **Shortcuts** in the panel. Click them to open a page where you
   can change them.
 
 To keep the icon visible, click the puzzle icon in the Chrome toolbar, then the
@@ -155,7 +155,7 @@ yt-dlp needs. Then press **Save** again. If there is no newer version yet, the p
 says so.
 
 Videos go to your Downloads folder, as MP4, with the quality in the file name. When a download is finished, the
-button changes to **Show**, which opens the video in Finder.
+button changes to **Open**, which shows the video in Finder.
 Closing the popup does not stop a download, but quitting Chrome does.
 
 The helper accepts requests only from the extension in this folder. It takes one
