@@ -41,7 +41,3 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 - **Keyboard shortcut:** open the panel with a key.
 - **Hide the number:** turn off the speed on the icon when it distracts.
-
-## Tabs
-
-- **Close duplicates:** `Option+W` or the panel closes stale copies of a page in this window. The last opened copy, the one in front and every one with your work stay. Built, being tried now.
