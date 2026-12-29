@@ -42,19 +42,22 @@ function createRow(name, startLabel, notHere) {
   };
 }
 
-// The row for duplicate tabs. It counts them now, so it works on every page.
+// The row for duplicate tabs. It counts them in this window now, so it works on
+// every page.
 function createDuplicatesRow() {
   const button = byId("duplicates");
   const line = byId("duplicates-status");
   let action = "start";
 
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
     button.disabled = true;
-    port.postMessage({ name: "duplicates", action });
+    port.postMessage({ name: "duplicates", action, tab: await page });
   });
 
-  return async ({ text, closed }) => {
-    const count = findDuplicates(await chrome.tabs.query({ windowType: "normal" })).length;
+  return async ({ text, closed, windowId }) => {
+    const current = await page;
+    const count = findDuplicates(await chrome.tabs.query({ windowId: current.windowId })).length;
+    if (windowId !== undefined && windowId !== current.windowId) text = closed = undefined;
     action = count === 0 && closed?.length ? "undo" : "start";
     button.textContent = action === "undo" ? "Undo" : "Close";
     button.disabled = action === "start" && count === 0;

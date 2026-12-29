@@ -44,4 +44,4 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Tabs
 
-- **Close duplicates:** `Option+W` or the panel closes tabs with the same address, with an Undo. Built, being tried now.
+- **Close duplicates:** `Option+W` or the panel closes tabs with the same address in this window and keeps the last opened one. Built, being tried now.

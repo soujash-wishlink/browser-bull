@@ -1,12 +1,12 @@
 // Shows a small message on a page. It goes away by itself.
-export async function showNotice(tabId, text, ms = 1600) {
+export async function showNotice(tabId, text) {
   await chrome.scripting
-    .executeScript({ target: { tabId }, func: notice, args: [text, ms] })
+    .executeScript({ target: { tabId }, func: notice, args: [text] })
     .catch(() => {}); // Chrome blocks some pages, such as the Web Store.
 }
 
 // This runs in the page.
-function notice(text, ms) {
+function notice(text) {
   const ID = "browser-bull-notice";
   document.getElementById(ID)?.remove();
   const host = document.createElement("div");
@@ -36,5 +36,5 @@ function notice(text, ms) {
   label.textContent = text;
   root.append(label);
   document.documentElement.append(host);
-  setTimeout(() => host.remove(), ms);
+  setTimeout(() => host.remove(), 1600);
 }

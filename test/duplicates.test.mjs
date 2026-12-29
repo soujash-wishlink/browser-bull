@@ -3,35 +3,27 @@ import test from "node:test";
 import { countTabs, findDuplicates } from "../duplicates.js";
 
 const A = "https://a.com/";
-let next = 1;
-const tab = (url, more = {}) => ({ id: next++, windowId: 1, url, lastAccessed: next, ...more });
-const other = () => tab("https://other.com/" + next, { active: true });
-const ids = (tabs) => findDuplicates(tabs).map(({ id }) => id);
+const tab = (id, url, more = {}) => ({ id, url, ...more });
+const pairs = (...tabs) =>
+  findDuplicates(tabs).map(({ tab, kept }) => [tab.id, kept.id]).sort((a, b) => a[0] - b[0]);
 
-test("keeps the tab that was used last", () => {
-  const tabs = [tab(A, { lastAccessed: 5 }), tab(A, { lastAccessed: 9 }), tab(A, { lastAccessed: 1 }), other()];
-  assert.deepEqual(ids(tabs), [tabs[0].id, tabs[2].id]);
+test("keeps the tab that was opened last, also when an older one is in front", () => {
+  const tabs = [tab(7, A), tab(3, A, { active: true, lastAccessed: 99 }), tab(5, A)];
+  assert.deepEqual(pairs(...tabs), [[3, 7], [5, 7]]);
 });
 
 test("needs exactly the same address", () => {
-  assert.deepEqual(ids([tab(A), tab(A + "#x"), tab(A + "?x"), tab("https://a.com/b"), other()]), []);
+  assert.deepEqual(pairs(tab(1, A), tab(2, A + "#x"), tab(3, A + "?x"), tab(4, "https://a.com/b")), []);
 });
 
-test("leaves tabs in front, pinned tabs and tabs with sound alone", () => {
-  const plain = tab(A, { lastAccessed: 999 });
-  const kept = [tab(A, { active: true }), tab(A, { pinned: true }), tab(A, { audible: true })];
-  assert.deepEqual(ids([...kept, plain]), [plain.id]);
-  assert.deepEqual(ids(kept), []);
+test("keeps a pinned tab or a tab with sound instead", () => {
+  assert.deepEqual(pairs(tab(1, A, { pinned: true }), tab(2, A), tab(3, A)), [[2, 1], [3, 1]]);
+  assert.deepEqual(pairs(tab(1, A, { pinned: true }), tab(2, A, { audible: true })), []);
 });
 
 test("ignores Chrome's own pages and tabs that go to another page", () => {
-  assert.deepEqual(ids([tab(undefined), tab(undefined), tab("chrome://newtab/"), tab("chrome://newtab/"), other()]), []);
-  assert.deepEqual(ids([tab(A), tab(A, { pendingUrl: "https://b.com/" }), other()]), []);
-});
-
-test("looks in all windows, but never closes a whole window", () => {
-  const far = [tab(A, { windowId: 2, lastAccessed: 1 }), tab(A, { windowId: 2, lastAccessed: 2 })];
-  assert.deepEqual(ids([tab(A, { active: true }), ...far]), [far[1].id]);
+  assert.deepEqual(pairs(tab(1), tab(2), tab(3, "chrome://newtab/"), tab(4, "chrome://newtab/")), []);
+  assert.deepEqual(pairs(tab(1, A), tab(2, A, { pendingUrl: "https://b.com/" })), []);
 });
 
 test("writes one tab and more tabs", () => {

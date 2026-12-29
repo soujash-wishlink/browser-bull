@@ -15,8 +15,8 @@ toolbar icon.
   removed from the link.
 - **Keyboard shortcuts**, at the bottom of the panel, opens a page with all the
   shortcuts. You can change them in Chrome from there.
-- **Press Option+W** (Alt+W on Windows and Linux) to close duplicate tabs. Press it
-  again within 15 seconds to open them again, or click **Undo** in the panel.
+- **Press Option+W** (Alt+W on Windows and Linux) to close duplicate tabs. **Undo**
+  is in the panel.
 
 To keep the icon visible, click the puzzle icon in the Chrome toolbar, then the
 pin next to Browser Bull.
@@ -52,10 +52,12 @@ Nothing leaves the computer.
 ## Duplicate tabs
 
 Two tabs are duplicates only if the full address is the same, also the part after
-`#`. Browser Bull looks in all windows and keeps the tab that you used last.
+`#`. Browser Bull keeps the tab that you opened last and closes the others.
 
-- It never closes a tab that is in front, pinned or playing sound.
-- It never closes a whole window.
+- It looks only in the window that you use now.
+- It never closes a pinned tab or a tab that plays sound. If one of these is a
+  duplicate, it stays and the others close.
+- If the tab in front closes, Chrome goes to the one that stays.
 - Text that you typed in a closed tab can be lost, also after Undo.
 
 ## Set up video downloads (macOS)
