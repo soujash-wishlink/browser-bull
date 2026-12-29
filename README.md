@@ -65,6 +65,10 @@ The number is the average of the last 3 seconds, and it updates every second.
 - **Communicate with cooperating native applications:** to start the helper when
   you click Save.
 
+## Ideas
+
+New ideas start in [review required](ideas/review-required.md), then move to [accepted](ideas/accepted.md) or [rejected](ideas/rejected.md).
+
 ## Test
 
 `node --test` and `python3 test/helper_test.py`

@@ -1,0 +1,9 @@
+# Rejected
+
+Tried or considered, and not kept.
+
+- **Automatic speed check:** a small test every 5 minutes. It used extra data and showed the maximum, not the current speed. Replaced by counting real traffic.
+- **Label on every page:** the speed in a fixed corner. It could not be moved. Replaced by the ball.
+- **Movable ball:** a ball on every page that opened the tools. The pinned icon does the same without covering the page.
+- **Speed in the panel:** the current speed as a large number. The icon already shows it.
+- **Full error text:** the message from yt-dlp in the panel. It was long and hard to read. Replaced by one short line.
