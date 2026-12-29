@@ -1,0 +1,11 @@
+:root { color-scheme: light dark; }
+body {
+  width: 240px;
+  margin: 0;
+  padding: 20px 16px;
+  box-sizing: border-box;
+  text-align: center;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+h1 { margin: 8px 0 0; font-size: 18px; }
+p { margin: 4px 0 0; }
