@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createMeter, formatBadge, formatMbps, median, toMbps } from "../extension/speed.js";
+import { createMeter, formatBadge, formatMbps, median, toMbps } from "../speed.js";
 
 test("converts bytes and milliseconds to Mbps", () => {
   assert.equal(toMbps(12_500_000, 1000), 100);

@@ -10,7 +10,7 @@ until you close Chrome.
 
 1. Open `chrome://extensions`.
 2. Turn on **Developer mode**.
-3. Click **Load unpacked** and select the `extension` folder.
+3. Click **Load unpacked** and select this folder (`browser-bull`).
 
 There is no build step. After you change a file, click the reload icon on the
 extension card.
