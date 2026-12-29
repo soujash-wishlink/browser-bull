@@ -59,16 +59,26 @@ Nothing leaves the computer.
 ## Record a video
 
 Some sites play a video, but yt-dlp cannot download it. Then **Save** becomes
-**Record**. Browser Bull plays the video at 2x in the tab and reads each picture and
-the sound. The helper program puts them together at the normal speed, as an MP4 in
-Downloads.
+**Record**, and you choose a speed. Browser Bull plays the video at this speed in the
+tab and reads its pictures and sound. The helper program puts them together at the
+normal speed, as an MP4 in Downloads.
+
+| Speed | A 1 hour video takes | Movement | Sound |
+| --- | --- | --- | --- |
+| 2x | 30 minutes | Smooth | Good, only the highest tones are softer |
+| 4x | 15 minutes | Less smooth | Clear, a little dull |
+| 8x | 8 minutes | Jumpy | Like a telephone |
+| 16x | 4 minutes | Like a slide show | Very dull |
+
+Chrome cannot play faster than 16x. A faster screen gives more pictures at the high
+speeds.
 
 - Keep the tab in front, and do not cover its window. The recording pauses when you
   go to another tab, and continues when you come back.
-- A 10 minute video takes about 5 minutes. If pictures get lost at 2x, for example
-  with 60 pictures per second, it starts again at 1.5x or at the normal speed.
-- You do not hear the video during the recording, but the file has the sound. The
-  very high tones are softer than in the original.
+- If pictures get lost at 2x, for example with 60 pictures per second, it starts again
+  at 1.5x or at the normal speed. At the higher speeds it does not start again.
+- You do not hear the video during the recording, but the file has the sound.
+- A high speed needs fast internet. If the video has to load, it takes longer.
 - The quality is the one that the player shows, so choose it in the player first.
 - It uses the same internet as watching the video once.
 - It does not record copy-protected videos (DRM), such as Netflix, or live videos.

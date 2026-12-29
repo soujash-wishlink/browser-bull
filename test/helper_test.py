@@ -104,7 +104,7 @@ class HelperTest(unittest.TestCase):
     def test_checks_the_end_of_a_recording(self):
         good = {"speed": 1.5, "starts": [0, 4.5]}
         self.assertEqual(helper.check_finish(good, 2), (1.5, [0, 4.5]))
-        for value, parts in ((None, 0), (good, 1), ({"speed": 9, "starts": []}, 0),
+        for value, parts in ((None, 0), (good, 1), ({"speed": 32, "starts": []}, 0),
                              ({"speed": 2, "starts": [3, 1]}, 2), ({"speed": 2, "starts": [-1]}, 1),
                              ({"speed": 2, "starts": ["0"]}, 1), ({"speed": True, "starts": []}, 0),
                              ({"speed": 2, "starts": [float("nan")]}, 1)):

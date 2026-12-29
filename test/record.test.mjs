@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import "../mkv.js";
-import { formatWait } from "../record.js";
 
 const { header, frame } = globalThis.browserBullMkv;
 const hex = (bytes) => Buffer.from(bytes).toString("hex");
@@ -23,9 +22,4 @@ test("a frame keeps its exact time and its data", () => {
     "1f43b675010000000000001d" + "e70100000000000005012a05f200" + "a30100000000000006810000800908",
   );
   assert.ok(hex(frame({ microseconds: 0, isKey: false, data })).endsWith("810000000908"));
-});
-
-test("the time to wait is short text", () => {
-  assert.equal(formatWait(20), "under 1 min");
-  assert.equal(formatWait(61), "2 min");
 });

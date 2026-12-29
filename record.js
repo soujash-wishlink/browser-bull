@@ -3,6 +3,8 @@
 import { videoTitle } from "./page-video.js";
 
 const FILES = ["mkv.js", "record-page.js"];
+// Chrome does not play faster than 16x.
+export const SPEEDS = [2, 4, 8, 16];
 
 // Finds the frame of the tab with the largest video.
 export async function findRecordable(tabId) {
@@ -22,10 +24,11 @@ export async function findRecordable(tabId) {
 
 // Sends the video of the tab to the port of the helper. Returns the function that
 // stops it.
-export async function record({ id: tabId, title }, { frameId }, helper, report) {
+export async function record({ id: tabId, title }, { frameId, speed }, helper, report) {
   await chrome.scripting.executeScript({
     target: { tabId, frameIds: [frameId] },
-    func: () => globalThis.browserBullRecord.listen(),
+    func: (value) => globalThis.browserBullRecord.listen(value),
+    args: [speed],
   });
   const page = chrome.tabs.connect(tabId, { frameId });
   helper.postMessage({ record: videoTitle(title).slice(0, 300) });
@@ -40,8 +43,4 @@ export async function record({ id: tabId, title }, { frameId }, helper, report) 
     report({ error: "The page was closed" });
   });
   return () => page.disconnect();
-}
-
-export function formatWait(seconds) {
-  return seconds < 60 ? "under 1 min" : `${Math.ceil(seconds / 60)} min`;
 }

@@ -2,10 +2,10 @@
 // record.js in the background worker. The times of the pictures are the times in
 // the video, so the picture has the normal speed again without more work.
 (() => {
-  // At 2x the sound is still good. Faster loses its high tones. The lower speeds are
-  // for a video or a computer where it does not get every picture. It tries 2x again,
-  // because Chrome can lose pictures while it starts.
-  const SPEEDS = [2, 2, 1.5, 1];
+  // For 2x, it goes slower if a video or a computer does not give every picture. It
+  // tries 2x again, because Chrome can lose pictures while it starts. The user picks a
+  // higher speed to save time, so there it accepts lost pictures.
+  const SMOOTH = [2, 2, 1.5, 1];
   // Only in this time it can start again, so that a long recording is never lost.
   const TRY_MS = { from: 2500, to: 8000 };
   const MAX_LOST = 0.03;
@@ -187,16 +187,17 @@
       on(video, "ended", () => stop("done"));
       // The site can load the next video before "ended".
       on(video, "emptied", () =>
-        stop(lastTime > 0 && lastTime > duration - 1 ? "done" : new Refused("The video changed")),
+        stop(lastTime > 0 && lastTime > duration - jump ? "done" : new Refused("The video changed")),
       );
       const { duration } = video;
+      const jump = Math.max(1, speed / 2); // The events come only a few times a second.
       let timeBefore = 0;
       on(video, "timeupdate", () => {
         if (!video.seeking) timeBefore = video.currentTime;
       });
       on(video, "seeking", () => {
         // Players make small jumps over a gap in the video.
-        if (Math.abs(video.currentTime - timeBefore) > 1) stop(new Refused("The video jumped"));
+        if (Math.abs(video.currentTime - timeBefore) > jump) stop(new Refused("The video jumped"));
         stopSound();
       });
       on(video, "seeked", startSound);
@@ -245,7 +246,8 @@
     return result;
   }
 
-  async function start(send, signal) {
+  async function start(chosen, send, signal) {
+    const speeds = chosen === SMOOTH[0] ? SMOOTH : [chosen];
     const { video } = findVideo() ?? {};
     if (!video) throw new Refused("No video on this page");
     if (video.mediaKeys) throw new Refused("This video is protected");
@@ -259,9 +261,9 @@
     video.loop = false;
     video.preservesPitch = false; // The helper brings the exact sound back.
     try {
-      for (let i = 0; i < SPEEDS.length; ) {
+      for (let i = 0; i < speeds.length; ) {
         send({ begin: true });
-        const result = await record(video, SPEEDS[i], i < SPEEDS.length - 1, send, signal);
+        const result = await record(video, speeds[i], i < speeds.length - 1, send, signal);
         if (result === "done") return;
         if (result === "slow") i++;
       }
@@ -278,11 +280,11 @@
     look() {
       const { video, area } = findVideo() ?? {};
       if (!video || !Number.isFinite(video.duration)) return null;
-      return { area, seconds: video.duration / SPEEDS[0], isProtected: video.mediaKeys !== null };
+      return { area, seconds: video.duration, isProtected: video.mediaKeys !== null };
     },
 
     // The worker connects after this.
-    listen() {
+    listen(speed) {
       chrome.runtime.onConnect.addListener(function onConnect(port) {
         chrome.runtime.onConnect.removeListener(onConnect);
         const cancel = new AbortController();
@@ -290,7 +292,7 @@
         const send = (message) => {
           if (!cancel.signal.aborted) port.postMessage(message);
         };
-        start(send, cancel.signal).catch((error) => {
+        start(speed, send, cancel.signal).catch((error) => {
           console.log("Browser Bull could not record the video:", error);
           send({ error: error instanceof Refused ? error.message : "Can't record this video" });
         });

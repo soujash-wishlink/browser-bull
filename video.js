@@ -1,7 +1,7 @@
 // Video downloads. The helper program on the computer runs yt-dlp.
 import { shortError } from "./errors.js";
 import { showNotice } from "./notice.js";
-import { findRecordable, formatWait, record } from "./record.js";
+import { SPEEDS, findRecordable, record } from "./record.js";
 import { formatSize } from "./size.js";
 import { createTask } from "./tasks.js";
 
@@ -71,7 +71,7 @@ async function offerRecording({ id, url }, reason) {
   if (recordable.isProtected) {
     return task.set({ running: false, url, text: "This video is protected" });
   }
-  const text = `Can record it in ${formatWait(recordable.seconds)}`;
+  const text = "Can record it instead";
   task.set({ running: false, url, text, recordable: true });
 }
 
@@ -83,7 +83,7 @@ async function startRecording(tab) {
   const isMine = () => helper === port;
   const end = (state) => {
     if (!isMine()) return;
-    helper = null;
+    helper = pick = null;
     stopPage?.();
     stopPage = null;
     port.disconnect();
@@ -106,7 +106,16 @@ async function startRecording(tab) {
     if (!isMine()) return;
     if (!recordable) return end({ text: "No video on this page" });
     if (recordable.isProtected) return end({ text: "This video is protected" });
-    const stop = await record(tab, recordable, port, ({ percent, waiting, finishing, error }) => {
+    const choices = SPEEDS.map((speed) => ({ speed, seconds: recordable.seconds / speed }));
+    const choice = await new Promise((resolve) => {
+      pick = resolve;
+      task.set({ running: true, url, choices, text: "2x is best, faster is rougher" });
+    });
+    if (!isMine()) return;
+    pick = null;
+    const { speed } = choices[choice];
+    task.set({ running: true, url, text: "Starting…" });
+    const stop = await record(tab, { ...recordable, speed }, port, ({ percent, waiting, finishing, error }) => {
       if (!isMine() || isFinishing) return;
       if (error) return end({ text: error });
       isFinishing = finishing === true;
@@ -125,7 +134,7 @@ async function startRecording(tab) {
   }
 }
 
-// The user picked one of the sizes.
+// The user picked one of the sizes or speeds.
 function choose(tab, { choice }) {
   if (task.state?.choices?.[choice]) pick?.(choice);
 }

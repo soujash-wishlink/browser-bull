@@ -35,8 +35,9 @@ from urllib.parse import urlsplit
 
 MAX_MESSAGE_BYTES = 8192
 MAX_PART_BYTES = 32 * 1024 * 1024  # For one part of a recording.
-RECORDING_SPEEDS = (1, 1.5, 2)  # The same as in record-page.js.
+RECORDING_SPEEDS = (1, 1.5, 2, 4, 8, 16)  # The same as in record.js and record-page.js.
 SOUND_RATE = 48000
+OPUS_START_SAMPLES = 312  # The encoder of Chrome adds this silence at the start.
 MAX_NAME_BYTES = 150
 WAITING_PARTS = 200  # So that a slow disk does not fill the memory.
 MAX_URL_LENGTH = 2048
@@ -256,8 +257,11 @@ def join_command(config, folder, speed, sounds):
         # samples slower, because the recording is faster and higher.
         tune = (
             "aresample={0}:async=1:min_hard_comp=0.03:first_pts=0,"
+            "atrim=start_sample={3},asetpts=PTS-STARTPTS,"
             "asetrate={1},aresample={0},adelay={2}:all=1"
-        ).format(SOUND_RATE, round(SOUND_RATE / speed), round(sounds[0][1] * 1000))
+        ).format(
+            SOUND_RATE, round(SOUND_RATE / speed), round(sounds[0][1] * 1000), OPUS_START_SAMPLES
+        )
         command += ["-filter:a", tune, "-c:a", "aac", "-b:a", "192k"]
     return command + [
         "-c:v", "copy",

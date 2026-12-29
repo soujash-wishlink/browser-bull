@@ -14,3 +14,10 @@ test("formats sizes", () => {
   assert.equal(formatKind({ side: 0 }), "Video");
   assert.equal(formatKind({ side: 0, sound: true }), "Sound");
 });
+
+test("formats the speeds of a recording", () => {
+  assert.equal(formatKind({ speed: 16 }), "16x");
+  assert.equal(formatSize({ seconds: 37.5 }), "38 sec");
+  assert.equal(formatSize({ seconds: 61 }), "2 min");
+  assert.equal(formatSize({ seconds: 5400 }), "1 h 30 min");
+});
