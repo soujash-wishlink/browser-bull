@@ -14,6 +14,7 @@
   const stop = () => controller.abort();
   let chosen = null; // The speed for all videos of this page, after the first key.
   let loadedAt = 0;
+  let isActive = true; // Off while record-page.js sets the speed.
 
   // The part of the video that is on the screen, in square pixels.
   function visibleArea(video) {
@@ -34,7 +35,7 @@
 
   function change(step) {
     const video = findVideo();
-    if (!video) return false;
+    if (!video || !isActive) return false;
     chosen = step === 0 ? 1 : Math.min(MAX, Math.max(MIN, video.playbackRate + step));
     video.playbackRate = chosen;
     chrome.runtime.sendMessage({ videoSpeed: chosen });
@@ -62,14 +63,14 @@
 
   // Sites set the speed back when the next video starts.
   function keepSpeed({ target }) {
-    if (chosen === null || !(target instanceof HTMLVideoElement)) return;
+    if (!isActive || chosen === null || !(target instanceof HTMLVideoElement)) return;
     loadedAt = Date.now();
     if (target.playbackRate !== chosen) target.playbackRate = chosen;
   }
 
   // A speed that the user picks in the player of the site wins.
   function onRate({ target }) {
-    if (chosen === null || !(target instanceof HTMLVideoElement)) return;
+    if (!isActive || chosen === null || !(target instanceof HTMLVideoElement)) return;
     if (target.playbackRate === chosen) return;
     // The browser and the site set it back while the next video loads.
     const isLoading = target.readyState === 0 || Date.now() - loadedAt < LOAD_MS;
@@ -85,5 +86,5 @@
   chrome.runtime.onMessage.addListener(({ videoStep }) => {
     if (videoStep !== undefined && !signal.aborted) change(videoStep);
   });
-  globalThis.browserBullVideoSpeed = { stop };
+  globalThis.browserBullVideoSpeed = { stop, setActive: (value) => (isActive = value) };
 })();

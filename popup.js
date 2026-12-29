@@ -13,7 +13,7 @@ const page = chrome.tabs
   .then(([{ id, windowId, url = "", title = "" } = {}]) => ({ id, windowId, url, title }));
 
 // A row for a task that the background worker runs. Its one button starts the
-// task, cancels it, or shows the saved file.
+// task, cancels it, or shows the saved file. If a video can't be downloaded, it records it.
 function createRow(name, startLabel, notHere, hintFor) {
   const button = byId(name);
   const line = byId(`${name}-status`);
@@ -41,15 +41,18 @@ function createRow(name, startLabel, notHere, hintFor) {
     );
   }
 
-  return async ({ running, url, id, file, text, percent, choices }) => {
+  return async ({ running, url, id, file, text, percent, choices, recordable }) => {
     const current = await page;
     // Chrome does not let extensions work on its own pages.
     const web = /^https?:/.test(current.url);
     // A result belongs to its own page. Other pages start fresh.
     const here = url === undefined || url === current.url;
-    action = running ? "cancel" : id && here ? "show" : "start";
+    if (running) action = "cancel";
+    else if (id && here) action = "show";
+    else action = recordable && here ? "record" : "start";
     button.disabled = action === "start" && !web;
-    button.textContent = { start: startLabel, cancel: "Cancel", show: "Show" }[action];
+    const labels = { start: startLabel, record: "Record", cancel: "Cancel", show: "Show" };
+    button.textContent = labels[action];
     button.title = action === "show" ? "Show in Finder" : "";
     const hint = web ? await hintFor(current) : { text: notHere, likely: false };
     const own = running || (here && web);

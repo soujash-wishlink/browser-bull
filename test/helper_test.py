@@ -86,6 +86,39 @@ class HelperTest(unittest.TestCase):
         # The id that Chrome gives an extension in this folder.
         self.assertEqual(install.extension_id("/tmp/browser-bull"), EXPECTED)
 
+    def test_a_title_becomes_a_safe_file_name(self):
+        self.assertEqual(helper.safe_name("../../My: clip\n/x\u202e"), "My clip x")
+        self.assertEqual(helper.safe_name(" . / "), "Video")
+        self.assertLessEqual(len(helper.safe_name("\u0939" * 400).encode()), 150)
+        with self.assertRaises(ValueError):
+            helper.safe_name(None)
+
+    def test_a_recording_never_replaces_a_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first = helper.free_path(folder, "Clip")
+            open(first, "w").close()
+            second = helper.free_path(folder, "Clip")
+        self.assertEqual(os.path.basename(first), "Clip.mp4")
+        self.assertEqual(os.path.basename(second), "Clip (2).mp4")
+
+    def test_checks_the_end_of_a_recording(self):
+        good = {"speed": 1.5, "starts": [0, 4.5]}
+        self.assertEqual(helper.check_finish(good, 2), (1.5, [0, 4.5]))
+        for value, parts in ((None, 0), (good, 1), ({"speed": 9, "starts": []}, 0),
+                             ({"speed": 2, "starts": [3, 1]}, 2), ({"speed": 2, "starts": [-1]}, 1),
+                             ({"speed": 2, "starts": ["0"]}, 1), ({"speed": True, "starts": []}, 0),
+                             ({"speed": 2, "starts": [float("nan")]}, 1)):
+            with self.assertRaises(ValueError, msg=repr(value)):
+                helper.check_finish(value, parts)
+
+    def test_each_part_of_the_sound_keeps_its_time(self):
+        text = helper.sound_list(2, [(0, 0.5), (2, 4.5)])
+        self.assertEqual(text.splitlines(), [
+            "ffconcat version 1.0",
+            "file audio-0.mkv", "outpoint 2.000000", "duration 2.000000",
+            "file audio-2.mkv",
+        ])
+
 
 EXPECTED = "mglmjhaknofaoinkbjlapbhklblolnoc"
 

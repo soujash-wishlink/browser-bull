@@ -2,6 +2,7 @@
 // The first match wins, so the special cases come before the general ones.
 const RULES = [
   [/moved or deleted|only the last saved/i, "Video moved or deleted"],
+  [/ffmpeg was not found/i, "Install ffmpeg first"],
   [/yt-dlp was not found/i, "Install the helper again"],
   [/no size was chosen/i, "Nothing saved"],
   [/audio codec|no audio/i, "This video has no sound"],

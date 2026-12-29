@@ -32,7 +32,7 @@ Browser Bull uses no data of its own until you click **Start** for a speed test.
 One test uses at most 56 MB, against Cloudflare's public speed test servers, so
 Cloudflare sees your IP address. The test stops if you close the popup.
 
-Download only videos that you have the right to save.
+Save and record only videos that you have the right to save.
 
 ## Load it in Chrome
 
@@ -55,6 +55,23 @@ Nothing leaves the computer.
 - It saves the first 30,000 pixels of a very long page. On a Retina screen, a page
   longer than about 16,000 pixels gets a smaller picture.
 - Pictures that load late are loaded first, which can use some data.
+
+## Record a video
+
+Some sites play a video, but yt-dlp cannot download it. Then **Save** becomes
+**Record**. Browser Bull plays the video at 2x in the tab and reads each picture and
+the sound. The helper program puts them together at the normal speed, as an MP4 in
+Downloads.
+
+- Keep the tab in front, and do not cover its window. The recording pauses when you
+  go to another tab, and continues when you come back.
+- A 10 minute video takes about 5 minutes. If pictures get lost at 2x, for example
+  with 60 pictures per second, it starts again at 1.5x or at the normal speed.
+- You do not hear the video during the recording, but the file has the sound. The
+  very high tones are softer than in the original.
+- The quality is the one that the player shows, so choose it in the player first.
+- It uses the same internet as watching the video once.
+- It does not record copy-protected videos (DRM), such as Netflix, or live videos.
 
 ## Duplicate tabs
 
@@ -93,9 +110,9 @@ button changes to **Show**, which opens the video in Finder.
 Closing the popup does not stop a download, but quitting Chrome does.
 
 The helper accepts requests only from the extension in this folder. It takes one
-web address and the number of a size, checks them, and never accepts options,
-commands or file paths. Run the
-installer again if you move the folder or if the helper changes. To remove the helper, run
+web address and the number of a size, or a recording and the title of its page. It
+checks them, and never accepts options, commands or file paths. Run the installer
+again if you move the folder or if the helper changes. To remove the helper, run
 `/usr/bin/python3 helper/install.py --uninstall`.
 
 ## What the current speed measures

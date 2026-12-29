@@ -19,6 +19,7 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Downloading
 
+- **Record a video:** when **Save** can't get a video, play it at 2x, record it and save it at the normal speed. Built, being tried now.
 - **Subtitles:** save the subtitles with the video when the site has them.
 - **Queue:** add more videos while one is still downloading.
 - **Playlists:** save a whole playlist after showing the number of videos.
