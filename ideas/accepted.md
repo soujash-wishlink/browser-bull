@@ -21,3 +21,5 @@ Tried, useful and kept.
 - **One message style:** the same small dark message everywhere, with a soft fade.
 - **Marked letters in tab search:** the letters that match are bold.
 - **Size before saving:** a video shows the size of each quality, and you choose one.
+- **Sound only:** the list after **Save** has the sound too, as an M4A file.
+- **4K and 8K:** in the same list, when a video has them.

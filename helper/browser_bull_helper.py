@@ -97,12 +97,22 @@ def size_command(config, info, limit):
     return base_command(config, limit) + ["--simulate", "--print", template, "--load-info-json", info]
 
 
-def save_command(config, info, limit):
+def quality_name(choice):
+    """The end of the file name, so that two qualities do not get the same name."""
+    side = choice["side"]
+    if choice["sound"] or not side:
+        return ""
+    return " 8K" if side >= 4000 else " 4K" if side >= 2000 else " {}p".format(side)
+
+
+def save_command(config, info, limit, name=""):
     return base_command(config, limit) + [
         "--paths", config["folder"],
         # Unfinished files stay in the temporary folder, which is removed at the end.
         "--paths", "temp:" + os.path.dirname(info),
-        "--output", "%(title).150B [%(id)s].%(ext)s",
+        "--output", "%(title).150B [%(id)s]" + name + ".%(ext)s",
+        # Without this, yt-dlp leaves out a missing part and still says "saved".
+        "--abort-on-unavailable-fragments",
         "--newline",
         "--progress",
         "--no-simulate",
@@ -278,11 +288,11 @@ def wait_for_choice(chrome, choices):
     number = message.get("choice") if isinstance(message, dict) else None
     if type(number) is not int or not 0 <= number < len(choices):
         raise ValueError("The message is not valid.")
-    return choices[number][0]
+    return choices[number]
 
 
-def save(chrome, config, info, limit):
-    process = chrome.start_process(config, save_command(config, info, limit))
+def save(chrome, config, info, limit, name):
+    process = chrome.start_process(config, save_command(config, info, limit, name))
     last = None
     saved = failed = False
     for line in process.stdout:
@@ -319,10 +329,11 @@ def main():
         chrome.start()
         info = os.path.join(chrome.folder, "video.json")
         look_up(chrome, config, url, info)
-        limit = None
+        limit, name = None, ""
         if message.get("choose"):
-            limit = wait_for_choice(chrome, find_choices(chrome, config, info))
-        save(chrome, config, info, limit)
+            limit, choice = wait_for_choice(chrome, find_choices(chrome, config, info))
+            name = quality_name(choice)
+        save(chrome, config, info, limit, name)
     except ValueError as error:
         send({"error": str(error) or "The message is not valid."})
     except FileNotFoundError:

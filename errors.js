@@ -5,6 +5,7 @@ const RULES = [
   [/yt-dlp was not found/i, "Install the helper again"],
   [/no size was chosen/i, "Nothing saved"],
   [/audio codec|no audio/i, "This video has no sound"],
+  [/fragment.*not found|unable to continue/i, "Interrupted, try again"],
   [/no space left/i, "Your disk is full"],
   [/getaddrinfo|name resolution|nodename nor servname|failed to resolve|network is unreachable|connection (refused|reset)|timed out/i, "Can't reach the site"],
   [/not a bot|HTTP Error 429|too many requests/i, "Try again later"],

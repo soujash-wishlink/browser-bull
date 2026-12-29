@@ -19,14 +19,13 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Downloading
 
-- **Sound only:** save only the sound, as an M4A file, from the list after **Save**. Built, being tried now.
 - **Subtitles:** save the subtitles with the video when the site has them.
 - **Queue:** add more videos while one is still downloading.
 - **Playlists:** save a whole playlist after showing the number of videos.
 - **Part of a video:** save only from one time to another.
 - **Choose the folder:** save somewhere other than Downloads.
 - **Right-click a link:** save a video from its link, without opening the page.
-- **Done notice:** a Mac notification when a long download is finished.
+- **Done notice:** a Mac notification when a long download is finished. Built, being tried now.
 - **Recent downloads:** list the last few videos, each with **Show**.
 
 ## Setup

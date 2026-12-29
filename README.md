@@ -84,8 +84,10 @@ Up to 1080p, a video plays in every Mac app. YouTube has 4K and 8K only in newer
 formats. AV1 plays on Macs with an M3 chip or newer, and other files may need an app
 such as VLC.
 
-Videos go to your Downloads folder, as MP4. When a download is finished, the
-button changes to **Show**, which opens the video in Finder.
+Videos go to your Downloads folder, as MP4, with the quality in the file name. When a download is finished, the
+button changes to **Show**, which opens the video in Finder. If a download takes
+longer than 15 seconds and the panel is closed, a Mac notification tells you when it
+is finished or failed. Click it to open the video in Finder.
 Closing the popup does not stop a download, but quitting Chrome does.
 
 The helper accepts requests only from the extension in this folder. It takes one

@@ -41,6 +41,11 @@ class HelperTest(unittest.TestCase):
         self.assertIn("--extract-audio", command)
         self.assertNotIn("--remux-video", command)
 
+    def test_names_each_quality(self):
+        names = [helper.quality_name({"side": side, "sound": False}) for side in (4320, 2160, 1080, 0)]
+        self.assertEqual(names, [" 8K", " 4K", " 1080p", ""])
+        self.assertEqual(helper.quality_name({"side": 480, "sound": True}), "")
+
     def test_reads_sizes(self):
         self.assertEqual(helper.parse_size("SIZE 1920 1080 5000 NA NA NA"), (1080, 5000, True))
         self.assertEqual(helper.parse_size("SIZE 720 1280 NA 4000 NA NA"), (720, 4000, False))

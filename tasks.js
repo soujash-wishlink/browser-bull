@@ -3,6 +3,8 @@
 const tasks = {};
 let popup = null; // The port of the open popup.
 
+export const isPopupOpen = () => popup !== null;
+
 export function createTask(name, actions) {
   const task = {
     state: null, // { running, url, text, percent, file }
