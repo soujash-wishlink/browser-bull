@@ -62,7 +62,7 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(helper.parse_line("ERROR: Unsupported URL"), {"error": "Unsupported URL"})
         self.assertIsNone(helper.parse_line("WARNING: x"))
 
-    def test_shows_only_the_last_saved_video(self):
+    def test_shows_only_the_last_saved_videos(self):
         with tempfile.TemporaryDirectory() as folder:
             record = os.path.join(folder, "saved.json")
             path = os.path.join(folder, "a.mp4")
@@ -75,8 +75,15 @@ class HelperTest(unittest.TestCase):
             for value in (path, "/etc/passwd", "", None, 1):
                 with self.assertRaises(ValueError):
                     helper.find_saved(value, record)
+            for _ in range(helper.MAX_SAVED - 1):
+                helper.remember(path, record)
+            self.assertEqual(helper.find_saved(message["id"], record), path)
             os.remove(path)
             with self.assertRaises(ValueError):
+                helper.find_saved(message["id"], record)
+            open(path, "w").close()
+            helper.remember(path, record)
+            with self.assertRaises(ValueError):  # Too old.
                 helper.find_saved(message["id"], record)
 
     def test_refuses_a_long_message(self):

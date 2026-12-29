@@ -79,14 +79,14 @@ through the video so that the player loads all of it, copies the parts, and join
 - It uses about the same internet as watching the video once.
 - If the player changes the quality in the middle, all of the picture gets the best
   size. This takes longer at the end.
-- It works for players that use MP4 parts, which most players do. For other players
-  the button becomes **Record**.
+- It works for players that use MP4 parts, which most players do. For other players,
+  use **Record**.
 - It refuses copy-protected videos (DRM), such as Netflix, and live videos.
 
 ## Record a video
 
-If Browser Bull cannot get the video from the player, the button becomes **Record**,
-and you choose a speed. Browser Bull plays the video at this speed in the
+**Record video** has its own row in the panel, for videos that **Save** cannot get. Click
+**Record** and choose a speed. Browser Bull plays the video at this speed in the
 tab and reads its pictures and sound. The helper program puts them together at the
 normal speed, as an MP4 in Downloads.
 

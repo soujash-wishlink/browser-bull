@@ -14,7 +14,7 @@ const page = chrome.tabs
   .then(([{ id, windowId, url = "", title = "" } = {}]) => ({ id, windowId, url, title }));
 
 // A row for a task that the background worker runs. Its one button starts the
-// task, cancels it, or shows the saved file. If a video can't be downloaded, it records it.
+// task, cancels it, or shows the saved file.
 function createRow(name, startLabel, notHere, hintFor) {
   const button = byId(name);
   const line = byId(`${name}-status`);
@@ -26,12 +26,12 @@ function createRow(name, startLabel, notHere, hintFor) {
   });
 
   // The times for a part of the video. The sizes follow them.
-  const range = byId(`${name}-range`);
+  const range = byId(`${name}-range`); // Not in every row.
   const from = byId(`${name}-from`);
   const to = byId(`${name}-to`);
   let shown = { choices: [] };
-  const getRange = () => (range.hidden ? null : readRange(from.value, to.value, shown.seconds));
-  range.addEventListener("input", () => {
+  const getRange = () => (!range || range.hidden ? null : readRange(from.value, to.value, shown.seconds));
+  range?.addEventListener("input", () => {
     range.classList.toggle("wrong", getRange() === undefined);
     showButtons();
   });
@@ -39,10 +39,12 @@ function createRow(name, startLabel, notHere, hintFor) {
   function showChoices(choices, seconds) {
     if (JSON.stringify(shown) === JSON.stringify({ choices, seconds })) return;
     shown = { choices, seconds };
-    range.hidden = choices.length === 0 || seconds === undefined;
-    range.classList.remove("wrong");
-    from.value = to.value = "";
-    to.placeholder = seconds ? formatTime(seconds) : "end";
+    if (range) {
+      range.hidden = choices.length === 0 || seconds === undefined;
+      range.classList.remove("wrong");
+      from.value = to.value = "";
+      to.placeholder = seconds ? formatTime(seconds) : "end";
+    }
     showButtons();
   }
 
@@ -80,7 +82,7 @@ function createRow(name, startLabel, notHere, hintFor) {
     else if (id && here) action = "show";
     else action = (here && other) || "start";
     button.disabled = action === "start" && !web;
-    const labels = { start: startLabel, collect: "Get", record: "Record", cancel: "Cancel", show: "Show" };
+    const labels = { start: startLabel, collect: "Get", cancel: "Cancel", show: "Show" };
     button.textContent = labels[action];
     button.title = action === "show" ? "Show in Finder" : "";
     const hint = web ? await hintFor(current) : { text: notHere, likely: false };
@@ -95,17 +97,23 @@ function createRow(name, startLabel, notHere, hintFor) {
   };
 }
 
-let videoHint = null; // The page is asked once.
+let likely = null; // The page is asked once.
+const seesVideo = (id) => (likely ??= hasVideo(id));
 
-function getVideoHint({ id, title }) {
-  videoHint ??= hasVideo(id).then((likely) => ({
-    likely,
-    text: (likely && videoTitle(title)) || (likely ? "Saves to Downloads" : "No video seen here"),
-  }));
-  return videoHint;
+async function getVideoHint({ id, title }) {
+  if (!(await seesVideo(id))) return { likely: false, text: "No video seen here" };
+  return { likely: true, text: videoTitle(title) || "Saves to Downloads" };
 }
 
-const rows = { video: createRow("video", "Save", "No video on this page", getVideoHint) };
+async function getRecordHint({ id }) {
+  return { likely: await seesVideo(id), text: "For videos that Save can't get" };
+}
+
+const NO_PAGE = "No video on this page";
+const rows = {
+  video: createRow("video", "Save", NO_PAGE, getVideoHint),
+  record: createRow("record", "Record", NO_PAGE, getRecordHint),
+};
 for (const show of Object.values(rows)) show({ url: null }); // Nothing is saved yet.
 port.onMessage.addListener(({ name, state }) => rows[name](state));
 

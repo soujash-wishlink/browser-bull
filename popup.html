@@ -32,12 +32,25 @@
         </div>
         <button id="video" type="button">Save</button>
       </div>
-      <div id="video-choices" role="group" aria-label="Choose one" hidden></div>
+      <div id="video-choices" class="choices" role="group" aria-label="Choose one" hidden></div>
       <div id="video-range" hidden>
         <label>From <input id="video-from" placeholder="0:00" size="6" autocomplete="off"></label>
         <label>to <input id="video-to" placeholder="end" size="6" autocomplete="off"></label>
       </div>
       <progress id="video-progress" max="100" aria-label="Video download" hidden></progress>
+    </section>
+
+    <section id="record-row">
+      <div class="row">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg>
+        <div class="text">
+          <h2>Record video</h2>
+          <p id="record-status" role="status">For videos that Save can't get</p>
+        </div>
+        <button id="record" type="button">Record</button>
+      </div>
+      <div id="record-choices" class="choices" role="group" aria-label="Choose a speed" hidden></div>
+      <progress id="record-progress" max="100" aria-label="Recording" hidden></progress>
     </section>
 
     <button id="shortcuts" type="button" title="See and change the keys"></button>

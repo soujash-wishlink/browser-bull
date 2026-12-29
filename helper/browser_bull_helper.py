@@ -19,7 +19,7 @@ the host file that install.py writes. It accepts these messages:
   {"collect": "title"}            save the parts that a player loaded. They come after it:
                                   {"part": {"track": 0, "offset": 0, "data": "base64"}},
                                   {"reset": track} and {"finish": {"seconds"}}
-  {"show": "..."}                 show the last saved video in Finder, by the id
+  {"show": "..."}                 show a saved video in Finder, by the id
                                   that it got
 
 Nothing in a message can become a program option or a shell command. The title of
@@ -62,7 +62,8 @@ SOUND = "sound"  # Instead of a limit: no picture, saved as M4A.
 LIMITS = (4320, 2160, None, 720, 480, SOUND)
 FULL_HD = 1080
 HERE = os.path.dirname(os.path.abspath(__file__))
-SAVED = os.path.join(HERE, "saved.json")  # The id and path of the last video.
+SAVED = os.path.join(HERE, "saved.json")  # The ids and paths of the last videos.
+MAX_SAVED = 10
 
 
 def check_url(value):
@@ -246,26 +247,34 @@ def parse_line(line):
     return None
 
 
+def read_saved(record):
+    """Returns {id: path} of the last saved videos."""
+    try:
+        with open(record, encoding="utf-8") as file:
+            saved = json.load(file)
+    except (FileNotFoundError, ValueError):
+        return {}
+    # An older helper wrote one video as {"id", "path"}.
+    return {} if "path" in saved else saved
+
+
 def remember(path, record=SAVED):
     """Notes the saved video and returns the message for the extension."""
-    saved = {"id": secrets.token_hex(16), "path": path}
+    number = secrets.token_hex(16)
+    saved = dict([*read_saved(record).items(), (number, path)][-MAX_SAVED:])
     with open(record, "w", encoding="utf-8") as file:
         json.dump(saved, file)
-    return {"file": os.path.basename(path), "id": saved["id"]}
+    return {"file": os.path.basename(path), "id": number}
 
 
 def find_saved(value, record=SAVED):
     """Returns the path of the video with this id, else raises ValueError."""
-    try:
-        with open(record, encoding="utf-8") as file:
-            saved = json.load(file)
-    except FileNotFoundError:
-        saved = {}
-    if not isinstance(value, str) or saved.get("id") != value:
-        raise ValueError("Only the last saved video can be shown.")
-    if not os.path.isfile(saved["path"]):
+    path = read_saved(record).get(value) if isinstance(value, str) else None
+    if path is None:
+        raise ValueError("Only the last saved videos can be shown.")
+    if not os.path.isfile(path):
         raise ValueError("The video was moved or deleted.")
-    return saved["path"]
+    return path
 
 
 def safe_name(title):
