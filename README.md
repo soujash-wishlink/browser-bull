@@ -1,4 +1,4 @@
-# Browser Bull
+# Enhanced Browser
 
 A Chrome extension (Manifest V3) that shows your current internet speed on its
 toolbar icon.
@@ -29,9 +29,9 @@ toolbar icon.
   can change them.
 
 To keep the icon visible, click the puzzle icon in the Chrome toolbar, then the
-pin next to Browser Bull.
+pin next to Enhanced Browser.
 
-Browser Bull uses no data of its own until you click **Start** for a speed test.
+Enhanced Browser uses no data of its own until you click **Start** for a speed test.
 One test uses at most 56 MB, against Cloudflare's public speed test servers, so
 Cloudflare sees your IP address. The test stops if you close the popup.
 
@@ -41,14 +41,14 @@ Save and record only videos that you have the right to save.
 
 1. Open `chrome://extensions`.
 2. Turn on **Developer mode**.
-3. Click **Load unpacked** and select this folder (`browser-bull`).
+3. Click **Load unpacked** and select this folder.
 
 There is no build step. After you change a file, click the reload icon on the
 extension card.
 
 ## Full page screenshots
 
-Browser Bull scrolls the page, takes one picture for each screen and joins them.
+Enhanced Browser scrolls the page, takes one picture for each screen and joins them.
 Nothing leaves the computer.
 
 - Keep the tab in front until it is finished. It takes about half a second for
@@ -70,7 +70,7 @@ temporary folder, and go only to the site that has the video.
 ## Get a video from the player
 
 If this does not work either, **Save** becomes **Get**.
-A player loads a video in small parts. Browser Bull loads the page again, jumps
+A player loads a video in small parts. Enhanced Browser loads the page again, jumps
 through the video so that the player loads all of it, copies the parts, and joins them.
 
 - You get the original picture and sound, without lost frames. The time depends on
@@ -86,7 +86,7 @@ through the video so that the player loads all of it, copies the parts, and join
 ## Record a video
 
 **Record video** has its own row in the panel, for videos that **Save** cannot get. Click
-**Record** and choose a speed. To record only a part, type the start and the end first. Browser Bull plays the video at this speed in the
+**Record** and choose a speed. To record only a part, type the start and the end first. Enhanced Browser plays the video at this speed in the
 tab and reads its pictures and sound. The helper program puts them together at the
 normal speed, as an MP4 in Downloads.
 
@@ -113,7 +113,7 @@ speeds.
 ## Duplicate tabs
 
 Two tabs are duplicates only if the full address is the same, also the part after
-`#`. Browser Bull keeps the tab that you opened last and closes the
+`#`. Enhanced Browser keeps the tab that you opened last and closes the
 older copies that you do not use.
 
 - It looks only in the window that you use now.
@@ -133,14 +133,14 @@ program. It runs [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 2. `/usr/bin/python3 helper/install.py`, from this folder
 3. Click the reload icon on the extension card.
 
-When you click **Save**, Browser Bull looks up the video and shows what you can
+When you click **Save**, Enhanced Browser looks up the video and shows what you can
 save: the qualities up to 8K, and only the sound, as M4A. Each choice
 has its size, which is an estimate. The lookup uses a little data, and it runs only
 after you click **Save**.
 
 To save only a part, type the start and the end under the qualities, such as `1:20` and
 `2:05`, before you choose. Leave a field empty for the start or the end of the video.
-Browser Bull then loads only this part. Some videos start up to a few seconds earlier,
+Enhanced Browser then loads only this part. Some videos start up to a few seconds earlier,
 because a video can be cut only at certain pictures without a loss of quality.
 
 Up to 1080p, a video plays in every Mac app. YouTube has 4K and 8K only in newer
@@ -190,7 +190,7 @@ The number is the average of the last 3 seconds, and it updates every second.
   you click Save.
 - **Read your browsing history:** Chrome uses this name for the `tabs` permission.
   Tab search needs it for titles and addresses, and duplicate tabs needs it to see
-  empty new tabs. Browser Bull does not read or keep your history.
+  empty new tabs. Enhanced Browser does not read or keep your history.
 
 ## Ideas
 

@@ -1,4 +1,4 @@
-// Runs in the page before its own scripts, only while Browser Bull gets a video from
+// Runs in the page before its own scripts, only while Enhanced Browser gets a video from
 // the player. It keeps a copy of the parts that the player gives to Chrome, and sends
 // them to parts-page.js. See parts.js.
 (() => {
@@ -23,7 +23,7 @@
         try {
           listener.call(this, result, ...args);
         } catch (error) {
-          console.log("Browser Bull missed a part:", error);
+          console.log("Enhanced Browser missed a part:", error);
         }
         return result;
       },

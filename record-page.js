@@ -314,7 +314,7 @@
           if (!cancel.signal.aborted) port.postMessage(message);
         };
         start(options, send, cancel.signal).catch((error) => {
-          console.log("Browser Bull could not record the video:", error);
+          console.log("Enhanced Browser could not record the video:", error);
           send({ error: error instanceof Refused ? error.message : "Can't record this video" });
         });
       });

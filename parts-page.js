@@ -146,7 +146,7 @@
           if (!cancel.signal.aborted) port.postMessage(message);
         };
         collect(send, cancel.signal).catch((error) => {
-          console.log("Browser Bull could not get the parts:", error);
+          console.log("Enhanced Browser could not get the parts:", error);
           send(error instanceof Refused ? { error: error.message } : { failed: true });
         });
       });

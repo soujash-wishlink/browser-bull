@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Downloads one video with yt-dlp for the Browser Bull extension.
+"""Downloads one video with yt-dlp for the Enhanced Browser extension.
 
 Chrome starts this program (native messaging) and only for the extension id in
 the host file that install.py writes. It accepts these messages:

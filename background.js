@@ -67,7 +67,7 @@ async function tick() {
   const downloading = await addDownloads();
   const mbps = meter.mbps(Date.now());
   chrome.action.setBadgeText({ text: formatBadge(mbps) });
-  chrome.action.setTitle({ title: `Browser Bull: ${formatRate(mbps)}` });
+  chrome.action.setTitle({ title: `Enhanced Browser: ${formatRate(mbps)}` });
   // At zero, stop until the next request, so that an idle Chrome does no work.
   if (mbps === 0 && !downloading && started.size === 0) {
     clearInterval(timer);

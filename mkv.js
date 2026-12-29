@@ -49,8 +49,8 @@ globalThis.browserBullMkv = (() => {
       element(
         0x1549a966,
         element(0x2ad7b1, number(1000)), // Times are in microseconds.
-        element(0x4d80, text("Browser Bull")),
-        element(0x5741, text("Browser Bull")),
+        element(0x4d80, text("Enhanced Browser")),
+        element(0x5741, text("Enhanced Browser")),
       ),
       element(
         0x1654ae6b,

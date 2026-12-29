@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Installs the Browser Bull helper for Google Chrome on macOS.
+"""Installs the Enhanced Browser helper for Google Chrome on macOS.
 
   /usr/bin/python3 helper/install.py              install or update
   /usr/bin/python3 helper/install.py --uninstall  remove
@@ -17,6 +17,7 @@ HOST = "com.browserbull.helper"
 SOURCE = os.path.dirname(os.path.abspath(__file__))
 EXTENSION = os.path.dirname(SOURCE)
 SUPPORT = os.path.expanduser("~/Library/Application Support")
+# The first name of the extension. A new folder or host name would need a new install.
 TARGET = os.path.join(SUPPORT, "Browser Bull")
 HOSTS = os.path.join(SUPPORT, "Google/Chrome/NativeMessagingHosts")
 HOST_FILE = os.path.join(HOSTS, HOST + ".json")
@@ -86,7 +87,7 @@ def install():
     write(os.path.join(TARGET, CONFIG), json.dumps(config, indent=2) + "\n", 0o600)
     host = {
         "name": HOST,
-        "description": "Browser Bull video downloads",
+        "description": "Enhanced Browser video downloads",
         "path": helper,
         "type": "stdio",
         "allowed_origins": ["chrome-extension://{}/".format(extension_id(EXTENSION))],
