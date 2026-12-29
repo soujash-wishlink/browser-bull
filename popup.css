@@ -22,8 +22,8 @@ h2 { font-size: 14px; font-weight: 500; }
 section { padding: 14px 0; }
 section + section { border-top: 1px solid var(--line); }
 .row { display: flex; align-items: center; gap: 12px; }
-.text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.text p { color: var(--quiet); font-size: 12px; }
+.text { flex: 1; min-width: 0; }
+.text p { overflow: hidden; color: var(--quiet); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 svg {
   flex-shrink: 0;
   width: 22px;

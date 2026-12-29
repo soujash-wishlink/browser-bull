@@ -1,3 +1,4 @@
+import { shortError } from "./errors.js";
 import { createLiveMeter, formatBadge, formatRate } from "./meter.js";
 
 const PAGES = { urls: ["http://*/*", "https://*/*"] };
@@ -92,9 +93,11 @@ function startVideo(url) {
   setVideo({ running: true, url, text: "Looking for the video…" });
   port.onMessage.addListener(({ percent, part, file, id, error }) => {
     if (helper !== port) return;
-    if (error) setVideo({ ...video, result: error });
-    else if (file) setVideo({ ...video, id, result: `Saved to Downloads: ${file}` });
-    else setVideo({ ...video, percent, text: `Downloading ${part}: ${Math.floor(percent)}%` });
+    if (error) {
+      console.log("Video download failed:", error);
+      setVideo({ ...video, result: shortError(error) });
+    } else if (file) setVideo({ ...video, id, file, result: "Saved to Downloads" });
+    else setVideo({ ...video, percent, text: `Saving ${part}: ${Math.floor(percent)}%` });
   });
   port.onDisconnect.addListener(() => {
     const message = chrome.runtime.lastError?.message ?? "";
@@ -105,9 +108,10 @@ function startVideo(url) {
       running: false,
       url,
       id: video.id,
+      file: video.file,
       text: missing
-        ? "Install the helper first. See the README."
-        : (video.result ?? "The download stopped."),
+        ? "Install the helper first"
+        : (video.result ?? "Download failed"),
     });
   });
   port.postMessage({ url });
@@ -117,13 +121,13 @@ function cancelVideo() {
   const port = helper;
   helper = null;
   port?.disconnect(); // The helper stops yt-dlp when this closes.
-  setVideo({ running: false, text: "Cancelled." });
+  setVideo({ running: false, text: "Cancelled" });
 }
 
 // Shows the saved video in Finder.
 function showVideo() {
   const port = chrome.runtime.connectNative("com.browserbull.helper");
-  port.onMessage.addListener(({ error }) => setVideo({ running: false, text: error }));
+  port.onMessage.addListener(({ error }) => setVideo({ running: false, text: shortError(error) }));
   port.onDisconnect.addListener(() => void chrome.runtime.lastError);
   port.postMessage({ show: video.id });
 }

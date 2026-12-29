@@ -14,24 +14,30 @@ const page = chrome.tabs
   .then(([tab]) => tab?.url ?? "");
 let action = "download"; // What the video button does: download, cancel or show.
 
-async function showVideoState({ running, url, id, text, percent }) {
-  // A finished download belongs to its own page. Other pages start fresh.
-  const here = url === undefined || url === (await page);
+async function showVideoState({ running, url, id, file, text, percent }) {
+  const current = await page;
+  // yt-dlp knows too many sites to guess which pages have a video, but Chrome's
+  // own pages never have one.
+  const web = /^https?:/.test(current);
+  // The result of a download belongs to its own page. Other pages start fresh.
+  const here = url === undefined || url === current;
   action = running ? "cancel" : id && here ? "show" : "download";
+  video.disabled = action === "download" && !web;
   video.textContent = { cancel: "Cancel", show: "Show", download: "Save" }[action];
   video.title = action === "show" ? "Show in Finder" : "";
-  videoStatus.textContent = running || here ? text : "Saves to Downloads";
+  if (running || (here && web)) videoStatus.textContent = text;
+  else videoStatus.textContent = web ? "Saves to Downloads" : "No video on this page";
+  videoStatus.title = (action === "show" && file) || "";
   progress.hidden = !running;
   progress.value = percent ?? 0;
 }
 
+showVideoState({ url: null }); // Nothing was downloaded yet.
 port.onMessage.addListener(showVideoState);
 
 video.addEventListener("click", async () => {
   if (action !== "download") return port.postMessage({ [action]: true });
-  const url = await page;
-  if (/^https?:/.test(url)) port.postMessage({ download: url });
-  else videoStatus.textContent = "Open a web page with a video first.";
+  port.postMessage({ download: await page });
 });
 
 const formatMbps = (mbps) => (mbps < 10 ? mbps.toFixed(1) : String(Math.round(mbps)));
@@ -54,9 +60,9 @@ start.addEventListener("click", async () => {
     status.textContent = NOTE;
   } catch (error) {
     console.log("Speed test failed:", error);
-    if (!navigator.onLine) status.textContent = "You are offline.";
-    else if (error.message === "HTTP 429") status.textContent = "Too many tests. Try again later.";
-    else status.textContent = "The test failed. Try again.";
+    if (!navigator.onLine) status.textContent = "You are offline";
+    else if (error.message === "HTTP 429") status.textContent = "Try again later";
+    else status.textContent = "Test failed";
   } finally {
     start.disabled = false;
     start.textContent = "Again";
