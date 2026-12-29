@@ -15,7 +15,7 @@ const restored = chrome.storage.session.get("video").then((saved) => {
   video ??= saved.video ?? null;
 });
 let helper = null; // The port of the helper while it downloads.
-let timer = null; // Runs only while data arrives or the popup is open.
+let timer = null; // Runs only while data arrives.
 
 // Page traffic. Chrome gives the size of a response, but not its progress.
 chrome.webRequest.onResponseStarted.addListener((details) => {
@@ -65,12 +65,10 @@ chrome.downloads.onCreated.addListener(({ url, finalUrl }) => {
 async function tick() {
   const downloading = await addDownloads();
   const mbps = meter.mbps(Date.now());
-  const text = formatRate(mbps);
-  popup?.postMessage({ now: text });
   chrome.action.setBadgeText({ text: formatBadge(mbps) });
-  chrome.action.setTitle({ title: `Browser Bull: ${text}` });
+  chrome.action.setTitle({ title: `Browser Bull: ${formatRate(mbps)}` });
   // At zero, stop until the next request, so that an idle Chrome does no work.
-  if (mbps === 0 && !downloading && !popup && started.size === 0) {
+  if (mbps === 0 && !downloading && started.size === 0) {
     clearInterval(timer);
     timer = null;
   }
@@ -83,7 +81,7 @@ function startTicking() {
 // Video downloads. The helper program on the computer runs yt-dlp.
 function setVideo(state) {
   video = state;
-  popup?.postMessage({ video });
+  popup?.postMessage(video);
   if (!video.running) chrome.storage.session.set({ video });
 }
 
@@ -133,7 +131,7 @@ function showVideo() {
 chrome.runtime.onConnect.addListener((port) => {
   popup = port;
   restored.then(() => {
-    if (video && popup === port) port.postMessage({ video });
+    if (video && popup === port) port.postMessage(video);
   });
   port.onMessage.addListener((message) => {
     if (message.download) startVideo(message.download);
@@ -143,8 +141,6 @@ chrome.runtime.onConnect.addListener((port) => {
   port.onDisconnect.addListener(() => {
     if (popup === port) popup = null;
   });
-  startTicking();
-  tick();
 });
 
 function setUp() {

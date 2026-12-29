@@ -5,8 +5,8 @@ toolbar icon.
 
 - **The toolbar icon** shows how much data Chrome receives right now, in Mbps. It
   is 0 when nothing loads.
-- **Click the icon** to open the tools: current speed, a speed test, and a
-  button that downloads the video on the page.
+- **Click the icon** to open the tools: a speed test, and a button that downloads the
+  video on the page.
 
 To keep the icon visible, click the puzzle icon in the Chrome toolbar, then the
 pin next to Browser Bull.

@@ -25,14 +25,7 @@ async function showVideoState({ running, url, id, text, percent }) {
   progress.value = percent ?? 0;
 }
 
-port.onMessage.addListener((message) => {
-  if (message.now) {
-    const [value, unit] = message.now.split(" ");
-    byId("now-value").textContent = value;
-    byId("now-unit").textContent = unit;
-  }
-  if (message.video) showVideoState(message.video);
-});
+port.onMessage.addListener(showVideoState);
 
 video.addEventListener("click", async () => {
   if (action !== "download") return port.postMessage({ [action]: true });

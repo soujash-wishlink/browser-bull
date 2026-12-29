@@ -11,18 +11,16 @@
 * { box-sizing: border-box; margin: 0; }
 body {
   width: 304px;
-  padding: 24px 20px 8px;
+  padding: 4px 20px;
   background: var(--ground);
   color: var(--ink);
   font: 13px/1.4 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
-h1 { color: var(--quiet); font-size: 13px; font-weight: 400; }
 h2 { font-size: 14px; font-weight: 500; }
-#now { padding-bottom: 20px; color: var(--quiet); font-size: 16px; }
-#now-value { color: var(--ink); font-size: 60px; font-weight: 300; letter-spacing: -0.04em; line-height: 1.15; }
-section { padding: 14px 0; border-top: 1px solid var(--line); }
+section { padding: 14px 0; }
+section + section { border-top: 1px solid var(--line); }
 .row { display: flex; align-items: center; gap: 12px; }
 .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .text p { color: var(--quiet); font-size: 12px; }
