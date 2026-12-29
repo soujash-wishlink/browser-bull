@@ -2,6 +2,7 @@ import { hasVideo, videoTitle } from "./page-video.js";
 import { createPeek } from "./peek.js";
 import { createRange } from "./range.js";
 import { findBest, formatKind, formatSize } from "./size.js";
+import { setUpSlowRow } from "./popup-slow.js";
 import { runSpeedTest } from "./speedtest.js";
 import { formatLeft } from "./time-left.js";
 
@@ -20,6 +21,8 @@ const page = chrome.tabs
 const peek = createPeek(page);
 const working = new Set(); // The names of the rows that save now.
 const canPeek = () => working.size === 0;
+
+setUpSlowRow(page);
 
 // A row for a task that the background worker runs. Its one button starts the
 // task, cancels it, or shows the saved file.

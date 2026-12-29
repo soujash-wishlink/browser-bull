@@ -2,6 +2,7 @@ body { width: 336px; padding: 4px 20px; }
 h2 { font-size: 14px; font-weight: 500; }
 section { padding: 14px 0; }
 section + section { border-top: 1px solid var(--line); }
+#title[hidden] + section { border-top: 0; }
 #title h2 { display: -webkit-box; overflow: hidden; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .row { display: flex; align-items: center; gap: 12px; }
 .text { flex: 1; min-width: 0; }

@@ -26,6 +26,11 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 - **Right-click a link:** save a video from its link, without opening the page.
 - **Recent downloads:** list the last few videos, each with **Show**.
 
+## For developers
+
+- **Slow APIs:** the API calls of one tab wait 1, 3 or 10 seconds, or fail. Built, being tried now.
+- **Limit the whole speed:** slow down everything in a tab, also images. It needs the debugger permission, and Chrome shows a bar while it is on.
+
 ## Setup
 
 - **One installer:** set up yt-dlp, ffmpeg and the helper with one command.

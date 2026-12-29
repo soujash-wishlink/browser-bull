@@ -7,8 +7,12 @@ const NOTICES = {
   failed: "This video can't float",
 };
 
-chrome.runtime.onMessage.addListener(async ({ floatVideo }, { tab, frameId }) => {
-  if (!tab || !floatVideo) return;
+// Not an async listener: its promise would answer messages for others.
+chrome.runtime.onMessage.addListener(({ floatVideo }, { tab, frameId }) => {
+  if (tab && floatVideo) react(floatVideo, tab, frameId);
+});
+
+async function react(floatVideo, tab, frameId) {
   if (NOTICES[floatVideo]) return showNotice(tab.id, NOTICES[floatVideo], frameId);
   if (floatVideo === "on") return chrome.storage.session.set({ [KEY]: tab.id });
   const { [KEY]: floatTab } = await chrome.storage.session.get(KEY);
@@ -23,7 +27,7 @@ chrome.runtime.onMessage.addListener(async ({ floatVideo }, { tab, frameId }) =>
     chrome.tabs.sendMessage(floatTab, { floatVideo: "close" }).catch(() => {});
     chrome.storage.session.remove(KEY); // Also if that page is gone.
   }
-});
+}
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {
   const { [KEY]: floatTab } = await chrome.storage.session.get(KEY);

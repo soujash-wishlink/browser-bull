@@ -110,6 +110,18 @@ speeds.
 - It uses the same internet as watching the video once.
 - It does not record copy-protected videos (DRM), such as Netflix, or live videos.
 
+## Slow APIs
+
+To see how a page behaves with a slow server, click **Set** in the **Slow APIs** row
+and choose 1, 3 or 10 seconds, or **Fail**. The icon shows `slow` or `fail`.
+
+- It changes only this tab. It stays after a reload, until you click **Stop** or close
+  the tab.
+- It delays the calls that the page makes with `fetch` and `XMLHttpRequest`. The time
+  limit of a call and `abort()` work as with a slow server.
+- Images, scripts, WebSockets, service workers and the page itself stay fast.
+- Reload the page after you set it, so that its first calls wait too.
+
 ## Duplicate tabs
 
 Two tabs are duplicates only if the full address is the same, also the part after

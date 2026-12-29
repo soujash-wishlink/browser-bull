@@ -3,6 +3,7 @@ import "./close-duplicates.js";
 import "./float-relay.js";
 import "./record-video.js";
 import "./screenshot.js";
+import "./slow.js";
 import "./speed-relay.js";
 import "./tab-search.js";
 import "./title.js";
