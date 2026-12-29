@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Browser Bull",
-  "version": "0.3.0",
-  "description": "Shows your internet speed on every page, with a full test in the toolbar popup.",
+  "version": "0.4.0",
+  "description": "Shows how much data Chrome receives right now, on every page.",
   "minimum_chrome_version": "123",
   "icons": {
     "16": "icons/icon-16.png",
@@ -10,7 +10,7 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "permissions": ["scripting", "storage"],
+  "permissions": ["downloads", "scripting", "storage", "webRequest"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "background": {
     "service_worker": "background.js",
