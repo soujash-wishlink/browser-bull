@@ -56,13 +56,14 @@ function createDuplicatesRow() {
 
   return async ({ text, closed, windowId }) => {
     const current = await page;
-    const count = findDuplicates(await chrome.tabs.query({ windowId: current.windowId })).length;
+    const { extra, withWork } = await findDuplicates(current.windowId);
+    const count = extra.length;
     if (windowId !== undefined && windowId !== current.windowId) text = closed = undefined;
     action = count === 0 && closed?.length ? "undo" : "start";
     button.textContent = action === "undo" ? "Undo" : "Close";
     button.disabled = action === "start" && count === 0;
     if (count > 0) line.textContent = `${count} extra ${count === 1 ? "tab" : "tabs"}`;
-    else line.textContent = text ?? "None open";
+    else line.textContent = text ?? (withWork ? `Kept ${withWork} with your work` : "None open");
   };
 }
 

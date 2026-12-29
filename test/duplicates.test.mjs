@@ -1,29 +1,29 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { countTabs, findDuplicates } from "../duplicates.js";
+import { countTabs, findOlder } from "../duplicates.js";
 
 const A = "https://a.com/";
 const tab = (id, url, more = {}) => ({ id, url, ...more });
-const pairs = (...tabs) =>
-  findDuplicates(tabs).map(({ tab, kept }) => [tab.id, kept.id]).sort((a, b) => a[0] - b[0]);
+const stale = (...tabs) => findOlder(tabs).map(({ id }) => id).sort();
 
-test("keeps the tab that was opened last, also when an older one is in front", () => {
-  const tabs = [tab(7, A), tab(3, A, { active: true, lastAccessed: 99 }), tab(5, A)];
-  assert.deepEqual(pairs(...tabs), [[3, 7], [5, 7]]);
+test("closes the older copies and keeps the one that was opened last", () => {
+  assert.deepEqual(stale(tab(7, A), tab(3, A, { lastAccessed: 99 }), tab(5, A)), [3, 5]);
 });
 
 test("needs exactly the same address", () => {
-  assert.deepEqual(pairs(tab(1, A), tab(2, A + "#x"), tab(3, A + "?x"), tab(4, "https://a.com/b")), []);
+  assert.deepEqual(stale(tab(1, A), tab(2, A + "#x"), tab(3, A + "?x"), tab(4, "https://a.com/b")), []);
 });
 
-test("keeps a pinned tab or a tab with sound instead", () => {
-  assert.deepEqual(pairs(tab(1, A, { pinned: true }), tab(2, A), tab(3, A)), [[2, 1], [3, 1]]);
-  assert.deepEqual(pairs(tab(1, A, { pinned: true }), tab(2, A, { audible: true })), []);
+test("keeps the tab in front, a pinned tab and a tab with sound", () => {
+  const last = tab(9, A);
+  for (const use of [{ active: true }, { pinned: true }, { audible: true }]) {
+    assert.deepEqual(stale(tab(1, A, use), tab(2, A), last), [2]);
+  }
 });
 
 test("ignores Chrome's own pages and tabs that go to another page", () => {
-  assert.deepEqual(pairs(tab(1), tab(2), tab(3, "chrome://newtab/"), tab(4, "chrome://newtab/")), []);
-  assert.deepEqual(pairs(tab(1, A), tab(2, A, { pendingUrl: "https://b.com/" })), []);
+  assert.deepEqual(stale(tab(1), tab(2), tab(3, "chrome://newtab/"), tab(4, "chrome://newtab/")), []);
+  assert.deepEqual(stale(tab(1, A), tab(2, A, { pendingUrl: "https://b.com/" })), []);
 });
 
 test("writes one tab and more tabs", () => {

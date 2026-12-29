@@ -52,13 +52,15 @@ Nothing leaves the computer.
 ## Duplicate tabs
 
 Two tabs are duplicates only if the full address is the same, also the part after
-`#`. Browser Bull keeps the tab that you opened last and closes the others.
+`#`. Browser Bull keeps the tab that you opened last and closes the
+older copies that you do not use.
 
 - It looks only in the window that you use now.
-- It never closes a pinned tab or a tab that plays sound. If one of these is a
-  duplicate, it stays and the others close.
-- If the tab in front closes, Chrome goes to the one that stays.
-- Text that you typed in a closed tab can be lost, also after Undo.
+- It never closes a tab where you typed or changed something, such as a comment
+  that you did not send or a form. Text in a search box does not count.
+- It never closes the tab in front, a pinned tab or a tab that plays sound.
+- It cannot see work in apps that draw their own text, such as Google Docs and
+  Figma. These apps save your work by themselves.
 
 ## Set up video downloads (macOS)
 
@@ -94,7 +96,9 @@ The number is the average of the last 3 seconds, and it updates every second.
 - **Read and change all your data on all websites:** Chrome needs this to show
   the size of each response. The extension also uses it for the title
   and address of the page, for screenshots, and for short messages such as
-  "Copied". It does not send page content anywhere.
+  "Copied". To protect your work, it
+  checks in each page if you typed something, and keeps only yes or no. It does
+  not send page content anywhere.
 - **Modify data you copy and paste:** to copy the title as a link.
 - **Manage your downloads:** to see the progress of file downloads, and to
   save screenshots.

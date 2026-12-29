@@ -44,4 +44,4 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Tabs
 
-- **Close duplicates:** `Option+W` or the panel closes tabs with the same address in this window and keeps the last opened one. Built, being tried now.
+- **Close duplicates:** `Option+W` or the panel closes stale copies of a page in this window. The last opened copy, the one in front and every one with your work stay. Built, being tried now.

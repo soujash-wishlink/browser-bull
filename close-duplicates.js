@@ -1,4 +1,4 @@
-// Closes the extra tabs, and opens them again on Undo.
+// Closes the stale duplicates, and opens them again on Undo.
 import { countTabs, findDuplicates } from "./duplicates.js";
 import { showNotice } from "./notice.js";
 import { createTask } from "./tasks.js";
@@ -20,24 +20,20 @@ async function alone(action) {
   }
 }
 
-const findIn = async (windowId) => findDuplicates(await chrome.tabs.query({ windowId }));
-
 // Closes the extra tabs in the window of this tab.
 function start({ windowId }) {
   return alone(async () => {
-    const extra = await findIn(windowId);
+    const { extra } = await findDuplicates(windowId);
     if (extra.length === 0) return;
     const time = Date.now();
-    // If the tab in front closes, go to the same page in the tab that stays.
-    const front = extra.find(({ tab }) => tab.active);
-    if (front) await chrome.tabs.update(front.kept.id, { active: true });
-    await Promise.allSettled(extra.map(({ tab }) => chrome.tabs.remove(tab.id)));
+    await Promise.allSettled(extra.map(({ id }) => chrome.tabs.remove(id)));
     // A page can ask to stay open, so look which tabs are really closed.
     const left = new Set((await chrome.tabs.query({ windowId })).map(({ id }) => id));
     const closed = extra
-      .filter(({ tab }) => !left.has(tab.id))
-      .map(({ tab: { url, index, active } }) => ({ url, index, active }));
-    task.set({ text: `Closed ${countTabs(closed.length)}`, closed, time, windowId });
+      .filter(({ id }) => !left.has(id))
+      .map(({ url, index }) => ({ url, index }));
+    const text = `Closed ${countTabs(closed.length)}`;
+    task.set({ text, closed, time, windowId });
   });
 }
 
@@ -53,12 +49,12 @@ function undo() {
       .filter(({ tab, lastModified }) => tab && lastModified * 1000 >= time - 2000)
       .map(({ tab }) => tab);
     const opened = [];
-    for (const { url, index, active: inFront } of closed) {
+    for (const { url, index } of closed) {
       const found = remembered.findIndex((tab) => tab.url === url);
       const [tab] = found < 0 ? [] : remembered.splice(found, 1);
       const restored = tab && (await chrome.sessions.restore(tab.sessionId).catch(() => null));
       const { id } = restored?.tab ?? (await chrome.tabs.create({ url, active: false }));
-      opened.push({ id, index, inFront });
+      opened.push({ id, index });
     }
     // From left to right, so that each tab gets its old place. If the window is
     // closed now, the tab stays where it is.
@@ -67,17 +63,30 @@ function undo() {
       await chrome.tabs.move(id, { windowId, index }).catch(() => {});
     }
     // Chrome brings each restored tab to the front, so put the old ones back.
-    active.push(...opened.filter(({ inFront }) => inFront));
     for (const { id } of active) await chrome.tabs.update(id, { active: true }).catch(() => {});
     await chrome.windows.update(front.id, { focused: true });
     task.set({ text: `Opened ${countTabs(closed.length)}`, windowId });
   });
 }
 
-chrome.commands.onCommand.addListener(async (command, { id, windowId }) => {
-  if (command !== "close-duplicates") return;
-  if ((await findIn(windowId)).length === 0) return showNotice(id, "No duplicate tabs");
+async function onKey({ id, windowId }) {
+  const { extra, withWork } = await findDuplicates(windowId);
+  const kept = withWork ? `Kept ${countTabs(withWork)} with your work` : "";
+  if (extra.length === 0) return showNotice(id, kept || "No duplicate tabs");
   await start({ windowId });
-  const [front] = await chrome.tabs.query({ active: true, windowId });
-  await showNotice(front.id, task.state.text);
+  await showNotice(id, [task.state.text, kept].filter(Boolean).join(". "));
+}
+
+chrome.commands.onCommand.addListener((command, tab) => {
+  if (command === "close-duplicates") onKey(tab);
+});
+
+// Chrome adds content scripts only to pages that load after the install, so this
+// adds work.js to the pages that are already open.
+chrome.runtime.onInstalled.addListener(async () => {
+  for (const { id } of await chrome.tabs.query({ url: "<all_urls>", discarded: false })) {
+    chrome.scripting
+      .executeScript({ target: { tabId: id, allFrames: true }, files: ["work.js"] })
+      .catch(() => {}); // Chrome blocks some pages, such as the Web Store.
+  }
 });

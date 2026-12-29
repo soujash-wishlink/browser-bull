@@ -1,10 +1,12 @@
-// Finds the extra tabs of one window: tabs with exactly the same address as
-// another tab, also after the #. It keeps the tab that was opened last. It never
-// picks a pinned tab or a tab that plays sound, and keeps that one instead.
-const isProtected = (tab) => tab.pinned || tab.audible;
+// Finds the stale duplicates of one window: older copies of a tab with exactly the
+// same address, also after the #. The copy that was opened last always stays. The
+// tab in front, a pinned tab, a tab that plays sound and a tab with the user's
+// work are not stale.
+const isInUse = (tab) => tab.active || tab.pinned || tab.audible;
+const ANSWER_MS = 1000;
 
-// Returns [{ tab, kept }]: each tab to close, and the tab that stays open for it.
-export function findDuplicates(tabs) {
+// Returns the older copies that are not in use.
+export function findOlder(tabs) {
   const groups = new Map();
   for (const tab of tabs) {
     // Without an address, this is one of Chrome's own pages. A tab that is on its
@@ -14,11 +16,31 @@ export function findDuplicates(tabs) {
   }
   return [...groups.values()].flatMap((group) => {
     group.sort((a, b) => b.id - a.id); // Chrome gives a newer tab a higher id.
-    const kept = group.find(isProtected) ?? group[0];
-    return group
-      .filter((tab) => tab !== kept && !isProtected(tab))
-      .map((tab) => ({ tab, kept }));
+    return group.slice(1).filter((tab) => !isInUse(tab));
   });
+}
+
+// Asks the page. See work.js. If a page does not answer, its tab stays open.
+async function hasWork(tab) {
+  if (tab.discarded) return false; // Chrome does not put a tab with typed text to sleep.
+  const answers = chrome.scripting
+    .executeScript({
+      target: { tabId: tab.id, allFrames: true },
+      func: () => globalThis.browserBullHasWork?.() ?? null,
+    })
+    .then(
+      (frames) => frames.some(({ frameId, result }) => result || (frameId === 0 && result === null)),
+      () => false, // An error page, or a file such as a PDF.
+    );
+  const late = new Promise((resolve) => setTimeout(resolve, ANSWER_MS, true));
+  return Promise.race([answers, late]);
+}
+
+// Returns the tabs to close, and how many older copies stay because of work.
+export async function findDuplicates(windowId) {
+  const older = findOlder(await chrome.tabs.query({ windowId }));
+  const work = await Promise.all(older.map(hasWork));
+  return { extra: older.filter((_, i) => !work[i]), withWork: work.filter(Boolean).length };
 }
 
 export const countTabs = (count) => `${count} ${count === 1 ? "tab" : "tabs"}`;
