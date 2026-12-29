@@ -18,7 +18,7 @@ const page = chrome.tabs
 
 // A row for a task that the background worker runs. Its one button starts the
 // task, cancels it, or shows the saved file.
-function createRow(name, startLabel, notHere, hintFor) {
+function createRow(name, startLabel, goLabel, notHere, hintFor) {
   const button = byId(name);
   const line = byId(`${name}-status`);
   const progress = byId(`${name}-progress`);
@@ -31,41 +31,61 @@ function createRow(name, startLabel, notHere, hintFor) {
   });
 
   let shown = { choices: [] };
+  let selected = 0; // The place of the choice in the list.
   // The part of the video to save. The sizes follow it.
   const range = createRange(byId(`${name}-range`), showButtons);
+  const go = byId(`${name}-go`); // Starts with the choice and the part.
+  const box = byId(`${name}-choices`);
+
+  function startChoice() {
+    port.postMessage({ name, action: "choose", choice: selected, part: range.read() });
+  }
+  go.addEventListener("click", startChoice);
+  byId(`${name}-range`).addEventListener("keydown", ({ key }) => {
+    if (key === "Enter" && !go.disabled) startChoice();
+  });
 
   function showChoices(choices, seconds) {
     if (JSON.stringify(shown) === JSON.stringify({ choices, seconds })) return;
     shown = { choices, seconds };
+    selected = Math.max(0, findBest(choices));
     range.show(choices.length === 0 ? undefined : seconds);
     showButtons();
   }
 
-  // One button for each size of the video.
+  // One button for each size of the video, and the button that starts.
   function showButtons() {
     const { choices, seconds } = shown;
+    box.hidden = go.hidden = choices.length === 0;
+    if (box.hidden) return;
     const part = range.read();
     const share = part && seconds ? ((part.end ?? seconds) - part.start) / seconds : 1;
-    const best = findBest(choices);
-    const box = byId(`${name}-choices`);
-    box.hidden = choices.length === 0;
+    const sizes = choices.map((item) => {
+      const bytes = seconds || !part ? item.size * share : null;
+      const wait = item.seconds && item.seconds * share; // Of a recording.
+      return formatSize({ ...item, size: bytes, seconds: wait });
+    });
+    const hadFocus = box.contains(document.activeElement);
     box.replaceChildren(
       ...choices.map((item, choice) => {
         const pick = document.createElement("button");
         pick.type = "button";
         const size = document.createElement("span");
-        const bytes = seconds || !part ? item.size * share : null;
-        const wait = item.seconds && item.seconds * share; // Of a recording.
-        size.textContent = formatSize({ ...item, size: bytes, seconds: wait });
-        pick.classList.toggle("best", choice === best);
-        pick.disabled = part === undefined;
+        size.textContent = sizes[choice];
+        pick.setAttribute("aria-pressed", choice === selected);
         pick.append(formatKind(item), size);
         pick.addEventListener("click", () => {
-          port.postMessage({ name, action: "choose", choice, part });
+          selected = choice;
+          showButtons();
         });
         return pick;
       }),
     );
+    if (hadFocus) box.children[selected].focus();
+    go.disabled = part === undefined;
+    const isKnown = choices[selected].size || choices[selected].seconds;
+    const details = isKnown && !go.disabled ? ` · ${sizes[selected]}` : "";
+    go.textContent = `${goLabel} ${formatKind(choices[selected])}${details}`;
   }
 
   return async ({ running, url, id, file, text, percent, left, choices, seconds, other }) => {
@@ -129,8 +149,8 @@ async function getRecordHint({ id }) {
 
 const NO_PAGE = "No video on this page";
 const rows = {
-  video: createRow("video", "Check", NO_PAGE, getVideoHint),
-  record: createRow("record", "Record", NO_PAGE, getRecordHint),
+  video: createRow("video", "Check", "Save", NO_PAGE, getVideoHint),
+  record: createRow("record", "Record", "Record at", NO_PAGE, getRecordHint),
 };
 for (const show of Object.values(rows)) show({ url: null }); // Nothing is saved yet.
 port.onMessage.addListener(({ name, state }) => rows[name](state));

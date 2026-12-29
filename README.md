@@ -86,7 +86,7 @@ through the video so that the player loads all of it, copies the parts, and join
 ## Record a video
 
 **Record video** has its own row in the panel, for videos that **Check** cannot get. Click
-**Record** and choose a speed. To record only a part, set the start and the end first. Enhanced Browser plays the video at this speed in the
+**Record**, select a speed and, for a part, the start and the end. Then click **Record at**. Enhanced Browser plays the video at this speed in the
 tab and reads its pictures and sound. The helper program puts them together at the
 normal speed, as an MP4 in Downloads.
 
@@ -138,8 +138,11 @@ save: the qualities up to 8K, and only the sound, as M4A. Each choice
 has its size, which is an estimate. The lookup uses a little data, and it runs only
 after you click **Check**.
 
-To save only a part, drag the two handles under the qualities, or type the start and the
-end, such as `1:20` and `2:05`. Leave a field empty for the start or the end of the video.
+Click a quality to select it. 1080p, or the best one below it, is selected first. Then
+click **Save** below.
+
+To save only a part, drag the two handles, or type the start and the end, such as `1:20`
+and `2:05`. Leave a field empty for the start or the end of the video.
 Enhanced Browser then loads only this part. Some videos start up to a few seconds earlier,
 because a video can be cut only at certain pictures without a loss of quality.
 

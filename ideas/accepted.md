@@ -31,4 +31,4 @@ Tried, useful and kept.
 - **Part of a video:** save or record only from one time to another.
 - **Clear progress:** a thicker line with the percent and the time left.
 - **Slider for a part:** two handles for the start and the end, together with the typed times.
-- **Check button:** it looks up the qualities and sizes. Saving starts when you choose one.
+- **Check button:** it looks up the qualities and sizes. A click on a quality selects it, and **Save** below starts.

@@ -14,7 +14,7 @@ export function formatSize({ size, seconds }) {
   return `${text} ${unit}`;
 }
 
-// The choice that is good for most people: up to 1080p plays in every Mac app, and a
+// The choice that is selected first: up to 1080p plays in every Mac app, and a
 // recording at 2x is smooth. Returns its place in the list.
 export function findBest(choices) {
   return choices.findIndex(({ side, sound, speed }) => speed || (!sound && side <= 1080));
