@@ -1,3 +1,4 @@
+import datetime
 import io
 import os
 import struct
@@ -107,6 +108,27 @@ class HelperTest(unittest.TestCase):
                       {"url": "https://a.com/", "headers": {"cookie": 5}}):
             with self.assertRaises(ValueError, msg=repr(value)):
                 helper.check_stream(value)
+
+    def test_knows_the_age_of_a_version(self):
+        today = datetime.date(2026, 12, 30)
+        self.assertEqual(helper.days_since("2026.12.12", today), 18)
+        self.assertEqual(helper.days_since("2026.12.12.232801", today), 18)
+        self.assertEqual(helper.days_since("2027.01.01", today), 0)
+        for text in ("", "abc", "2026.13.40", "1.2"):
+            self.assertIsNone(helper.days_since(text, today))
+
+    def test_updates_in_the_way_of_the_installation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = os.path.realpath(folder)
+            program = os.path.join(folder, "Cellar", "yt-dlp", "1", "bin", "yt-dlp")
+            os.makedirs(os.path.dirname(program))
+            open(program, "w").close()
+            link = os.path.join(folder, "yt-dlp")
+            os.symlink(program, link)
+            brew = os.path.join(folder, "bin", "brew")
+            self.assertEqual(helper.update_command(link), [brew, "upgrade", "--formula", "yt-dlp"])
+            other = os.path.join(folder, "other")
+            self.assertEqual(helper.update_command(other), [other, "--ignore-config", "--update"])
 
     def test_saves_a_part(self):
         self.assertIsNone(helper.check_part({"choice": 0}, 100))

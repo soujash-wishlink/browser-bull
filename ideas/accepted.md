@@ -28,3 +28,4 @@ Tried, useful and kept.
 - **Get from the player:** when **Save** can't get a video, copy the original parts that the player loads.
 - **Record video:** its own row in the panel, for videos that **Save** can't get. It plays the video at 2x to 16x, records it and saves it at the normal speed.
 - **Floating video:** `Option+P` keeps a video on top while you use other tabs.
+- **Part of a video:** save or record only from one time to another.

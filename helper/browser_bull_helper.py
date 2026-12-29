@@ -19,6 +19,9 @@ the host file that install.py writes. It accepts these messages:
   {"collect": "title"}            save the parts that a player loaded. They come after it:
                                   {"part": {"track": 0, "offset": 0, "data": "base64"}},
                                   {"reset": track} and {"finish": {"seconds"}}
+  {"age": true}                   answer with {"days"} since the release of this yt-dlp
+  {"update": true}                update yt-dlp, and answer with {"updated": true} if
+                                  there was a newer version
   {"show": "..."}                 show a saved video in Finder, by the id
                                   that it got
 
@@ -26,6 +29,7 @@ Nothing in a message can become a program option or a shell command. The title o
 a recording becomes the name of a new file in Downloads, without unsafe characters.
 """
 import base64
+import datetime
 import json
 import os
 import queue
@@ -639,6 +643,45 @@ def save_recording(chrome, config, name):
     finish_file(chrome, config, name)
 
 
+def get_version(chrome, config):
+    process = chrome.start_process(config, [config["yt_dlp"], "--ignore-config", "--version"])
+    return process.communicate()[0].strip()
+
+
+def days_since(version, today):
+    """The version of yt-dlp is its date, such as 2026.12.12. Returns None for others."""
+    try:
+        released = datetime.date(*map(int, version.split(".")[:3]))
+    except (TypeError, ValueError):
+        return None
+    return max(0, (today - released).days)
+
+
+def update_command(program):
+    """Returns the command that updates yt-dlp in the way that it was installed."""
+    folders = os.path.realpath(program).split(os.sep)
+    if "Cellar" not in folders:
+        return [program, "--ignore-config", "--update"]
+    prefix = os.sep.join(folders[:folders.index("Cellar")])
+    return [os.path.join(prefix, "bin", "brew"), "upgrade", "--formula", "yt-dlp"]
+
+
+def update(chrome, config):
+    """Updates yt-dlp and returns True if the version changed."""
+    before = get_version(chrome, config)
+    # Homebrew also reads these. The others keep it quick and quiet.
+    quiet = {"HOMEBREW_NO_ANALYTICS": "1", "HOMEBREW_NO_ENV_HINTS": "1", "HOMEBREW_NO_ASK": "1",
+             "HOMEBREW_NO_INSTALL_CLEANUP": "1", "HOMEBREW_NO_COLOR": "1"}
+    os.environ.update(quiet)
+    process = chrome.start_process(config, update_command(config["yt_dlp"]))
+    output = process.communicate()[0]
+    if process.returncode != 0:
+        if "pip" in output:
+            raise ValueError("Please update yt-dlp yourself, it came from pip.")
+        raise ValueError("Update failed: " + output.strip()[-300:])
+    return get_version(chrome, config) != before
+
+
 def main():
     chrome = Chrome()
     try:
@@ -650,10 +693,11 @@ def main():
         if "show" in message:
             subprocess.run(["open", "-R", find_saved(message["show"])], check=False)
             return
+        is_program = "age" in message or "update" in message
         is_stream = "record" in message or "collect" in message
         if is_stream:
             name = safe_name(message.get("record", message.get("collect")))
-        else:
+        elif not is_program:
             streams = message.get("streams")
             if streams is None:
                 url = check_url(message.get("url"))
@@ -666,6 +710,13 @@ def main():
             config = json.load(file)
         config["folder"] = os.path.expanduser("~/Downloads")
         chrome.folder = tempfile.mkdtemp(prefix="browser-bull-")
+        if is_program:
+            chrome.start()
+            if "update" in message:
+                send({"updated": update(chrome, config)})
+            else:
+                send({"days": days_since(get_version(chrome, config), datetime.date.today())})
+            chrome.leave()
         if is_stream:
             if not config.get("ffmpeg") or not os.path.isfile(config["ffmpeg"]):
                 raise ValueError("ffmpeg was not found.")

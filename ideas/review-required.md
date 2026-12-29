@@ -22,7 +22,6 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 - **Subtitles:** save the subtitles with the video when the site has them.
 - **Queue:** add more videos while one is still downloading.
 - **Playlists:** save a whole playlist after showing the number of videos.
-- **Part of a video:** save or record only from one time to another. Built, being tried now.
 - **Choose the folder:** save somewhere other than Downloads.
 - **Right-click a link:** save a video from its link, without opening the page.
 - **Recent downloads:** list the last few videos, each with **Show**.
@@ -30,7 +29,7 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 ## Setup
 
 - **One installer:** set up yt-dlp, ffmpeg and the helper with one command.
-- **Update yt-dlp:** a button in the panel when an old version causes a failure.
+- **Update yt-dlp:** a button in the panel when an old version causes a failure. Built, being tried now.
 - **Helper check:** say in the panel if the helper is missing or old.
 
 ## Panel

@@ -19,6 +19,7 @@ const CASES = {
   ],
   "Try again later": ["[youtube] abc: Sign in to confirm you’re not a bot. Use --cookies"],
   "Can't reach the site": [
+    "Update failed: curl: (6) Could not resolve host: formulae.brew.sh",
     "[generic] Unable to download webpage: [Errno 8] nodename nor servname provided, or not known",
     "[youtube] abc: Unable to download API page: The read operation timed out",
   ],
@@ -27,10 +28,11 @@ const CASES = {
   ],
   "This video is protected": ["[x] abc: This video is DRM protected"],
   "Video not available": ["[youtube] abc: Video unavailable. This video has been removed by the uploader"],
-  "Update yt-dlp and retry": [
+  "Downloader may be out of date": [
     "unable to download video data: HTTP Error 403: Forbidden",
     "[x] abc: Unable to extract title; please report this issue. Confirm you are on the latest version",
   ],
+  "Update failed": ["Update failed: Error: something"],
   "Your disk is full": ["unable to write data: [Errno 28] No space left on device"],
   "Video moved or deleted": ["The video was moved or deleted."],
   "This video has no sound": ["Postprocessing: WARNING: unable to obtain file audio codec with ffprobe"],

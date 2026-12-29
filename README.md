@@ -147,6 +147,13 @@ Up to 1080p, a video plays in every Mac app. YouTube has 4K and 8K only in newer
 formats. AV1 plays on Macs with an M3 chip or newer, and other files may need an app
 such as VLC.
 
+Sites change often, and then an old yt-dlp cannot find their videos. If **Save** fails
+for this reason and your yt-dlp is more than 3 days old, the button becomes **Update**.
+It runs `brew upgrade yt-dlp`, or yt-dlp's own update if it did not come from Homebrew.
+It uses the internet only after you click. Homebrew can also update the programs that
+yt-dlp needs. Then press **Save** again. If there is no newer version yet, the panel
+says so.
+
 Videos go to your Downloads folder, as MP4, with the quality in the file name. When a download is finished, the
 button changes to **Show**, which opens the video in Finder.
 Closing the popup does not stop a download, but quitting Chrome does.

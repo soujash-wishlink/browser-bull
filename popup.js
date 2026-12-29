@@ -81,7 +81,7 @@ function createRow(name, startLabel, notHere, hintFor) {
     else if (id && here) action = "show";
     else action = (here && other) || "start";
     button.disabled = action === "start" && !web;
-    const labels = { start: startLabel, collect: "Get", cancel: "Cancel", show: "Show" };
+    const labels = { start: startLabel, collect: "Get", update: "Update", cancel: "Cancel", show: "Show" };
     button.textContent = labels[action];
     button.title = action === "show" ? "Show in Finder" : "";
     const hint = web ? await hintFor(current) : { text: notHere, likely: false };

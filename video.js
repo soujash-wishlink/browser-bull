@@ -1,11 +1,12 @@
 // Video downloads. The helper program on the computer runs yt-dlp.
-import { shortError } from "./errors.js";
+import { OUTDATED, shortError } from "./errors.js";
 import { videoTitle } from "./page-video.js";
 import { collect, openPlayer } from "./parts.js";
 import { findRecordable } from "./record.js";
 import { PROTECTED, createSaver } from "./saver.js";
 import { formatSize } from "./size.js";
 import { getStreams } from "./streams.js";
+import { canUpdate, update } from "./update.js";
 
 const FAILED = { text: "Try Record video below" };
 const NO_HELPER = "Install the helper first";
@@ -18,16 +19,16 @@ const FINAL = [
   PROTECTED,
   "This video has no sound",
 ];
-const saver = createSaver("video", { start, collect: collectParts });
+const saver = createSaver("video", { start, collect: collectParts, update: updateDownloader });
 const { task } = saver;
 
 function start(tab) {
-  if (!saver.port) download(tab, { url: tab.url, choose: true }, true);
+  if (!saver.port) download(tab, { url: tab.url, choose: true });
 }
 
 // Saves the video with yt-dlp. If it can't use the page, it uses the video lists that
-// the page loaded.
-function download(tab, message, isPage) {
+// the page loaded. The problem is the text of the first try, if this is the second.
+function download(tab, message, problem = null) {
   const { url } = tab;
   const port = saver.connect();
   let result = {};
@@ -60,27 +61,44 @@ function download(tab, message, isPage) {
     }
   });
   port.onDisconnect.addListener(async () => {
-    const problem = chrome.runtime.lastError?.message ?? "";
+    const reason = chrome.runtime.lastError?.message ?? "";
     if (saver.port !== port) return; // The user cancelled it.
-    if (/not found|forbidden/i.test(problem)) result.text = NO_HELPER;
-    const streams = isPage && !result.file && !FINAL.includes(result.text);
+    if (/not found|forbidden/i.test(reason)) result.text = NO_HELPER;
+    const streams = !problem && !result.file && !FINAL.includes(result.text);
     const list = streams ? await getStreams(tab.id) : [];
     const found = list.length > 0 ? await findRecordable(tab.id) : null;
     if (saver.port !== port) return;
     saver.port = saver.pick = null;
     if (list.length > 0 && !found?.isProtected) {
       const title = videoTitle(tab.title).slice(0, 300);
-      return download(tab, { streams: list, title, choose: true }, false);
+      return download(tab, { streams: list, title, choose: true }, result.text ?? "Failed");
     }
     task.set({ running: false, url, text: "Download failed", ...result });
-    if (!result.file) offerParts(tab, result.text);
+    if (result.file || FINAL.includes(result.text)) return;
+    if ([problem, result.text].includes(OUTDATED) && (await offerUpdate(tab))) return;
+    offerParts(tab);
   });
   port.postMessage(message);
 }
 
+// Returns true if an update can help, and shows the button for it.
+async function offerUpdate({ url }) {
+  const port = saver.connect();
+  const isUseful = await canUpdate(port);
+  if (saver.port !== port) return true; // The user did something else.
+  saver.port = null;
+  port.disconnect();
+  const state = isUseful ? { text: OUTDATED, other: "update" } : { text: "Can't get this video" };
+  task.set({ running: false, url, ...state });
+  return isUseful;
+}
+
+function updateDownloader(tab) {
+  if (!saver.port) update(saver.open(tab));
+}
+
 // If the page plays the video, the button can get it in another way.
-async function offerParts({ id, url }, reason) {
-  if (FINAL.includes(reason)) return;
+async function offerParts({ id, url }) {
   const found = await findRecordable(id);
   if (!found || saver.port || task.state?.url !== url) return;
   if (found.isProtected) return task.set({ running: false, url, text: PROTECTED });
