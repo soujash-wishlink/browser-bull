@@ -10,17 +10,9 @@
       <img src="icons/icon-48.png" width="24" height="24" alt="">
       <h1>Browser Bull</h1>
     </header>
-    <main>
-      <p class="label">Download</p>
-      <p class="main-value"><span id="download">–</span> <small>Mbps</small></p>
-      <dl>
-        <div><dt>Upload</dt><dd><span id="upload">–</span> <small>Mbps</small></dd></div>
-        <div><dt>Ping</dt><dd><span id="ping">–</span> <small>ms</small></dd></div>
-      </dl>
-      <p id="status" role="status"></p>
-      <button id="run" type="button">Test again</button>
-      <label><input id="overlay" type="checkbox"> Show speed on web pages</label>
-    </main>
-    <script type="module" src="popup.js"></script>
+    <p class="muted">Chrome is receiving</p>
+    <p id="now">0 Mbps</p>
+    <label><input id="overlay" type="checkbox"> Show on web pages</label>
+    <script src="popup.js"></script>
   </body>
 </html>

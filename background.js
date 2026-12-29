@@ -1,36 +1,82 @@
-import { isStale, measureSample } from "./speed.js";
-import { saveSpeed } from "./store.js";
+import { createLiveMeter, formatBadge, formatRate } from "./meter.js";
 
-let running = false; // One check at a time, for all tabs together.
+const PAGES = { urls: ["http://*/*", "https://*/*"] };
+const TICK_MS = 1000;
 
-async function refresh() {
-  if (running) return;
-  running = true;
-  try {
-    const { speed } = await chrome.storage.local.get("speed");
-    if (!isStale(speed, Date.now())) return;
-    let mbps = null;
-    try {
-      mbps = await measureSample();
-    } catch (error) {
-      console.warn("Speed check failed:", error);
-    }
-    await saveSpeed(mbps);
-  } finally {
-    running = false;
+const meter = createLiveMeter();
+const started = new Map(); // Request id to the time when its data started.
+const downloads = new Map(); // Download id to { bytes, time } at the last tick.
+const downloadUrls = new Set();
+const ports = new Set(); // Visible pages, and the popup.
+let timer = null;
+
+// Page traffic. Chrome gives the size of a response, but not its progress.
+chrome.webRequest.onResponseStarted.addListener((details) => {
+  if (!details.fromCache) started.set(details.requestId, details.timeStamp);
+}, PAGES);
+
+chrome.webRequest.onCompleted.addListener(
+  (details) => {
+    const start = started.get(details.requestId);
+    started.delete(details.requestId);
+    if (start === undefined || details.fromCache || details.method === "HEAD") return;
+    if (details.statusCode === 304 || downloadUrls.has(details.url)) return;
+    const header = details.responseHeaders?.find(
+      ({ name }) => name.toLowerCase() === "content-length",
+    );
+    meter.add(start, details.timeStamp, Number(header?.value) || 0);
+  },
+  PAGES,
+  ["responseHeaders"],
+);
+
+chrome.webRequest.onErrorOccurred.addListener((details) => {
+  started.delete(details.requestId);
+}, PAGES);
+
+// File downloads. Chrome gives their progress, so these are live.
+async function addDownloads() {
+  const active = await chrome.downloads.search({ state: "in_progress" });
+  const now = Date.now();
+  const ids = new Set(active.map(({ id }) => id));
+  for (const id of downloads.keys()) if (!ids.has(id)) downloads.delete(id);
+  for (const { id, bytesReceived } of active) {
+    const last = downloads.get(id);
+    if (last) meter.add(last.time, now, bytesReceived - last.bytes);
+    downloads.set(id, { bytes: bytesReceived, time: now });
   }
 }
 
-chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (message !== "refresh") return false;
-  refresh().finally(() => reply(null));
-  return true; // Keeps this worker alive until the check ends.
+chrome.downloads.onCreated.addListener(({ url, finalUrl }) => {
+  downloadUrls.add(url).add(finalUrl);
 });
 
-// Chrome adds content scripts only to pages that load after the install, so
-// this adds the label to the pages that are already open.
+async function tick() {
+  await addDownloads();
+  const mbps = meter.mbps(Date.now());
+  for (const port of ports) port.postMessage(formatRate(mbps));
+  chrome.action.setBadgeText({ text: ports.size ? formatBadge(mbps) : "" });
+}
+
+chrome.runtime.onConnect.addListener((port) => {
+  ports.add(port);
+  port.onDisconnect.addListener(() => {
+    ports.delete(port);
+    if (ports.size) return;
+    clearInterval(timer);
+    timer = null;
+    chrome.action.setBadgeText({ text: "" });
+  });
+  timer ??= setInterval(tick, TICK_MS);
+  tick();
+});
+
 chrome.runtime.onInstalled.addListener(async () => {
-  const tabs = await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] });
+  chrome.action.setBadgeBackgroundColor({ color: "#b3261e" });
+  chrome.action.setBadgeTextColor({ color: "#ffffff" });
+  // Chrome adds content scripts only to pages that load after the install, so
+  // this adds the label to the pages that are already open.
+  const tabs = await chrome.tabs.query({ url: PAGES.urls });
   for (const tab of tabs) {
     chrome.scripting
       .executeScript({ target: { tabId: tab.id }, files: ["overlay.js"] })

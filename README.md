@@ -1,15 +1,15 @@
 # Browser Bull
 
-A Chrome extension (Manifest V3) that shows your internet speed.
+A Chrome extension (Manifest V3) that shows how much data Chrome receives right
+now. It is near zero when nothing loads, and goes up when a page, a video or a
+file downloads. It is not a speed test: it makes no network requests of its own.
 
-- **On every web page:** a small label in the bottom right corner shows your
-  download speed. Clicks go through it. You can turn it off in the popup.
-- **In the toolbar popup:** click the button to start a full test of download
-  speed, upload speed and ping.
+- **On every web page:** a small label in the bottom right corner. Clicks go
+  through it. You can turn it off in the popup.
+- **On the toolbar button:** the same number, in Mbps.
 
 Chrome does not let extensions add a label to its own pages, such as the new tab
-page, `chrome://` pages and the Chrome Web Store. The number on the toolbar
-button shows there.
+page, `chrome://` pages and the Chrome Web Store.
 
 ## Load it in Chrome
 
@@ -20,25 +20,23 @@ button shows there.
 There is no build step. After you change a file, click the reload icon on the
 extension card.
 
-## How it measures
+## What it measures
 
-- The test uses Cloudflare's public speed test servers
-  (`speed.cloudflare.com`), so Cloudflare sees your IP address.
-- The label comes from a light check: one 2 MB download, at most every 5 minutes
-  for all tabs together, and only while you use a web page. That is at most
-  about 24 MB for each hour of use. It is an estimate, and the full test is more
-  accurate.
-- In the full test, each direction stops after 6 seconds. One test uses at most 100 MB of
-  download and 40 MB of upload.
-- Ping is the median time of 8 small web requests, so it is a little higher than
-  a network ping.
-- A full test runs only while the popup is open.
+The number is the average of the last 3 seconds, and it updates every second.
+
+- It counts Chrome only, not other apps on the computer.
+- It counts downloads, not uploads.
+- Page traffic counts when each request ends, because Chrome does not give its
+  progress. File downloads count while they run.
+- It does not count responses that have no size in their headers, WebSockets or
+  video calls.
 
 ## Permissions
 
-Chrome says that the extension can "read and change all your data on all
-websites", because it adds the label to every page. The extension does not read
-page content and does not send it anywhere.
+- **Read and change all your data on all websites:** to add the label to each
+  page and to see the size of each response. The extension does not read page
+  content and does not send anything anywhere.
+- **Manage your downloads:** to see the progress of file downloads.
 
 ## Test
 
