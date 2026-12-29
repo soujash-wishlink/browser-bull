@@ -92,13 +92,18 @@ progress:indeterminate {
 @keyframes move { to { background-position-x: 100%; } }
 @media (prefers-reduced-motion: reduce) { progress:indeterminate { animation-duration: 6s; } }
 [hidden] { display: none !important; }
+#keys { border-top: 1px solid var(--line); }
+summary { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; color: var(--quiet); font-size: 12px; list-style: none; cursor: pointer; }
+summary:hover { color: var(--ink); }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+summary svg { width: 18px; height: 18px; padding: 0; background: none; stroke: currentColor; transition: transform 0.2s; }
+[open] > summary svg { transform: rotate(180deg); }
 #shortcuts {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px 12px;
   width: 100%;
-  padding: 14px 0 12px;
-  border-top: 1px solid var(--line);
+  padding: 2px 0 12px;
   border-radius: 0;
   background: none;
   color: var(--quiet);
