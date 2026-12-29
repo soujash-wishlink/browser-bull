@@ -27,3 +27,4 @@ Tried, useful and kept.
 - **Many parts at once:** when yt-dlp doesn't know a site, **Save** uses the video list that the page loaded, 16 parts at a time.
 - **Get from the player:** when **Save** can't get a video, copy the original parts that the player loads.
 - **Record a video:** when the player's parts don't work either, play it at 2x to 16x, record it and save it at the normal speed.
+- **Floating video:** `Option+P` keeps a video on top while you use other tabs.

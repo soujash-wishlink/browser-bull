@@ -49,20 +49,25 @@ function download(tab, message, isPage) {
   let onlySound = false;
   let size = ""; // For example " 84 MB".
   task.set({ running: true, url, text: "Looking for the video…" });
-  port.onMessage.addListener(({ choices, percent, part, file, id, error }) => {
+  port.onMessage.addListener(({ choices, seconds, percent, part, file, id, error }) => {
     if (helper !== port) return;
     if (error) {
       console.log("Video download failed:", error);
       result.text = shortError(error);
     } else if (choices) {
-      pick = (choice) => {
+      pick = (choice, range) => {
         onlySound = choices[choice].sound;
         pick = null;
+        if (range) {
+          const { start, end } = range;
+          task.set({ running: true, url, percent: null, text: "Saving the part…" });
+          return port.postMessage({ choice, start, end });
+        }
         size = choices[choice].size ? ` ${formatSize(choices[choice])}` : "";
         task.set({ running: true, url, text: "Starting…" });
         port.postMessage({ choice });
       };
-      task.set({ running: true, url, choices, text: "Choose what to save" });
+      task.set({ running: true, url, choices, seconds, text: "Choose what to save" });
     } else if (file) result = { file, id, text: "Saved to Downloads" };
     else {
       const text = part === "sound" && !onlySound ? "Saving sound" : `Saving${size}`;
@@ -197,8 +202,8 @@ async function startRecording(tab) {
 }
 
 // The user picked one of the sizes or speeds.
-function choose(tab, { choice }) {
-  if (task.state?.choices?.[choice]) pick?.(choice);
+function choose(tab, { choice, part }) {
+  if (task.state?.choices?.[choice]) pick?.(choice, part);
 }
 
 function cancel() {

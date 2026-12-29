@@ -138,6 +138,11 @@ save: the qualities up to 8K, and only the sound, as M4A. Each choice
 has its size, which is an estimate. The lookup uses a little data, and it runs only
 after you click **Save**.
 
+To save only a part, type the start and the end under the qualities, such as `1:20` and
+`2:05`, before you choose. Leave a field empty for the start or the end of the video.
+Browser Bull then loads only this part. Some videos start up to a few seconds earlier,
+because a video can be cut only at certain pictures without a loss of quality.
+
 Up to 1080p, a video plays in every Mac app. YouTube has 4K and 8K only in newer
 formats. AV1 plays on Macs with an M3 chip or newer, and other files may need an app
 such as VLC.

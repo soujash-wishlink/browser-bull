@@ -9,7 +9,8 @@ the host file that install.py writes. It accepts these messages:
   {"streams": [...], "title": "...", "choose": true}
                                   the same for the video lists that a page loaded, each
                                   with its "url" and the "headers" of the browser
-  {"choice": 0}                   save the video with this choice
+  {"choice": 0}                   save the video with this choice. With "start" and "end"
+                                  in seconds, save only this part ("end" can be null)
   {"url": "..."}                  save the best quality without a question
   {"record": "title"}             save a recording of the tab. The parts come after it:
                                   {"begin": true}, {"video": "base64"},
@@ -54,6 +55,7 @@ MAX_STREAMS = 4
 HEADERS = {"referer": "Referer", "origin": "Origin", "user-agent": "User-Agent"}
 # Parts of a video that load at the same time.
 PARALLEL_PARTS = 16
+MAX_SECONDS = 100 * 3600
 CHOICE_SECONDS = 600  # The addresses of a video work only for some time.
 # The qualities to offer: 8K, 4K, the best H.264 one (1080p at most), and smaller ones.
 SOUND = "sound"  # Instead of a limit: no picture, saved as M4A.
@@ -160,11 +162,41 @@ def quality_name(choice):
     return " 8K" if side >= 4000 else " 4K" if side >= 2000 else " {}p".format(side)
 
 
-def save_command(config, info, limit, name=""):
+def check_part(message, seconds):
+    """Returns (start, end) of the part to save, or None for the whole video."""
+    if "start" not in message:
+        return None
+    start, end = message["start"], message.get("end")
+    longest = seconds or MAX_SECONDS
+    if type(start) is not int or not 0 <= start < longest:
+        raise ValueError("The message is not valid.")
+    if end is not None and (type(end) is not int or not start < end <= longest):
+        raise ValueError("The message is not valid.")
+    return start, end
+
+
+def clock(seconds):
+    """A time for a file name, which can't have a colon."""
+    hours, rest = divmod(seconds, 3600)
+    return ("{}.{:02}.{:02}" if hours else "{1}.{2:02}").format(hours, *divmod(rest, 60))
+
+
+def part_name(part):
+    if part is None:
+        return ""
+    start, end = part
+    return " {}-{}".format(clock(start), "end" if end is None else clock(end))
+
+
+def save_command(config, info, limit, name="", part=None):
+    sections = []
+    if part is not None:
+        start, end = part
+        sections = ["--download-sections", "*{}-{}".format(start, "inf" if end is None else end)]
     title = "%(title).150B [%(id)s]"
     if config.get("title"):  # A video list has no title of its own.
         title = config["title"].replace("%", "%%")
-    return base_command(config, limit) + [
+    return base_command(config, limit) + sections + [
         "--paths", config["folder"],
         # Unfinished files stay in the temporary folder, which is removed at the end.
         "--paths", "temp:" + os.path.dirname(info),
@@ -446,8 +478,9 @@ def find_choices(chrome, config, info):
     return choices
 
 
-def wait_for_choice(chrome, choices):
-    send({"choices": [message for _, message in choices]})
+def wait_for_choice(chrome, choices, seconds):
+    """Returns (limit, choice, part)."""
+    send({"choices": [message for _, message in choices], "seconds": seconds})
     try:
         message = chrome.messages.get(timeout=CHOICE_SECONDS)
     except queue.Empty:
@@ -455,11 +488,11 @@ def wait_for_choice(chrome, choices):
     number = message.get("choice") if isinstance(message, dict) else None
     if type(number) is not int or not 0 <= number < len(choices):
         raise ValueError("The message is not valid.")
-    return choices[number]
+    return choices[number] + (check_part(message, seconds),)
 
 
-def save(chrome, config, info, limit, name):
-    process = chrome.start_process(config, save_command(config, info, limit, name))
+def save(chrome, config, info, limit, name, part=None):
+    process = chrome.start_process(config, save_command(config, info, limit, name, part))
     last = None
     saved = failed = False
     for line in process.stdout:
@@ -632,11 +665,14 @@ def main():
             config.update(look_up_streams(chrome, config, streams, info), title=title)
         else:
             look_up(chrome, config, url, info)
-        limit, name = None, ""
+        limit, name, part = None, "", None
         if message.get("choose"):
-            limit, choice = wait_for_choice(chrome, find_choices(chrome, config, info))
-            name = quality_name(choice)
-        save(chrome, config, info, limit, name)
+            with open(info, encoding="utf-8") as file:
+                seconds = json.load(file).get("duration")
+            choices = find_choices(chrome, config, info)
+            limit, choice, part = wait_for_choice(chrome, choices, seconds)
+            name = quality_name(choice) + part_name(part)
+        save(chrome, config, info, limit, name, part)
     except ValueError as error:
         send({"error": str(error) or "The message is not valid."})
     except FileNotFoundError:

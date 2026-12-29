@@ -101,6 +101,17 @@ class HelperTest(unittest.TestCase):
             with self.assertRaises(ValueError, msg=repr(value)):
                 helper.check_stream(value)
 
+    def test_saves_a_part(self):
+        self.assertIsNone(helper.check_part({"choice": 0}, 100))
+        part = helper.check_part({"choice": 0, "start": 80, "end": 3723}, 5000.5)
+        self.assertEqual(helper.part_name(part), " 1.20-1.02.03")
+        self.assertEqual(helper.part_name((5, None)), " 0.05-end")
+        command = helper.save_command({"yt_dlp": "y", "folder": "/tmp"}, "/tmp/x/v", None, "", part)
+        self.assertEqual(command[command.index("--download-sections") + 1], "*80-3723")
+        for start, end in ((-1, 5), (5, 5), (9, 5), (200, None), (1, 200), ("1", 5), (1.5, 5), (True, 5)):
+            with self.assertRaises(ValueError, msg=repr((start, end))):
+                helper.check_part({"start": start, "end": end}, 100)
+
     def test_the_title_of_a_page_is_not_a_template(self):
         config = {"yt_dlp": "/bin/yt-dlp", "folder": "/tmp", "title": "100% %(url)s"}
         command = helper.save_command(config, "/tmp/x/video.json", None, " 720p")

@@ -1,6 +1,7 @@
 import { hasVideo, videoTitle } from "./page-video.js";
 import { formatKind, formatSize } from "./size.js";
 import { runSpeedTest } from "./speedtest.js";
+import { formatTime, readRange } from "./time.js";
 
 const byId = (id) => document.getElementById(id);
 const start = byId("start");
@@ -24,8 +25,32 @@ function createRow(name, startLabel, notHere, hintFor) {
     port.postMessage({ name, action, tab: await page });
   });
 
+  // The times for a part of the video. The sizes follow them.
+  const range = byId(`${name}-range`);
+  const from = byId(`${name}-from`);
+  const to = byId(`${name}-to`);
+  let shown = { choices: [] };
+  const getRange = () => (range.hidden ? null : readRange(from.value, to.value, shown.seconds));
+  range.addEventListener("input", () => {
+    range.classList.toggle("wrong", getRange() === undefined);
+    showButtons();
+  });
+
+  function showChoices(choices, seconds) {
+    if (JSON.stringify(shown) === JSON.stringify({ choices, seconds })) return;
+    shown = { choices, seconds };
+    range.hidden = choices.length === 0 || seconds === undefined;
+    range.classList.remove("wrong");
+    from.value = to.value = "";
+    to.placeholder = seconds ? formatTime(seconds) : "end";
+    showButtons();
+  }
+
   // One button for each size of the video.
-  function showChoices(choices) {
+  function showButtons() {
+    const { choices, seconds } = shown;
+    const part = getRange();
+    const share = part && seconds ? ((part.end ?? seconds) - part.start) / seconds : 1;
     const box = byId(`${name}-choices`);
     box.hidden = choices.length === 0;
     box.replaceChildren(
@@ -33,15 +58,19 @@ function createRow(name, startLabel, notHere, hintFor) {
         const pick = document.createElement("button");
         pick.type = "button";
         const size = document.createElement("span");
-        size.textContent = formatSize(item);
+        const bytes = seconds || !part ? item.size * share : null;
+        size.textContent = formatSize({ ...item, size: bytes });
+        pick.disabled = part === undefined;
         pick.append(formatKind(item), size);
-        pick.addEventListener("click", () => port.postMessage({ name, action: "choose", choice }));
+        pick.addEventListener("click", () => {
+          port.postMessage({ name, action: "choose", choice, part });
+        });
         return pick;
       }),
     );
   }
 
-  return async ({ running, url, id, file, text, percent, choices, other }) => {
+  return async ({ running, url, id, file, text, percent, choices, seconds, other }) => {
     const current = await page;
     // Chrome does not let extensions work on its own pages.
     const web = /^https?:/.test(current.url);
@@ -59,9 +88,10 @@ function createRow(name, startLabel, notHere, hintFor) {
     line.textContent = own ? text : hint.text;
     line.title = action === "show" ? (file ?? "") : line.textContent;
     byId(`${name}-row`).classList.toggle("unlikely", !own && !hint.likely);
-    showChoices(running ? (choices ?? []) : []);
+    showChoices(running ? (choices ?? []) : [], seconds);
     progress.hidden = !running || choices !== undefined;
-    progress.value = percent ?? 0;
+    if (percent === null) progress.removeAttribute("value"); // Chrome shows that it works.
+    else progress.value = percent ?? 0;
   };
 }
 
