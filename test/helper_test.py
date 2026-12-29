@@ -2,6 +2,7 @@ import io
 import os
 import struct
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "helper"))
@@ -30,9 +31,26 @@ class HelperTest(unittest.TestCase):
     def test_reads_yt_dlp_output(self):
         self.assertEqual(helper.parse_line("PROGRESS avc1.64  45.2%"), {"percent": 45.2, "part": "video"})
         self.assertEqual(helper.parse_line("PROGRESS none 100.0%"), {"percent": 100.0, "part": "sound"})
-        self.assertEqual(helper.parse_line("FILE /Users/me/Downloads/a b.mp4"), {"file": "a b.mp4"})
+        self.assertEqual(helper.parse_line("FILE /Users/me/Downloads/a b.mp4"), {"path": "/Users/me/Downloads/a b.mp4"})
         self.assertEqual(helper.parse_line("ERROR: Unsupported URL"), {"error": "Unsupported URL"})
         self.assertIsNone(helper.parse_line("WARNING: x"))
+
+    def test_shows_only_the_last_saved_video(self):
+        with tempfile.TemporaryDirectory() as folder:
+            record = os.path.join(folder, "saved.json")
+            path = os.path.join(folder, "a.mp4")
+            with self.assertRaises(ValueError):
+                helper.find_saved("x", record)
+            open(path, "w").close()
+            message = helper.remember(path, record)
+            self.assertEqual(message["file"], "a.mp4")
+            self.assertEqual(helper.find_saved(message["id"], record), path)
+            for value in (path, "/etc/passwd", "", None, 1):
+                with self.assertRaises(ValueError):
+                    helper.find_saved(value, record)
+            os.remove(path)
+            with self.assertRaises(ValueError):
+                helper.find_saved(message["id"], record)
 
     def test_refuses_a_long_message(self):
         with self.assertRaises(ValueError):

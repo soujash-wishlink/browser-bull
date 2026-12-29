@@ -41,7 +41,7 @@ def extension_id(folder):
 
 
 def uninstall():
-    for path in [HOST_FILE] + [os.path.join(TARGET, name) for name in FILES]:
+    for path in [HOST_FILE] + [os.path.join(TARGET, name) for name in FILES + ("saved.json",)]:
         if os.path.exists(path):
             os.remove(path)
             print("Removed", path)

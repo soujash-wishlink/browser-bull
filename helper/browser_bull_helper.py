@@ -2,11 +2,16 @@
 """Downloads one video with yt-dlp for the Browser Bull extension.
 
 Chrome starts this program (native messaging) and only for the extension id in
-the host file that install.py writes. It accepts one message, {"url": "..."},
-and nothing in the message can become a yt-dlp option or a shell command.
+the host file that install.py writes. It accepts one message:
+
+  {"url": "..."}   download the video on this page
+  {"show": "..."}  show the last saved video in Finder, by the id it got
+
+Nothing in a message can become a yt-dlp option, a shell command or a file path.
 """
 import json
 import os
+import secrets
 import signal
 import struct
 import subprocess
@@ -16,6 +21,8 @@ from urllib.parse import urlsplit
 
 MAX_MESSAGE_BYTES = 8192
 MAX_URL_LENGTH = 2048
+HERE = os.path.dirname(os.path.abspath(__file__))
+SAVED = os.path.join(HERE, "saved.json")  # The id and path of the last video.
 
 
 def check_url(value):
@@ -60,7 +67,7 @@ def build_command(config, url):
 def parse_line(line):
     """Turns one line of yt-dlp output into a message for the extension."""
     if line.startswith("FILE "):
-        return {"file": os.path.basename(line[5:])}
+        return {"path": line[5:]}
     if line.startswith("PROGRESS "):
         fields = line.split()
         try:
@@ -71,6 +78,28 @@ def parse_line(line):
     if line.startswith("ERROR: "):
         return {"error": line[7:][:300]}
     return None
+
+
+def remember(path, record=SAVED):
+    """Notes the saved video and returns the message for the extension."""
+    saved = {"id": secrets.token_hex(16), "path": path}
+    with open(record, "w", encoding="utf-8") as file:
+        json.dump(saved, file)
+    return {"file": os.path.basename(path), "id": saved["id"]}
+
+
+def find_saved(value, record=SAVED):
+    """Returns the path of the video with this id, else raises ValueError."""
+    try:
+        with open(record, encoding="utf-8") as file:
+            saved = json.load(file)
+    except FileNotFoundError:
+        saved = {}
+    if not isinstance(value, str) or saved.get("id") != value:
+        raise ValueError("Only the last saved video can be shown.")
+    if not os.path.isfile(saved["path"]):
+        raise ValueError("The video was moved or deleted.")
+    return saved["path"]
 
 
 def read_message(stream):
@@ -107,13 +136,15 @@ def main():
         message = read_message(sys.stdin.buffer)
         if message is None:
             return
+        if isinstance(message, dict) and "show" in message:
+            subprocess.run(["open", "-R", find_saved(message["show"])], check=False)
+            return
         url = check_url(message.get("url") if isinstance(message, dict) else None)
     except ValueError as error:
         send({"error": str(error) or "The message is not valid."})
         return
 
-    here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "config.json"), encoding="utf-8") as file:
+    with open(os.path.join(HERE, "config.json"), encoding="utf-8") as file:
         config = json.load(file)
     config["folder"] = os.path.expanduser("~/Downloads")
 
@@ -141,6 +172,8 @@ def main():
             if result is None or result == last:
                 continue
             last = result
+            if "path" in result:
+                result = remember(result["path"])
             saved = saved or "file" in result
             failed = failed or "error" in result
             send(result)

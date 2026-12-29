@@ -9,6 +9,11 @@ const downloads = new Map(); // Download id to { bytes, time } at the last tick.
 const downloadUrls = new Set();
 let popup = null; // The port of the open popup.
 let video = null; // The state of the last video download.
+// Chrome stops this worker when it is idle, so a finished download is also kept
+// in session storage.
+const restored = chrome.storage.session.get("video").then((saved) => {
+  video ??= saved.video ?? null;
+});
 let helper = null; // The port of the helper while it downloads.
 let timer = null; // Runs only while data arrives or the popup is open.
 
@@ -79,17 +84,18 @@ function startTicking() {
 function setVideo(state) {
   video = state;
   popup?.postMessage({ video });
+  if (!video.running) chrome.storage.session.set({ video });
 }
 
 function startVideo(url) {
   if (helper) return;
   const port = chrome.runtime.connectNative("com.browserbull.helper");
   helper = port;
-  setVideo({ running: true, text: "Looking for the video…" });
-  port.onMessage.addListener(({ percent, part, file, error }) => {
+  setVideo({ running: true, url, text: "Looking for the video…" });
+  port.onMessage.addListener(({ percent, part, file, id, error }) => {
     if (helper !== port) return;
     if (error) setVideo({ ...video, result: error });
-    else if (file) setVideo({ ...video, result: `Saved to Downloads: ${file}` });
+    else if (file) setVideo({ ...video, id, result: `Saved to Downloads: ${file}` });
     else setVideo({ ...video, percent, text: `Downloading ${part}: ${Math.floor(percent)}%` });
   });
   port.onDisconnect.addListener(() => {
@@ -99,6 +105,8 @@ function startVideo(url) {
     const missing = /not found|forbidden/i.test(message);
     setVideo({
       running: false,
+      url,
+      id: video.id,
       text: missing
         ? "Install the helper first. See the README."
         : (video.result ?? "The download stopped."),
@@ -114,12 +122,23 @@ function cancelVideo() {
   setVideo({ running: false, text: "Cancelled." });
 }
 
+// Shows the saved video in Finder.
+function showVideo() {
+  const port = chrome.runtime.connectNative("com.browserbull.helper");
+  port.onMessage.addListener(({ error }) => setVideo({ running: false, text: error }));
+  port.onDisconnect.addListener(() => void chrome.runtime.lastError);
+  port.postMessage({ show: video.id });
+}
+
 chrome.runtime.onConnect.addListener((port) => {
   popup = port;
-  if (video) port.postMessage({ video });
+  restored.then(() => {
+    if (video && popup === port) port.postMessage({ video });
+  });
   port.onMessage.addListener((message) => {
     if (message.download) startVideo(message.download);
     if (message.cancel) cancelVideo();
+    if (message.show && video?.id) showVideo();
   });
   port.onDisconnect.addListener(() => {
     if (popup === port) popup = null;

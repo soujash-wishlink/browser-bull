@@ -35,12 +35,13 @@ program. It runs [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 2. `/usr/bin/python3 helper/install.py`, from this folder
 3. Click the reload icon on the extension card.
 
-Videos go to your Downloads folder, as MP4. The full video uses your data.
+Videos go to your Downloads folder, as MP4. When a download is finished, the
+button changes to **Show**, which opens the video in Finder. The full video uses your data.
 Closing the popup does not stop a download, but quitting Chrome does.
 
 The helper accepts requests only from the extension in this folder. It takes one
-web address, checks it, and never accepts options or commands. If you move the
-folder, run the installer again. To remove the helper, run
+web address, checks it, and never accepts options, commands or file paths. Run the
+installer again if you move the folder or if the helper changes. To remove the helper, run
 `/usr/bin/python3 helper/install.py --uninstall`.
 
 ## What the current speed measures

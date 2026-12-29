@@ -7,7 +7,23 @@ const NOTE = "Uses up to 60 MB";
 
 const port = chrome.runtime.connect();
 const video = byId("video");
-let downloading = false;
+const videoStatus = byId("video-status");
+const progress = byId("video-progress");
+const page = chrome.tabs
+  .query({ active: true, lastFocusedWindow: true })
+  .then(([tab]) => tab?.url ?? "");
+let action = "download"; // What the video button does: download, cancel or show.
+
+async function showVideoState({ running, url, id, text, percent }) {
+  // A finished download belongs to its own page. Other pages start fresh.
+  const here = url === undefined || url === (await page);
+  action = running ? "cancel" : id && here ? "show" : "download";
+  video.textContent = { cancel: "Cancel", show: "Show", download: "Save" }[action];
+  video.title = action === "show" ? "Show in Finder" : "";
+  videoStatus.textContent = running || here ? text : "Saves to Downloads";
+  progress.hidden = !running;
+  progress.value = percent ?? 0;
+}
 
 port.onMessage.addListener((message) => {
   if (message.now) {
@@ -15,20 +31,14 @@ port.onMessage.addListener((message) => {
     byId("now-value").textContent = value;
     byId("now-unit").textContent = unit;
   }
-  if (message.video) {
-    downloading = message.video.running;
-    video.textContent = downloading ? "Cancel" : "Save";
-    byId("video-status").textContent = message.video.text;
-    byId("video-progress").hidden = !downloading;
-    byId("video-progress").value = message.video.percent ?? 0;
-  }
+  if (message.video) showVideoState(message.video);
 });
 
 video.addEventListener("click", async () => {
-  if (downloading) return port.postMessage({ cancel: true });
-  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  if (/^https?:/.test(tab?.url ?? "")) port.postMessage({ download: tab.url });
-  else byId("video-status").textContent = "Open a web page with a video first.";
+  if (action !== "download") return port.postMessage({ [action]: true });
+  const url = await page;
+  if (/^https?:/.test(url)) port.postMessage({ download: url });
+  else videoStatus.textContent = "Open a web page with a video first.";
 });
 
 const formatMbps = (mbps) => (mbps < 10 ? mbps.toFixed(1) : String(Math.round(mbps)));
