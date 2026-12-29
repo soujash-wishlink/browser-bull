@@ -76,7 +76,7 @@ function createRow(name, startLabel, notHere, hintFor) {
     else if (id && here) action = "show";
     else action = (here && other) || "start";
     button.disabled = action === "start" && !web;
-    const labels = { start: startLabel, collect: "Get", update: "Update", cancel: "Cancel", show: "Show" };
+    const labels = { start: startLabel, collect: "Get", update: "Update", cancel: "Cancel", show: "Open" };
     button.textContent = labels[action];
     button.title = action === "show" ? "Show in Finder" : "";
     const hint = web ? await hintFor(current) : { text: notHere, likely: false };
@@ -84,6 +84,7 @@ function createRow(name, startLabel, notHere, hintFor) {
     line.textContent = own ? text : hint.text;
     line.title = action === "show" ? (file ?? "") : line.textContent;
     byId(`${name}-row`).classList.toggle("unlikely", !own && !hint.likely);
+    byId(`${name}-row`).classList.toggle("done", action === "show");
     showChoices(running ? (choices ?? []) : [], seconds);
     progress.hidden = !running || choices !== undefined;
     const isKnown = typeof percent === "number";

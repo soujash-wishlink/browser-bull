@@ -24,6 +24,11 @@ svg {
 .small { font-size: 12px; }
 .small b { color: var(--ink); font-weight: 500; }
 .small span { display: inline-block; width: 14px; }
+/* A finished file has a tick in place of the picture of the row. */
+.tick { display: none; background: var(--good-soft); stroke: var(--good); stroke-width: 2.2; }
+.done .tick { display: block; animation: pop 0.25s ease-out; }
+.done .row > svg:not(.tick) { display: none; }
+@keyframes pop { from { transform: scale(0.7); } }
 section .row > svg, section .text { transition: opacity 0.2s; }
 .unlikely .row > svg, .unlikely .text { opacity: 0.5; }
 .choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0 46px; }
