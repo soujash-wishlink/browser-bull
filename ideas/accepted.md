@@ -36,3 +36,5 @@ Tried, useful and kept.
 - **Best quality first:** 1080p, or the best one below it, is selected at the start.
 - **Clear finish:** a tick and **Open** when a video is saved.
 - **Shorter keys area:** one **Shortcuts** line that opens with a click.
+- **Copy for AI:** `Option+Shift+C` or a button copies what is on the screen as short text for an AI chat.
+- **Developer section:** Copy for AI and Slow APIs in one line of the panel that opens and closes.
