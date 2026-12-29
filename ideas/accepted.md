@@ -23,3 +23,4 @@ Tried, useful and kept.
 - **Size before saving:** a video shows the size of each quality, and you choose one.
 - **Sound only:** the list after **Save** has the sound too, as an M4A file.
 - **4K and 8K:** in the same list, when a video has them.
+- **Speed control:** `Option` with `>` or `<` plays any video faster or slower, up to 3x.

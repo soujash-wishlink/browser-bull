@@ -37,7 +37,3 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 - **Keyboard shortcut:** open the panel with a key.
 - **Hide the number:** turn off the speed on the icon when it distracts.
-
-## Video
-
-- **Speed control:** `Option` with `>` or `<` plays any video faster or slower, up to 3x. Built, being tried now.
