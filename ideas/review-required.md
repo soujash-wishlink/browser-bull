@@ -28,12 +28,9 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## For developers
 
+- **Copy for AI:** copy what is on the screen as short text, with a button or `Option+Shift+C`. Built, being tried now.
 - **Slow APIs:** the API calls of one tab wait 1, 3 or 10 seconds, or fail. Built, being tried now.
 - **Limit the whole speed:** slow down everything in a tab, also images. It needs the debugger permission, and Chrome shows a bar while it is on.
-
-## For AI
-
-- **Copy for AI:** copy what is on the screen as short text, with a button or `Option+Shift+C`. Built, being tried now.
 
 ## Setup
 
