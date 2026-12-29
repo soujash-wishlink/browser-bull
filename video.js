@@ -57,7 +57,7 @@ function download(tab, message, problem = null) {
     } else if (file) result = { file, id, text: "Saved to Downloads" };
     else {
       const text = part === "sound" && !onlySound ? "Saving sound" : `Saving${size}`;
-      task.set({ running: true, url, percent, text: `${text}: ${Math.floor(percent)}%` });
+      task.set({ running: true, url, percent, text });
     }
   });
   port.onDisconnect.addListener(async () => {
@@ -127,8 +127,8 @@ async function collectParts(tab) {
     const stop = await collect(tab, found.frameId, name, port, (message) => {
       if (message.error) end({ text: message.error });
       else if (message.failed) end(FAILED);
-      else if (message.finishing) say({ percent: 100, text: "Finishing…" });
-      else say({ percent: message.percent, text: `Saving: ${Math.floor(message.percent)}%` });
+      else if (message.finishing) say({ percent: null, text: "Finishing…" });
+      else say({ percent: message.percent, text: "Saving" });
     });
     if (!isMine()) return stop(); // Cancelled in the meantime.
     saver.stopPage = stop;

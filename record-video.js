@@ -33,9 +33,9 @@ async function start(tab) {
       if (isFinishing) return;
       if (error) return end({ text: error });
       isFinishing = finishing === true;
-      if (finishing) say({ percent: 100, text: "Finishing…" });
+      if (finishing) say({ percent: null, text: "Finishing…" });
       else if (waiting) say({ text: "Paused, open its tab again" });
-      else if (percent !== undefined) say({ percent, text: `Recording: ${Math.floor(percent)}%` });
+      else if (percent !== undefined) say({ percent, text: "Recording" });
     });
     if (!isMine()) return stop(); // Cancelled in the meantime.
     saver.stopPage = stop;

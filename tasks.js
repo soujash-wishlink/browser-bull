@@ -1,12 +1,16 @@
 // The long tasks that the popup shows, such as a video download. Each task has a
 // state, and the popup can start it, cancel it or show its file.
+import { createTimer } from "./time-left.js";
+
 const tasks = {};
 let popup = null; // The port of the open popup.
 
 export function createTask(name, actions) {
+  const getLeft = createTimer();
   const task = {
-    state: null, // { running, url, text, percent, file }
+    state: null, // { running, url, text, percent, left, file }
     set(state) {
+      state.left = getLeft(state.percent, Date.now());
       task.state = state;
       popup?.postMessage({ name, state });
       if (!state.running) chrome.storage.session.set({ [name]: state });
