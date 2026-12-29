@@ -13,3 +13,4 @@ Tried, useful and kept.
 - **Shortcuts page:** lists every shortcut with the key set in Chrome.
 - **Full page screenshot:** `Option+S` saves the whole page as one picture.
 - **Close duplicates:** `Option+W` closes stale copies of a page in this window, and never one with your work.
+- **Tab search:** `Option+T`, a few letters and Enter go to any open tab.

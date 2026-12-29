@@ -35,7 +35,9 @@ async function start(tab) {
   }
   run = null;
   // The user can be on another tab now, so show it on the tab in front.
-  const [front] = await chrome.tabs.query({ active: true, windowId: tab.windowId });
+  const [front] = await chrome.tabs
+    .query({ active: true, windowId: tab.windowId })
+    .catch(() => []); // The window is closed.
   await showNotice(front?.id ?? tab.id, notice);
 }
 

@@ -13,6 +13,8 @@ async function open() {
     const [shown] = await chrome.runtime.getContexts({ documentUrls });
     if (!shown) await show();
     else if (shown.windowId > 0) await chrome.windows.update(shown.windowId, { focused: true });
+  } catch (error) {
+    console.log("Tab search did not open:", error);
   } finally {
     opening = false;
   }
@@ -35,8 +37,15 @@ chrome.commands.onCommand.addListener((command) => {
   if (command === "search-tabs") open();
 });
 
+async function jump({ id, windowId }) {
+  try {
+    await chrome.tabs.update(id, { active: true });
+    await chrome.windows.update(windowId, { focused: true });
+  } catch (error) {
+    console.log("The tab closed before the jump:", error);
+  }
+}
+
 chrome.runtime.onMessage.addListener(({ jumpTo }) => {
-  if (!jumpTo) return;
-  chrome.tabs.update(jumpTo.id, { active: true });
-  chrome.windows.update(jumpTo.windowId, { focused: true });
+  if (jumpTo) jump(jumpTo);
 });

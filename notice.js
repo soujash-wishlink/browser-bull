@@ -1,8 +1,10 @@
 // Shows a small message on a page. It goes away by itself.
 export async function showNotice(tabId, text) {
-  await chrome.scripting
-    .executeScript({ target: { tabId }, func: notice, args: [text] })
-    .catch(() => {}); // Chrome blocks some pages, such as the Web Store.
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, func: notice, args: [text] });
+  } catch {
+    // The tab is closed, or Chrome blocks the page, such as the Web Store.
+  }
 }
 
 // This runs in the page.

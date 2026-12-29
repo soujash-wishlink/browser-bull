@@ -5,7 +5,8 @@ let users = 0;
 let changing = Promise.resolve();
 
 function update() {
-  changing = changing.then(async () => {
+  const before = changing.catch(() => {}); // One failure must not stop the next tool.
+  changing = before.then(async () => {
     const open = await chrome.offscreen.hasDocument();
     if (users > 0 && !open) {
       await chrome.offscreen.createDocument({
@@ -32,6 +33,6 @@ export async function withHiddenPage(run) {
     return await run(ask);
   } finally {
     users--;
-    await update();
+    await update().catch((error) => console.log("The hidden page did not close:", error));
   }
 }

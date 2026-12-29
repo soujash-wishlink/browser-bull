@@ -31,7 +31,8 @@ async function onKey({ id, windowId }) {
 }
 
 chrome.commands.onCommand.addListener((command, tab) => {
-  if (command === "close-duplicates") onKey(tab);
+  // Without a tab, a window that is not a browser window is in front.
+  if (command === "close-duplicates" && tab) onKey(tab);
 });
 
 // Chrome adds content scripts only to pages that load after the install, so this
