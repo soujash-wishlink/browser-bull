@@ -1,19 +1,18 @@
 # Browser Bull
 
-A Chrome extension (Manifest V3) that puts a small ball on every web page.
+A Chrome extension (Manifest V3) that shows your current internet speed on its
+toolbar icon.
 
-- **The ball** shows how much data Chrome receives right now. It is near zero
-  when nothing loads. Drag it where you want it: it keeps its place on all pages.
-- **Click the ball** to open the tools: current speed and a speed test.
-- **The toolbar button** shows the current speed in Mbps. Its popup can turn the
-  ball off.
+- **The toolbar icon** shows how much data Chrome receives right now, in Mbps. It
+  is 0 when nothing loads.
+- **Click the icon** to open the tools: current speed and a speed test.
+
+To keep the icon visible, click the puzzle icon in the Chrome toolbar, then the
+pin next to Browser Bull.
 
 Browser Bull uses no data of its own until you click **Start** for a speed test.
 One test uses at most 56 MB, against Cloudflare's public speed test servers, so
-Cloudflare sees your IP address. The test stops if you leave the page.
-
-Chrome does not let extensions add the ball to its own pages, such as the new tab
-page, `chrome://` pages and the Chrome Web Store.
+Cloudflare sees your IP address. The test stops if you close the popup.
 
 ## Load it in Chrome
 
@@ -37,9 +36,9 @@ The number is the average of the last 3 seconds, and it updates every second.
 
 ## Permissions
 
-- **Read and change all your data on all websites:** to add the ball to each
-  page and to see the size of each response. The extension does not read page
-  content and does not send it anywhere.
+- **Read and change all your data on all websites:** Chrome needs this to show
+  the size of each response. The extension adds nothing to pages, does not read
+  page content and does not send it anywhere.
 - **Manage your downloads:** to see the progress of file downloads.
 
 ## Test

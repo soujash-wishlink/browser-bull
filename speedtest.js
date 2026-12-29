@@ -44,7 +44,8 @@ async function request(path, options) {
   return response;
 }
 
-async function measurePing(signal) {
+async function measurePing() {
+  const signal = AbortSignal.timeout(MAX_MS);
   const times = [];
   for (let i = 0; i < 6; i++) {
     const start = performance.now();
@@ -55,10 +56,10 @@ async function measurePing(signal) {
   return median(times);
 }
 
-async function measure(signal, onProgress, runStream) {
+async function measure(onProgress, runStream) {
   const limit = AbortSignal.timeout(MAX_MS);
   const failed = new AbortController(); // Stops the other streams.
-  const either = AbortSignal.any([signal, limit, failed.signal]);
+  const either = AbortSignal.any([limit, failed.signal]);
   const counter = createCounter(performance.now());
   const add = (bytes) => {
     counter.add(bytes, performance.now());
@@ -68,7 +69,7 @@ async function measure(signal, onProgress, runStream) {
     await Promise.all(Array.from({ length: STREAMS }, () => runStream(add, either)));
   } catch (error) {
     // Our own time limit is a normal end. Any other error is a real failure.
-    if (signal.aborted || !limit.aborted) {
+    if (!limit.aborted) {
       failed.abort();
       throw error;
     }
@@ -95,12 +96,11 @@ async function uploadStream(add, signal) {
 }
 
 // Calls update() with { status, ping, download, upload } as results come in.
-export async function runSpeedTest(signal, update) {
+export async function runSpeedTest(update) {
   update({ status: "Testing ping…" });
-  update({ ping: await measurePing(AbortSignal.any([signal, AbortSignal.timeout(MAX_MS)])) });
+  update({ ping: await measurePing() });
   update({ status: "Testing download…" });
-  await measure(signal, (download) => update({ download }), downloadStream);
+  await measure((download) => update({ download }), downloadStream);
   update({ status: "Testing upload…" });
-  await measure(signal, (upload) => update({ upload }), uploadStream);
-  update({ status: "Done" });
+  await measure((upload) => update({ upload }), uploadStream);
 }

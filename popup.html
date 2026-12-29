@@ -6,13 +6,29 @@
     <link rel="stylesheet" href="popup.css">
   </head>
   <body>
-    <header>
+    <header class="row">
       <img src="icons/icon-48.png" width="24" height="24" alt="">
       <h1>Browser Bull</h1>
     </header>
-    <p class="muted">Current speed</p>
-    <p id="now">0 Mbps</p>
-    <label><input id="overlay" type="checkbox"> Show the ball on web pages</label>
-    <script src="popup.js"></script>
+    <!-- Each tool is one section. -->
+    <section class="row">
+      <h2>Current speed</h2>
+      <span id="now">0 Mbps</span>
+    </section>
+    <section>
+      <div class="row">
+        <div>
+          <h2>Speed test</h2>
+          <p id="status" role="status">Uses up to 60 MB of data</p>
+        </div>
+        <button id="start" type="button">Start</button>
+      </div>
+      <div id="results" class="row" hidden>
+        <p><b id="download">–</b>Mbps down</p>
+        <p><b id="upload">–</b>Mbps up</p>
+        <p><b id="ping">–</b>ms ping</p>
+      </div>
+    </section>
+    <script type="module" src="popup.js"></script>
   </body>
 </html>
