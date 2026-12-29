@@ -9,3 +9,5 @@ Tried, useful and kept.
 - **Show in Finder:** after a download, the button opens Finder at the video.
 - **Short error lines:** one plain line for each problem, not raw text.
 - **Light and dark:** the panel follows the setting of the Mac.
+- **Copy title as link:** `Option+C` copies the page title as a link for Slack.
+- **Shortcuts page:** lists every shortcut with the key set in Chrome.

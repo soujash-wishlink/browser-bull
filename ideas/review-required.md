@@ -41,7 +41,3 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 - **Keyboard shortcut:** open the panel with a key.
 - **Hide the number:** turn off the speed on the icon when it distracts.
-
-## Links
-
-- **Copy title as link:** `Option+C` copies the page title as a link for Slack. Built, being tried now.
