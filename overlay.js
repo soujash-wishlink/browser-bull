@@ -89,9 +89,9 @@
     render();
     if (changes.overlay) requestRefresh();
   });
-  chrome.storage.local.get({ speed: undefined, overlay: true }).then((saved) => {
+  chrome.storage.local.get(["speed", "overlay"]).then((saved) => {
     speed = saved.speed;
-    enabled = saved.overlay;
+    enabled = saved.overlay ?? true;
     render();
     requestRefresh();
   });
