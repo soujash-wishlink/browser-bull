@@ -47,3 +47,6 @@ Tried, useful and kept.
 - **Tab search by window:** This window on top, Other windows below, and black icons get a light tile in the dark look.
 - **Parallel downloads:** each tab has its own download and progress, and several run at the same time.
 - **Tab search in the side panel:** `Option+T` opens it in Chrome's side panel, not in a small window at the icon.
+- **Open sections:** Multimedia, Developer and Shortcuts are always open in the side panel, without dropdowns.
+- **Tools in the side panel:** the icon opens the tools in Chrome's side panel, next to the tab search.
+- **Keyboard shortcut:** `Option+O` opens and closes the tools.
