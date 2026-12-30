@@ -50,8 +50,9 @@ li { scroll-margin-top: 34px; }
 .front .title { font-weight: 600; }
 /* The only filled row is the tab in front, as in the tab bar of a browser. */
 .front { background: var(--fill-hover); }
-.close { flex-shrink: 0; width: 24px; height: 24px; margin-right: -4px; border-radius: 50%; color: var(--quiet); font-size: 11px; line-height: 24px; text-align: center; }
-.close:hover { background: var(--fill-hover); color: var(--ink); }
+.close, .add { flex-shrink: 0; width: 24px; height: 24px; margin-right: -4px; border-radius: 50%; color: var(--quiet); font-size: 11px; line-height: 24px; text-align: center; }
+.close:hover, .add:hover { background: var(--fill-hover); color: var(--ink); }
+.add { font-size: 18px; font-weight: 300; }
 .play { display: grid; flex-shrink: 0; place-items: center; width: 24px; height: 24px; margin-right: -8px; border-radius: 50%; background: var(--fill); }
 .play:hover { background: var(--fill-hover); }
 .play::before { width: 8px; height: 10px; margin-left: 2px; background: var(--ink); content: ""; clip-path: polygon(0 0, 100% 50%, 0 100%); }
@@ -69,13 +70,10 @@ li { scroll-margin-top: 34px; }
 @media (prefers-reduced-motion: reduce) {
   .dragging li:not(.dragged), .settling, .dragged.leaving { transition: none; }
 }
-#new { display: flex; flex-shrink: 0; gap: 8px; margin: 8px 16px; }
-#new button { flex: 1; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: none; font-size: 13px; font-weight: 500; }
-#new button:hover { background: var(--fill); }
-/* A dragged tab can land only on "New window", so that one gets the whole line. */
-.dragging ~ #new #new-tab { display: none; }
-#new #new-window.ready { border: 1px dashed var(--quiet); }
-#new #new-window.over { border: 1px solid var(--accent); background: var(--fill-hover); }
+#new-window { flex-shrink: 0; margin: 8px 16px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: none; font-size: 13px; font-weight: 500; }
+#new-window:hover { background: var(--fill); }
+#new-window.ready { border: 1px dashed var(--quiet); }
+#new-window.over { border: 1px solid var(--accent); background: var(--fill-hover); }
 .dragged.leaving { box-shadow: none; opacity: 0.4; transition: transform 160ms ease; }
 b { color: var(--accent); font-weight: 700; }
 p { padding: 20px; color: var(--quiet); }

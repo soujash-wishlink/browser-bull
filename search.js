@@ -168,14 +168,14 @@ async function toggle(group) {
 }
 
 function createHeading(group) {
-  const { id, name, isHere, count, front } = group;
+  const { id, name, isHere, count, front, isOnly } = group;
   const heading = document.createElement("li");
   heading.className = "heading";
   heading.classList.toggle("folded", isFolded(group));
   heading.dataset.windowId = id;
   heading.setAttribute("role", "presentation");
   heading.addEventListener("click", (event) => {
-    if (!event.target.closest(".close")) toggle(group);
+    if (!event.target.closest(".close, .add")) toggle(group);
   });
   const label = document.createElement("strong");
   label.textContent = name;
@@ -183,7 +183,12 @@ function createHeading(group) {
   const detail = document.createElement("span");
   detail.className = "detail";
   // The title of its front tab helps to know a folded window.
-  detail.textContent = [tabs, isHere ? "this window" : isFolded(group) && front].filter(Boolean).join(" · ");
+  detail.textContent = [tabs, isHere ? !isOnly && "this window" : isFolded(group) && front].filter(Boolean).join(" · ");
+  const add = document.createElement("span");
+  add.className = "add";
+  add.textContent = "+";
+  add.title = `New tab in ${name}`;
+  add.addEventListener("click", () => addTab(id));
   const close = document.createElement("span");
   const isAsked = asked === id;
   close.className = isAsked ? "close sure" : "close";
@@ -194,7 +199,8 @@ function createHeading(group) {
     else if (clicks === 1) chrome.windows.remove(id).catch(() => {}); // Not the end of a double click.
   });
   heading.addEventListener("mousedown", (event) => event.preventDefault()); // The search keeps the keys.
-  heading.append(label, detail, close);
+  close.hidden = isOnly; // The browser closes its last window itself.
+  heading.append(label, detail, add, close);
   return heading;
 }
 
@@ -217,14 +223,15 @@ async function render(keptId, place) {
   const groups = groupByWindow(searchTabs(tabs, query.value), tabs, windowId);
   for (const group of groups) {
     group.front = tabs.find((tab) => tab.active && tab.windowId === group.id)?.title;
-    if (hasOthers && isFolded(group)) group.tabs = [];
+    group.isOnly = !hasOthers;
+    if (isFolded(group)) group.tabs = [];
   }
   found = groups.flatMap((group) => group.tabs);
   items = found.map((tab, index) => createItem(tab, index, tab.id === frontId));
   list.replaceChildren(
     ...groups.flatMap((group) => {
       const rows = group.tabs.map((tab) => items[found.indexOf(tab)]);
-      return hasOthers ? [createHeading(group), ...rows] : rows;
+      return [createHeading(group), ...rows];
     }),
   );
   list.hidden = groups.length === 0;
@@ -298,15 +305,18 @@ async function moveToNewWindow({ id, windowId, incognito }) {
   }
 }
 
-// A new window stays behind, and a new tab comes to the front, as in the browser.
+// A new window stays behind.
 newWindow.addEventListener("click", () => {
   chrome.windows.create({ incognito: own?.incognito ?? false, focused: false });
 });
-document.getElementById("new-tab").addEventListener("click", async () => {
-  const { windowId } = await open;
-  await chrome.tabs.create({ windowId });
+
+// The new tab is the one in front of its window, but the user stays in this window.
+async function addTab(windowId) {
+  setFold(windowId, false);
+  const { id } = await chrome.tabs.create({ windowId, active: false }); // Active here would bring its window to the front.
+  await chrome.tabs.update(id, { active: true });
   if (own?.type !== "normal") window.close();
-});
+}
 
 async function moveTab(tab, windowId, index) {
   const isFront = items[found.indexOf(tab)].classList.contains("front");
