@@ -37,7 +37,4 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
-- **Name a window:** the pencil on a window in Tabs gives it your own name. Built, being tried now.
-- **Keys in Tabs:** the tabs of your window show their key, such as `⌘1`. Built, being tried now.
-- **No foreign errors:** Chrome does not list the errors of websites as errors of this extension. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.

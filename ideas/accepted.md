@@ -77,3 +77,6 @@ Tried, useful and kept.
 - **Music in Tabs:** the play buttons also work for YouTube Music.
 - **No automatic floating on YouTube:** a video floats only with `Option+P`.
 - **New window like yours:** in full screen if yours is, or else a normal window.
+- **Name a window:** the pencil on a window in Tabs gives it your own name.
+- **Keys in Tabs:** the tabs of your window show their key, such as `⌘1`.
+- **No foreign errors:** Chrome does not list the errors of websites as errors of this extension.
