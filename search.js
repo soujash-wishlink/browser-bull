@@ -8,20 +8,19 @@ let items = []; // The rows of the found tabs.
 let selected = 0;
 
 // All tabs of all windows, without the tab in front: the user is there already.
-const open = Promise.all([
-  chrome.tabs.query({}),
-  chrome.tabs.query({ active: true, lastFocusedWindow: true }),
-]).then(([all, [front]]) => {
+async function readTabs() {
+  const [all, current] = await Promise.all([chrome.tabs.query({}), chrome.windows.getCurrent()]);
   const others = all.filter(({ url }) => url !== location.href);
-  // The search can have a window of its own. Then the tab before it counts.
+  const active = others.filter((tab) => tab.active);
+  // The search can have a window of its own. Then the window before it counts.
   const here =
-    front?.url === location.href
-      ? others.filter(({ active }) => active).sort((a, b) => b.lastAccessed - a.lastAccessed)[0]
-      : front;
+    active.find(({ windowId }) => windowId === current.id) ??
+    active.sort((a, b) => b.lastAccessed - a.lastAccessed)[0];
   const tabs = others.filter(({ id }) => id !== here?.id);
   const windowId = here?.windowId;
   return { tabs, windowId, hasOthers: tabs.some((tab) => tab.windowId !== windowId) };
-});
+}
+let open = readTabs();
 
 // Chrome's own store of site icons, so this does not load anything.
 function iconOf({ url }) {
@@ -97,7 +96,8 @@ function select(index) {
   query.setAttribute("aria-activedescendant", item?.id ?? "");
 }
 
-async function render() {
+// Keeps the selected tab, if its id is given and it is still in the list.
+async function render(keptId) {
   const { tabs, windowId, hasOthers } = await open;
   const groups = groupByWindow(searchTabs(tabs, query.value), windowId);
   found = groups.flatMap((group) => group.tabs);
@@ -110,7 +110,8 @@ async function render() {
   );
   list.hidden = found.length === 0;
   empty.hidden = found.length > 0;
-  select(0);
+  const kept = found.findIndex(({ id }) => id === keptId);
+  select(Math.max(0, kept));
 }
 
 // The background worker goes to the tab, because this page closes as soon as
@@ -121,7 +122,32 @@ function jump(tab) {
   window.close();
 }
 
-query.addEventListener("input", render);
+// The side panel can stay open while the tabs change.
+let refresh = null;
+function refreshSoon() {
+  clearTimeout(refresh);
+  refresh = setTimeout(() => {
+    open = readTabs();
+    render(found[selected]?.id);
+  }, 150);
+}
+for (const event of ["onActivated", "onCreated", "onRemoved", "onAttached"]) {
+  chrome.tabs[event].addListener(refreshSoon);
+}
+chrome.tabs.onUpdated.addListener((id, { title, url }) => {
+  if (title || url) refreshSoon();
+});
+
+// The key closes the search again. The key that opened it can arrive here too.
+const openedAt = Date.now();
+chrome.runtime.onMessage.addListener(({ tabSearchKey }) => {
+  if (tabSearchKey === undefined || Date.now() - openedAt < 500) return;
+  chrome.windows.getCurrent().then(({ id }) => {
+    if (id === tabSearchKey) window.close();
+  });
+});
+
+query.addEventListener("input", () => render());
 query.addEventListener("keydown", (event) => {
   if (event.isComposing) return; // Enter ends the word in some languages.
   const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
@@ -132,3 +158,23 @@ query.addEventListener("keydown", (event) => {
   event.preventDefault();
 });
 render();
+// Chrome gives the keys to the side panel only if the page asks for them.
+window.focus();
+query.focus();
+
+// Only the user can move the side panel, in Chrome's settings. This helps once.
+const KEEP = "keepSidePanelSide";
+async function offerLeft() {
+  const layout = await chrome.sidePanel.getLayout?.(); // Since Chrome 140.
+  const { [KEEP]: isKept } = await chrome.storage.local.get(KEEP);
+  const { type } = await chrome.windows.getCurrent();
+  document.getElementById("side").hidden = layout?.side !== "right" || isKept || type !== "normal";
+}
+document.getElementById("to-left").addEventListener("click", () => {
+  chrome.tabs.create({ url: "chrome://settings/?search=side+panel" });
+});
+document.getElementById("keep-side").addEventListener("click", async () => {
+  await chrome.storage.local.set({ [KEEP]: true });
+  offerLeft();
+});
+offerLeft();

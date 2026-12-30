@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Enhanced Browser",
-  "version": "0.46.0",
+  "version": "0.47.0",
   "description": "Internet speed on the icon, video downloads, recording, speed keys and floating video, page screenshots, page text for AI chats, tab search and duplicate tab cleanup.",
   "minimum_chrome_version": "127",
   "icons": {
@@ -17,6 +17,7 @@
     "nativeMessaging",
     "offscreen",
     "scripting",
+    "sidePanel",
     "storage",
     "tabs",
     "webRequest"
@@ -44,6 +45,9 @@
       "run_at": "document_start"
     }
   ],
+  "side_panel": {
+    "default_path": "search.html"
+  },
   "action": {
     "default_title": "Enhanced Browser",
     "default_popup": "popup.html"

@@ -35,6 +35,10 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 - **Update yt-dlp:** a button in the panel when an old version causes a failure. Built, being tried now.
 - **Helper check:** say in the panel if the helper is missing or old.
 
+## Tab search
+
+- **Tab search in the side panel:** `Option+T` opens it in Chrome's side panel, not in a small window at the icon. Built, being tried now.
+
 ## Panel
 
 - **Keyboard shortcut:** open the panel with a key.
