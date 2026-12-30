@@ -38,3 +38,7 @@ Tried, useful and kept.
 - **Shorter keys area:** one **Shortcuts** line that opens with a click.
 - **Copy for AI:** `Option+Shift+C` or a button copies what is on the screen as short text for an AI chat.
 - **Developer section:** Copy for AI and Slow APIs in one line of the panel that opens and closes.
+- **Update by itself:** the extension loads a new version from its folder without a click.
+- **Slow APIs:** the API calls of one tab wait 1, 3 or 10 seconds, or fail.
+- **Window and spark icon:** with a black, white and grey look.
+- **Version in the panel:** the last line shows it.
