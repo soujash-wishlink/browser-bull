@@ -81,3 +81,4 @@ Tried, useful and kept.
 - **Keys in Tabs:** the tabs of your window show their key, such as `⌘1`.
 - **No foreign errors:** Chrome does not list the errors of websites as errors of this extension.
 - **Next and previous tab keys:** the tabs beside the one in front show `⌥⌘→` and `⌥⌘←`.
+- **Follow the active tab:** the list scrolls to the active tab when it changes.

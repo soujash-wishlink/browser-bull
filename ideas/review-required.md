@@ -37,5 +37,4 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
-- **Follow the active tab:** the list scrolls to the active tab when it changes. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.
