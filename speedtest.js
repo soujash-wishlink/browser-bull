@@ -1,12 +1,14 @@
 // The speed test. It runs only when the user clicks the button, because it uses
 // data. It uses Cloudflare's public speed test servers.
 const HOST = "https://speed.cloudflare.com";
-const STREAMS = 4;
+const STREAMS = 6;
 const MAX_MS = 5000; // Each direction stops after this time.
 const WARMUP_MS = 500; // Slow start, left out of the result.
-const DOWNLOAD_BYTES = 10_000_000; // Per stream: 40 MB at most.
-const UPLOAD_CHUNK_BYTES = 500_000;
-const UPLOAD_CHUNKS = 8; // Per stream: 16 MB at most.
+// Many small pieces: Cloudflare allows only a few large downloads each hour.
+const DOWNLOAD = { piece: 1_000_000, most: 1_000_000, all: 40_000_000, run: downloadPiece };
+// An upload counts only when a piece ends, so a slow line needs small ones.
+const UPLOAD = { piece: 25_000, most: 400_000, all: 16_000_000, run: uploadPiece };
+const QUICK_MS = 300; // After a quicker piece, the next one is four times as large.
 
 export function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
@@ -40,8 +42,17 @@ async function request(path, options) {
     credentials: "omit",
     ...options,
   });
+  if (response.status === 429) throw new TooMany(Number(response.headers.get("retry-after")) || null);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response;
+}
+
+// Cloudflare wants us to wait. The seconds can be unknown.
+export class TooMany extends Error {
+  constructor(seconds) {
+    super("HTTP 429");
+    this.seconds = seconds;
+  }
 }
 
 // The delays of five small requests, in milliseconds.
@@ -56,7 +67,8 @@ export async function measureDelays(signal) {
   return times;
 }
 
-async function measure(onProgress, runStream, stopped) {
+// The streams take pieces until the time ends or all the bytes are used.
+async function measure(onProgress, { piece, most, all, run }, stopped) {
   const limit = AbortSignal.timeout(MAX_MS);
   const failed = new AbortController(); // Stops the other streams.
   const either = AbortSignal.any([limit, failed.signal, stopped]);
@@ -65,8 +77,18 @@ async function measure(onProgress, runStream, stopped) {
     counter.add(bytes, performance.now());
     onProgress(counter.mbps());
   };
+  let left = all;
+  const runStream = async () => {
+    let bytes = piece;
+    while (left >= bytes) {
+      left -= bytes;
+      const start = performance.now();
+      await run(bytes, add, either);
+      if (performance.now() - start < QUICK_MS) bytes = Math.min(most, bytes * 4);
+    }
+  };
   try {
-    await Promise.all(Array.from({ length: STREAMS }, () => runStream(add, either)));
+    await Promise.all(Array.from({ length: STREAMS }, runStream));
   } catch (error) {
     // Our own time limit is a normal end. Any other error is a real failure.
     if (stopped.aborted || !limit.aborted) {
@@ -77,8 +99,8 @@ async function measure(onProgress, runStream, stopped) {
   if (counter.mbps() === 0) throw new Error("No data was transferred");
 }
 
-async function downloadStream(add, signal) {
-  const response = await request(`/__down?bytes=${DOWNLOAD_BYTES}`, { signal });
+async function downloadPiece(bytes, add, signal) {
+  const response = await request(`/__down?bytes=${bytes}`, { signal });
   const reader = response.body.getReader();
   for (;;) {
     const { done, value } = await reader.read();
@@ -87,12 +109,10 @@ async function downloadStream(add, signal) {
   }
 }
 
-async function uploadStream(add, signal) {
-  const body = new Blob([new Uint8Array(UPLOAD_CHUNK_BYTES)], { type: "text/plain" });
-  for (let i = 0; i < UPLOAD_CHUNKS; i++) {
-    await request("/__up", { method: "POST", body, signal });
-    add(UPLOAD_CHUNK_BYTES);
-  }
+async function uploadPiece(bytes, add, signal) {
+  const body = new Blob([new Uint8Array(bytes)], { type: "text/plain" });
+  await request("/__up", { method: "POST", body, signal });
+  add(bytes);
 }
 
 // Calls update() with { status, ping, download, upload } as results come in. The signal stops it.
@@ -100,7 +120,7 @@ export async function runSpeedTest(update, signal) {
   update({ status: "Testing ping…" });
   update({ ping: median(await measureDelays(AbortSignal.any([AbortSignal.timeout(MAX_MS), signal]))) });
   update({ status: "Testing download…" });
-  await measure((download) => update({ download }), downloadStream, signal);
+  await measure((download) => update({ download }), DOWNLOAD, signal);
   update({ status: "Testing upload…" });
-  await measure((upload) => update({ upload }), uploadStream, signal);
+  await measure((upload) => update({ upload }), UPLOAD, signal);
 }

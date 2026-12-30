@@ -45,7 +45,8 @@ pin next to Enhanced Browser.
 Enhanced Browser uses no data of its own until you click **Start** for a speed test.
 One test uses at most 56 MB, against Cloudflare's public speed test servers, so
 Cloudflare sees your IP address. **Stop** ends the test, and it also stops if you close the
-tools. The **Internet** row uses about 15 KB when you click **Show**.
+tools. The **Internet** row uses about 15 KB when you click **Show**. If Cloudflare gets too many tests
+from your internet address, the row says how long to wait. With a VPN, others can share it.
 
 Save and record only videos that you have the right to save.
 

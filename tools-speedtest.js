@@ -1,5 +1,5 @@
 // The Speed test row of the panel. The test runs in this page, so closing the panel stops it.
-import { runSpeedTest } from "./speedtest.js";
+import { TooMany, runSpeedTest } from "./speedtest.js";
 
 const byId = (id) => document.getElementById(id);
 const button = byId("start");
@@ -27,7 +27,9 @@ function reset() {
 
 function explain(error) {
   if (!navigator.onLine) return "You are offline";
-  return error.message === "HTTP 429" ? "Try again later" : "Test failed";
+  if (!(error instanceof TooMany)) return "Test failed";
+  // Cloudflare counts all tests from one internet address.
+  return error.seconds ? `Limit reached, wait ${Math.ceil(error.seconds / 60)} min` : "Limit reached, try later";
 }
 
 async function start() {
@@ -44,12 +46,13 @@ async function start() {
     if (own.signal.aborted) return;
     console.log("Speed test failed:", error);
     text = explain(error);
+    results.hidden = true; // It is not complete.
   }
   if (running !== own) return;
   running = null;
   status.textContent = text;
   button.textContent = "Again";
-  close.hidden = false;
+  close.hidden = results.hidden; // A failed test has nothing to close.
 }
 
 export function setUpSpeedTest() {
