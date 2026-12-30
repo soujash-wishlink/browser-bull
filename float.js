@@ -19,14 +19,22 @@
 
   // A video that plays comes first, then the largest one.
   function findVideo() {
-    const [best] = [...document.querySelectorAll("video")]
+    const [best] = globalThis.browserBullVideos()
       .map((video) => ({ video, area: visibleArea(video) }))
       .filter(({ video, area }) => area > 0 && video.readyState > 0 && video.videoWidth > 0)
       .sort((a, b) => a.video.paused - b.video.paused || b.area - a.area);
     return best?.video;
   }
 
+  const tellOn = () => tell("on");
+  const tellOff = () => tell("off");
+  function watch(root) {
+    root.addEventListener("enterpictureinpicture", tellOn, { capture: true, signal });
+    root.addEventListener("leavepictureinpicture", tellOff, { capture: true, signal });
+  }
+
   async function float(video) {
+    watch(video.getRootNode()); // The events of a web component stay inside of it.
     try {
       video.disablePictureInPicture = false; // Some sites turn it off.
       await video.requestPictureInPicture();
@@ -55,8 +63,7 @@
   }
 
   addEventListener("keydown", onKey, { capture: true, signal });
-  document.addEventListener("enterpictureinpicture", () => tell("on"), { capture: true, signal });
-  document.addEventListener("leavepictureinpicture", () => tell("off"), { capture: true, signal });
+  watch(document);
   chrome.runtime.onMessage.addListener(({ floatVideo }) => {
     if (signal.aborted) return;
     if (floatVideo === "close" && document.pictureInPictureElement) document.exitPictureInPicture();

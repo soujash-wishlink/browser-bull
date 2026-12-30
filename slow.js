@@ -63,12 +63,14 @@ const describe = (choice) => {
 };
 
 async function setChoice(tabId, choice) {
+  // Chrome blocks some pages. Then the tab must not become slow later. A stop always counts.
+  if (choice) await apply(tabId, choice);
+  else await apply(tabId, choice).catch(() => {});
   const tabs = await getSlowTabs();
   if (choice) tabs[tabId] = choice;
   else delete tabs[tabId];
   await chrome.storage.session.set({ [TABS]: tabs });
   await register(Object.keys(tabs).length > 0);
-  await apply(tabId, choice);
   showBadge(tabId, choice);
   if (!choice) chrome.action.setBadgeBackgroundColor({ tabId, color: "#5c5c60" }).catch(() => {});
   showNotice(tabId, describe(choice));

@@ -8,7 +8,7 @@
 
   function findVideo(seconds) {
     const area = ({ clientWidth, clientHeight }) => clientWidth * clientHeight;
-    const [video] = [...document.querySelectorAll("video")]
+    const [video] = globalThis.browserBullVideos()
       .filter((item) => area(item) > 0 && Math.abs(item.duration - seconds) < MAX_DIFFERENCE)
       .sort((a, b) => area(b) - area(a));
     return video && { video, area: area(video) };

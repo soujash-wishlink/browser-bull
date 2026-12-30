@@ -5,7 +5,7 @@ const BACK_MS = 500;
 
 async function connect(tabId, seconds) {
   const target = { tabId, allFrames: true };
-  await chrome.scripting.executeScript({ target, files: ["peek-page.js"] });
+  await chrome.scripting.executeScript({ target, files: ["videos.js", "peek-page.js"] });
   const frames = await chrome.scripting.executeScript({
     target,
     func: (length) => globalThis.browserBullPeek?.look(length) ?? 0,

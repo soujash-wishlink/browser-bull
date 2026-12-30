@@ -15,3 +15,10 @@ export async function fixedKeys() {
     _execute_action: isMac ? "⌥O" : "Alt+O",
   };
 }
+
+// The keys of video-speed.js and float.js.
+export async function videoKeys() {
+  const { os } = await chrome.runtime.getPlatformInfo();
+  const alt = (key) => (os === "mac" ? `⌥${key}` : `Alt+${key}`);
+  return { faster: alt(">"), slower: alt("<"), normal: alt("0"), float: alt("P") };
+}

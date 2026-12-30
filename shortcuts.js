@@ -1,4 +1,4 @@
-import { fixedKeys, splitKeys } from "./keys.js";
+import { fixedKeys, splitKeys, videoKeys } from "./keys.js";
 
 const create = (tag, className, ...children) => {
   const element = document.createElement(tag);
@@ -31,12 +31,12 @@ async function render() {
   rows.push(createRow("Open a closed tab again (Chrome's own key)", reopen));
   document.getElementById("list").replaceChildren(...rows);
   // These keys are fixed. See video-speed.js and float.js.
-  const alt = (key) => (os === "mac" ? `⌥${key}` : `Alt+${key}`);
+  const { faster, slower, normal, float } = await videoKeys();
   document.getElementById("video-keys").replaceChildren(
-    createRow("Play faster, up to 3x", alt(">")),
-    createRow("Play slower", alt("<")),
-    createRow("Normal speed", alt("0")),
-    createRow("Float the video on top, or put it back", alt("P")),
+    createRow("Play faster, up to 3x", faster),
+    createRow("Play slower", slower),
+    createRow("Normal speed", normal),
+    createRow("Float the video on top, or put it back", float),
   );
 }
 

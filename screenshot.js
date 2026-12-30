@@ -66,9 +66,11 @@ async function take(tab, current, ask) {
   // Chrome takes a picture of the tab in front, so it must stay this tab.
   const check = async () => {
     if (current.cancelled) throw new Stopped("Screenshot stopped");
-    const { active, url } = await chrome.tabs.get(tab.id);
+    const { active } = await chrome.tabs.get(tab.id);
     if (!active) throw new Stopped("Screenshot stopped, because the tab changed");
-    if (url.split("#")[0] !== tab.url.split("#")[0]) throw new Stopped("Screenshot stopped, because the page changed");
+    // Not the address: some long pages change it while they scroll.
+    const isSame = await inPage(() => Boolean(globalThis.browserBullScreenshot)).catch(() => false);
+    if (!isSame) throw new Stopped("Screenshot stopped, because the page changed");
   };
 
   await chrome.scripting.insertCSS({ target, css: STYLE, origin: "USER" });

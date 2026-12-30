@@ -24,7 +24,7 @@
   }
 
   function findVideo() {
-    const [best] = [...document.querySelectorAll("video")]
+    const [best] = globalThis.browserBullVideos()
       .map((video) => ({ video, area: visibleArea(video) }))
       .filter(({ video, area }) => area > 0 && video.videoWidth > 0)
       .sort((a, b) => b.area - a.area);

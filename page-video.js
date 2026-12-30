@@ -8,6 +8,7 @@ function seesVideo() {
   const players = 'iframe[src*="youtube.com/embed"], iframe[src*="player.vimeo.com"]';
   return (
     [...document.querySelectorAll(`video, ${players}`)].some(isBig) ||
+    globalThis.browserBullVideos?.().some(isBig) ||
     document.querySelector('meta[property^="og:video"]') !== null
   );
 }
@@ -26,4 +27,12 @@ export function videoTitle(title) {
     .replace(/^\(\d+\+?\)\s*/, "")
     .replace(/\s+[-–|•]\s+(YouTube|Vimeo|Instagram|Facebook|TikTok|Dailymotion)$/i, "")
     .trim();
+}
+
+// The part of an address that says which page it is. A site can also change the address for
+// the time in the video, or for a place on the page.
+export function pageOf(url) {
+  const { origin, pathname, searchParams, hash } = new URL(url);
+  for (const name of ["t", "time", "start"]) searchParams.delete(name);
+  return `${origin}${pathname}?${searchParams}${/^#[/!]/.test(hash) ? hash : ""}`;
 }

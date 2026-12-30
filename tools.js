@@ -1,4 +1,4 @@
-import { fixedKeys } from "./keys.js";
+import { fixedKeys, videoKeys } from "./keys.js";
 import { hasVideo, videoTitle } from "./page-video.js";
 import { createPeek } from "./peek.js";
 import { createRange } from "./range.js";
@@ -262,11 +262,17 @@ const KEYS = {
   "close-duplicates": "Close duplicates",
   "copy-for-ai": "Copy for AI",
 };
-Promise.all([chrome.commands.getAll(), fixedKeys()]).then(([commands, fixed]) => {
-  for (const [name, label] of Object.entries(KEYS)) {
+const VIDEO_KEYS = {
+  faster: "Play faster",
+  slower: "Play slower",
+  normal: "Normal speed",
+  float: "Float video",
+};
+Promise.all([chrome.commands.getAll(), fixedKeys(), videoKeys()]).then(([commands, fixed, video]) => {
+  for (const [name, label] of Object.entries({ ...KEYS, ...VIDEO_KEYS })) {
     const { shortcut } = commands.find((command) => command.name === name) ?? {};
     const key = document.createElement("kbd");
-    key.textContent = shortcut || fixed[name] || "–";
+    key.textContent = shortcut || fixed[name] || video[name] || "–";
     const item = document.createElement("span");
     item.className = "key";
     item.append(key, label);

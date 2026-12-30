@@ -3,7 +3,7 @@
 import { videoTitle } from "./page-video.js";
 import { rangeName } from "./time.js";
 
-const FILES = ["mkv.js", "record-page.js"];
+const FILES = ["videos.js", "mkv.js", "record-page.js"];
 // Chrome does not play faster than 16x.
 export const SPEEDS = [2, 4, 8, 16];
 

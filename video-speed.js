@@ -26,7 +26,7 @@
 
   // A video that plays comes first, then the largest one.
   function findVideo() {
-    const [best] = [...document.querySelectorAll("video")]
+    const [best] = globalThis.browserBullVideos()
       .map((video) => ({ video, area: visibleArea(video) }))
       .filter(({ area }) => area > 0)
       .sort((a, b) => a.video.paused - b.video.paused || b.area - a.area);
@@ -36,6 +36,7 @@
   function change(step) {
     const video = findVideo();
     if (!video || !isActive) return false;
+    watch(video.getRootNode()); // The events of a web component stay inside of it.
     chosen = step === 0 ? 1 : Math.min(MAX, Math.max(MIN, video.playbackRate + step));
     video.playbackRate = chosen;
     chrome.runtime.sendMessage({ videoSpeed: chosen });
@@ -78,11 +79,15 @@
     else chosen = target.playbackRate;
   }
 
-  addEventListener("keydown", onKey, { capture: true, signal });
-  for (const type of ["emptied", "loadeddata", "playing"]) {
-    document.addEventListener(type, keepSpeed, { capture: true, signal });
+  function watch(root) {
+    for (const type of ["emptied", "loadeddata", "playing"]) {
+      root.addEventListener(type, keepSpeed, { capture: true, signal });
+    }
+    root.addEventListener("ratechange", onRate, { capture: true, signal });
   }
-  document.addEventListener("ratechange", onRate, { capture: true, signal });
+
+  addEventListener("keydown", onKey, { capture: true, signal });
+  watch(document);
   chrome.runtime.onMessage.addListener(({ videoStep }) => {
     if (videoStep !== undefined && !signal.aborted) change(videoStep);
   });

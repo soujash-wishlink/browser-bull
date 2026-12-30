@@ -11,7 +11,7 @@ removeHook(); // Left if Chrome stopped the worker.
 async function look(tabId) {
   const target = { tabId, allFrames: true };
   try {
-    await chrome.scripting.executeScript({ target, files: ["parts-page.js"] });
+    await chrome.scripting.executeScript({ target, files: ["videos.js", "parts-page.js"] });
     const func = () => globalThis.browserBullParts?.look();
     const frames = await chrome.scripting.executeScript({ target, func });
     return frames
