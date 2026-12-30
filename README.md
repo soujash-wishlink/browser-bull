@@ -10,7 +10,7 @@ toolbar icon.
   front. Click the icon again to close it. **Tabs** at the top changes to the tab search.
 - **Press Option+O** (Alt+O on Windows and Linux) to open or close the tools.
 - **Press Option+S** (Alt+S on Windows and Linux) to take a screenshot of the
-  whole page, not only the visible part. It is saved to Downloads as a PNG.
+  whole page, not only the visible part. It is copied, so you can paste it into any app.
 - **Press Option+C** (Alt+C on Windows and Linux) to copy the page title as a
   link, for apps such as Slack. Known tracking codes, such as `utm_source`, are
   removed from the link. This key works while the page or the side panel has the keyboard.
@@ -91,7 +91,10 @@ Nothing leaves the computer.
   **Stop** ends it. While the panel is open, the page and its picture are narrower.
 - Bars that stay on the screen show once, at the top. Bars at the bottom, such as
   cookie messages, are left out.
-- It saves the first 30,000 pixels of a very long page. On a Retina screen, a page
+- The picture goes to the clipboard, not to a file. Chrome needs the keyboard in the page or in
+  the panel for that. If you are in the address bar, a message asks you to click the page.
+- A page without `https` can't copy a picture. Then it is saved to Downloads, and a message says so.
+- It takes the first 30,000 pixels of a very long page. On a Retina screen, a page
   longer than about 16,000 pixels gets a smaller picture.
 - Pictures that load late are loaded first, which can use some data.
 
@@ -337,11 +340,11 @@ The number is the average of the last 3 seconds, and it updates every second.
   you clicked, and for short messages such as "Copied". To protect your work, it
   checks in each page if you typed something, and keeps only yes or no. It does
   not send page content anywhere.
-- **Modify data you copy and paste:** to copy the title as a link, and the page as text.
+- **Modify data you copy and paste:** to copy the title as a link, the page as text, and screenshots.
 - **Cookies:** to count the cookies of a site for Shared data. It uses only their names, sizes and
   end dates.
 - **Manage your downloads:** to see the progress of file downloads, and to
-  save screenshots.
+  save a screenshot if the page can't copy it.
 - **Communicate with cooperating native applications:** to start the helper when
   you click Check.
 - **Read your browsing history:** Chrome uses this name for the `tabs` permission.

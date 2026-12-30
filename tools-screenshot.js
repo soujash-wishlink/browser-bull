@@ -8,10 +8,10 @@ export function setUpScreenshotButton(getPage) {
   let isRunning = false;
   let timer = null;
 
-  function draw(text = name, isSaved = false) {
+  function draw(text = name, isDone = false) {
     line.textContent = button.title = text;
     button.classList.toggle("running", isRunning);
-    button.classList.toggle("done", isSaved);
+    button.classList.toggle("done", isDone);
     button.disabled = !isRunning && !/^https?:/.test(getPage().url);
   }
 
@@ -20,7 +20,7 @@ export function setUpScreenshotButton(getPage) {
     isRunning = running;
     clearTimeout(timer);
     if (running) return draw(`${text} · Stop`);
-    draw(text, text.startsWith("Saved"));
+    draw(text, /^(Copied|Saved)/.test(text));
     timer = setTimeout(draw, NOTICE_MS);
   }
 

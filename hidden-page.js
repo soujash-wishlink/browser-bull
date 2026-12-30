@@ -3,6 +3,7 @@ import { fitScale } from "./picture.js";
 
 let canvas = null; // The screenshot that is being joined.
 let context = null;
+let picture = null; // The finished one.
 let scale = 1;
 
 const jobs = {
@@ -43,9 +44,17 @@ const jobs = {
   },
 
   async finish() {
-    const blob = await canvas.convertToBlob({ type: "image/png" });
+    picture = await canvas.convertToBlob({ type: "image/png" });
     canvas = context = null;
-    return URL.createObjectURL(blob);
+    return { url: URL.createObjectURL(picture), size: picture.size };
+  },
+
+  // A part of the finished picture as text, for a page. See copy-picture.js.
+  async piece({ from, to }) {
+    const reader = new FileReader();
+    reader.readAsDataURL(picture.slice(from, to));
+    await new Promise((resolve) => (reader.onloadend = resolve));
+    return reader.result.split(",")[1];
   },
 };
 

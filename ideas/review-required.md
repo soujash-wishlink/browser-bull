@@ -37,4 +37,5 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
+- **Screenshot to the clipboard:** `Option+S` copies the full page screenshot instead of saving a file. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.

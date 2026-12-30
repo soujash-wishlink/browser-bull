@@ -1,5 +1,7 @@
 // Full page screenshots: takes one picture for each screen of the page and joins
-// them. Nothing leaves the computer.
+// them. The picture goes to the clipboard, or to Downloads if Chrome does not allow that. Nothing
+// leaves the computer.
+import { copyPicture } from "./copy-picture.js";
 import { withHiddenPage } from "./hidden.js";
 import { showNotice } from "./notice.js";
 import { fileName } from "./picture.js";
@@ -14,8 +16,9 @@ const STYLE = `
 `;
 
 const SHORT = {
-  "Screenshot saved to Downloads": "Saved to Downloads",
-  "Screenshot saved, only the first part of this long page": "Saved the first part only",
+  "Screenshot copied": "Copied",
+  "Screenshot copied, only the first part of this long page": "Copied the first part only",
+  "Can't copy here, screenshot saved to Downloads": "Saved to Downloads",
   "Screenshot stopped, because the tab changed": "Stopped, the tab changed",
   "Screenshot stopped, because the page changed": "Stopped, the page changed",
 };
@@ -42,8 +45,9 @@ async function start(tab) {
   let notice;
   tell(tab.windowId, true, "Starting");
   try {
-    const cut = await withHiddenPage((ask) => take(tab, run, ask));
-    notice = cut ? "Screenshot saved, only the first part of this long page" : "Screenshot saved to Downloads";
+    const { cut, isCopied } = await withHiddenPage((ask) => take(tab, run, ask));
+    if (!isCopied) notice = "Can't copy here, screenshot saved to Downloads";
+    else notice = cut ? "Screenshot copied, only the first part of this long page" : "Screenshot copied";
   } catch (error) {
     console.log("Screenshot failed:", error);
     notice = error instanceof Stopped ? error.message : "Screenshot failed";
@@ -98,13 +102,16 @@ async function take(tab, current, ask) {
     await chrome.scripting.removeCSS({ target, css: STYLE, origin: "USER" }).catch(() => {});
   }
 
-  const url = await ask("finish");
+  const picture = await ask("finish");
+  tell(tab.windowId, true, "Copying");
+  if (await copyPicture(tab, picture, ask)) return { cut, isCopied: true };
+  const { url } = picture;
   const downloadId = await chrome.downloads.download({
     url,
     filename: fileName(tab.title ?? "", new Date()),
   });
   await downloaded(downloadId); // The hidden page holds the picture until then.
-  return cut;
+  return { cut, isCopied: false };
 }
 
 function downloaded(id) {

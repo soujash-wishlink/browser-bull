@@ -36,6 +36,17 @@ async function connect(view) {
   });
 }
 
+// Copies a screenshot if the panel has the keyboard. See copy-picture.js.
+chrome.runtime.onMessage.addListener(({ copyPicture: url }, sender, answer) => {
+  if (!url || !document.hasFocus()) return;
+  const picture = fetch(url).then((response) => response.blob());
+  navigator.clipboard.write([new ClipboardItem({ "image/png": picture })]).then(
+    () => answer(true),
+    () => answer(false),
+  );
+  return true;
+});
+
 export function setUpSide(view) {
   connect(view);
   document.getElementById("version").textContent = `Version ${chrome.runtime.getManifest().version}`;
