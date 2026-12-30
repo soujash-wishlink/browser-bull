@@ -63,3 +63,5 @@ Tried, useful and kept.
 - **Windows and order in Tabs:** newest tab first, drag to move a tab, Window 1, 2, 3 with a close button each.
 - **Smooth move of a tab:** the tab follows the pointer, and the others slide away to make room.
 - **Highlight the active tab:** a filled row instead of a dot marks the tab in front.
+- **Fold the other windows:** Window 1, 2, 3 stay in the same order, the others are folded until you open them and then stay open, and the list opens in the window you go to.
+- **New window:** a button below the list of tabs opens a window, and takes a dropped tab.
