@@ -398,7 +398,8 @@
   const isDataCell = (element) =>
     !element.querySelector("table, ul, ol, form, h1, h2, h3") && element.textContent.length < 300;
 
-  function describeScreen(lastClicked) {
+  // numbers has the elements that the user marked. See marker.js.
+  function describeScreen(lastClicked, numbers) {
     const lines = [];
     let line = "";
     let prefix = ""; // For the next text, such as "- ".
@@ -468,6 +469,13 @@
           cells: isRow ? { count: 0 } : cell ? null : cells,
         };
         for (const child of childrenOf(node)) walk(child, inside);
+      }
+
+      const number = numbers.get(node);
+      if (number) {
+        // Its own text can be on the last line already.
+        if (tidy(line) || lines.length === count) line += ` (mark ${number}) `;
+        else lines.push(`${lines.pop()} (mark ${number})`);
       }
 
       if (isOwnLine || (isBlock && !(cell && cells))) endLine();
@@ -556,7 +564,9 @@
 
   function describeMark({ element, area, isElement, note }) {
     const size = `${Math.round(area.width)} × ${Math.round(area.height)} px`;
+    // The click can be on a part inside of a button.
     const control = isElement ? findControl(element) : null;
+    const main = control?.element ?? element;
     let what;
     if (control) what = quote(control.kind, nameOf(control.element, control.kind));
     else {
@@ -565,7 +575,7 @@
       if (kind) what = quote(kind, words);
       else what = words ? `${isElement ? "text" : "area with"} "${shorten(words, 200)}"` : "area without text";
     }
-    return { what, where: `${isElement ? "" : "in "}${shortSelector(element)}, ${size}`, note };
+    return { what, where: `${isElement ? "" : "in "}${shortSelector(main)}, ${size}`, note };
   }
 
   // clickId says which click is the last one of the tab. It can be on another page.
@@ -577,7 +587,13 @@
     try {
       const element = clicked && clicked.id === clickId ? clicked.element.deref() : null;
       const marks = marked.map(describeMark);
-      return { scrolled: scrolledPercent(), selected: selectedText(), screen: describeScreen(element), marks };
+      const numbers = new Map();
+      marked.forEach(({ element: at, isElement }, index) => {
+        if (!isElement) return;
+        const main = findControl(at)?.element ?? at;
+        numbers.set(main, numbers.has(main) ? `${numbers.get(main)}, ${index + 1}` : index + 1);
+      });
+      return { scrolled: scrolledPercent(), selected: selectedText(), screen: describeScreen(element, numbers), marks };
     } finally {
       marker?.setHidden(false);
       styles.clear();
