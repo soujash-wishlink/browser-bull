@@ -66,6 +66,7 @@ export const jitter = (times) =>
 // Calls add(label, value) for each detail. Null means that it is not known.
 export async function describeConnection(add) {
   add("Status", navigator.onLine ? "Online" : "Offline");
+  add("Browser", await describeBrowser().catch(() => null));
   if (!navigator.onLine) return;
   // First and alone, because other requests at the same time make it slower.
   const delays = await measureDelays(AbortSignal.timeout(WAIT_MS)).catch(() => null);
@@ -86,29 +87,59 @@ export async function describeConnection(add) {
   add("Nearest server", known ? `Cloudflare ${known.colo}` : null);
 }
 
+// For example "Chrome 150.0.7000.10, macOS 26.1".
+async function describeBrowser() {
+  const { fullVersionList, platform, platformVersion } = await navigator.userAgentData.getHighEntropyValues([
+    "fullVersionList",
+    "platformVersion",
+  ]);
+  const { brand, version } =
+    fullVersionList.find((item) => !/not|chromium/i.test(item.brand)) ??
+    fullVersionList.find((item) => item.brand === "Chromium");
+  return `${brand.replace("Google ", "")} ${version}, ${platform} ${platformVersion}`.trim();
+}
+
 // Runs in the page. The browser measured all of this when the page loaded.
-function readTimes() {
+async function readTimes() {
   const [page] = performance.getEntriesByType("navigation");
   if (!page) return null;
   const files = performance.getEntriesByType("resource");
-  const slowest = files.reduce((a, b) => (b.duration > (a?.duration ?? 0) ? b : a), null);
   const all = [page, ...files];
+  // Chrome gives the largest content only to an observer.
+  const largest = await new Promise((resolve) => {
+    const observer = new PerformanceObserver((list) => resolve(list.getEntries().at(-1)?.startTime ?? null));
+    observer.observe({ type: "largest-contentful-paint", buffered: true });
+    setTimeout(() => {
+      observer.disconnect();
+      resolve(null);
+    }, 100);
+  });
+  const slowest = (items, count) =>
+    items
+      .sort((a, b) => b.duration - a.duration)
+      .slice(0, count)
+      .map(({ name, duration }) => ({ url: name, time: duration }));
+  const isCall = ({ initiatorType }) => initiatorType === "fetch" || initiatorType === "xmlhttprequest";
   return {
     protocol: page.nextHopProtocol,
     status: page.responseStatus,
+    isFromWorker: page.workerStart > 0,
+    isFromCache: page.transferSize === 0 && page.decodedBodySize > 0,
+    redirect: page.redirectEnd - page.redirectStart,
     dns: page.domainLookupEnd - page.domainLookupStart,
     connect: page.connectEnd - page.connectStart,
     tls: page.secureConnectionStart ? page.connectEnd - page.secureConnectionStart : 0,
     wait: page.responseStart ? page.responseStart - page.requestStart : null,
     paint: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null,
+    largest,
     load: page.loadEventEnd || null,
     requests: all.length,
-    isFull: files.length >= 250, // Chrome keeps no more, unless the page asks for it.
+    isFull: [250, 3000].includes(files.length), // Chrome keeps no more. See page-start.js.
     cached: all.filter((item) => item.transferSize === 0 && item.decodedBodySize > 0).length,
-    failed: all.filter((item) => item.responseStatus >= 400).length,
     bytes: all.reduce((sum, item) => sum + (item.transferSize || 0), 0),
     isHidden: all.some((item) => item.transferSize === 0 && item.decodedBodySize === 0),
-    slowest: slowest && { url: slowest.name, time: slowest.duration },
+    slowFile: slowest(files.filter((item) => !isCall(item)), 1)[0] ?? null,
+    slowCalls: slowest(files.filter(isCall), 3),
   };
 }
 
@@ -116,7 +147,7 @@ const PROTOCOLS = { "http/1.1": "HTTP/1.1", h2: "HTTP/2", h3: "HTTP/3" };
 export const formatMs = (ms) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} sec` : `${Math.round(ms)} ms`);
 export function formatBytes(bytes) {
   if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(1)} MB`;
-  return `${Math.round(bytes / 1000)} KB`;
+  return `${Math.ceil(bytes / 1000)} KB`;
 }
 
 function fileName(address) {
@@ -128,10 +159,52 @@ function fileName(address) {
   }
 }
 
-// What the panel shows for the page in front, from its times and its server.
-export function formatPage(times, server) {
+const REASONS = {
+  NAME_NOT_RESOLVED: "DNS failed",
+  CONNECTION_REFUSED: "Refused",
+  CONNECTION_RESET: "Connection lost",
+  CONNECTION_CLOSED: "Connection lost",
+  TIMED_OUT: "Timed out",
+  CONNECTION_TIMED_OUT: "Timed out",
+  INTERNET_DISCONNECTED: "Offline",
+  NETWORK_CHANGED: "Network changed",
+  BLOCKED_BY_CLIENT: "Blocked", // By an extension, such as an ad blocker.
+  BLOCKED_BY_RESPONSE: "Blocked by site",
+};
+// From a status, or from an error of Chrome such as "net::ERR_TIMED_OUT".
+export function formatReason(reason) {
+  const name = reason.replace("net::ERR_", "");
+  if (/^\d+$/.test(name)) return name;
+  if (name.startsWith("CERT_")) return "Bad certificate";
+  return REASONS[name] ?? name[0] + name.slice(1).toLowerCase().replaceAll("_", " ");
+}
+
+// The path of an address, with the host if it is not the host of the page.
+function shorten(address, host) {
+  try {
+    const { hostname, pathname } = new URL(address);
+    return hostname === host ? pathname : hostname + pathname;
+  } catch {
+    return address;
+  }
+}
+
+function formatSize({ bytes, isHidden, isFull, isFromWorker }, log) {
+  // The log knows the sizes that a site hides from the page.
+  const isExact = log?.isWhole ? log.unsized === 0 && !isFromWorker : !isHidden && !isFull;
+  return `${isExact ? "" : "At least "}${formatBytes(Math.max(bytes, log?.bytes ?? 0))}`;
+}
+
+function formatFailed(log) {
+  if (log?.failed) return String(log.failed);
+  return log?.isWhole ? "None" : null;
+}
+
+// What the panel shows for the page in front, from its times and its log. See page-requests.js.
+export function formatPage(times, log, host) {
   if (!times) return null;
-  const status = times.status || server?.status;
+  const { main } = log ?? {};
+  const status = times.status || main?.status;
   const ms = (time) => (time === null ? null : formatMs(time));
   // Without a new connection, the first three take no time.
   const steps = [
@@ -141,6 +214,9 @@ export function formatPage(times, server) {
     ["Answer", times.wait ?? 0],
   ];
   const cached = times.cached ? `, ${times.cached} from cache` : "";
+  let from = null;
+  if (times.isFromWorker) from = "Service worker, in your browser";
+  else if (times.isFromCache) from = "Cache of your browser";
   return {
     state: [status || null, PROTOCOLS[times.protocol] ?? times.protocol].filter(Boolean).join(" · "),
     numbers: [
@@ -150,12 +226,21 @@ export function formatPage(times, server) {
     ],
     steps: times.connect > 0 ? steps.map(([label, time]) => [label, time, formatMs(time)]) : [],
     rows: [
+      ["Largest content", ms(times.largest)],
+      ["Redirects", times.redirect > 0 ? formatMs(times.redirect) : null],
       ["Requests", `${times.requests}${times.isFull ? " or more" : ""}${cached}`],
-      ["Failed", times.failed ? String(times.failed) : null],
-      ["Size", `${times.isHidden || times.isFull ? "At least " : ""}${formatBytes(times.bytes)}`],
-      ["Slowest file", times.slowest && `${formatMs(times.slowest.time)}, ${fileName(times.slowest.url)}`],
-      ["Server", server?.ip ?? null],
+      ["Failed", formatFailed(log)],
+      ["Size", formatSize(times, log)],
+      ["Slowest file", times.slowFile && `${formatMs(times.slowFile.time)}, ${fileName(times.slowFile.url)}`],
+      ["Page from", from],
+      ["Server", [main?.server, main?.ip].filter(Boolean).join(", ") || null],
+      ["Server cache", main?.cache ?? null],
+      ["Request ID", main?.requestId ?? null],
     ].filter(([, value]) => value !== null),
+    failures: (log?.failures ?? [])
+      .slice(0, 5)
+      .map(({ reason, method, url }) => [formatReason(reason), `${method} ${shorten(url, host)}`]),
+    calls: times.slowCalls.map(({ url, time }) => [formatMs(time), shorten(url, host)]),
   };
 }
 
@@ -164,8 +249,9 @@ export async function describePage({ id, url }) {
   if (!/^https?:/.test(url)) return null;
   try {
     const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: id }, func: readTimes });
-    const server = await chrome.runtime.sendMessage({ pageServer: id });
-    return formatPage(result, server);
+    const { origin, hostname } = new URL(url);
+    const log = await chrome.runtime.sendMessage({ pageRequests: id, origin });
+    return formatPage(result, log, hostname);
   } catch {
     return null;
   }

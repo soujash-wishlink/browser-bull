@@ -11,7 +11,7 @@ const copy = byId("internet-copy");
 const again = byId("internet-again");
 const note = status.textContent;
 const NUMBERS = ["Delay", "Country", "Cloudflare WARP"];
-const ROWS = ["Jitter", "IPv4 address", "IPv6 address", "Provider", "Nearest server"];
+const ROWS = ["Browser", "Jitter", "IPv4 address", "IPv6 address", "Provider", "Nearest server"];
 
 const create = (tag, ...children) => {
   const element = document.createElement(tag);
@@ -29,15 +29,21 @@ function drawNumbers(id, numbers) {
   );
 }
 
-function drawRows(id, rows) {
-  byId(id).replaceChildren(
+function drawRows(list, rows) {
+  list.replaceChildren(
     ...rows.flatMap(([label, value]) => {
       const text = create("dd", value);
       text.title = value;
-      if (label === "Failed") text.className = "bad";
+      if (label === "Failed" && value !== "None") text.className = "bad";
       return [create("dt", label), text];
     }),
   );
+}
+
+function drawBlock(id, rows) {
+  const block = byId(id);
+  block.hidden = rows.length === 0;
+  drawRows(block.querySelector("dl"), rows);
 }
 
 // One piece of the bar for each step, from light to dark.
@@ -75,7 +81,7 @@ export function setUpInternetRow() {
     // While it looks, the empty lines keep their place.
     const isDone = !again.disabled;
     drawRows(
-      "connection-rows",
+      byId("connection-rows"),
       ROWS.map((label) => [label.replace(" address", ""), connection.get(label) ?? (isDone ? null : "…")]).filter(
         ([, value]) => value,
       ),
@@ -109,8 +115,15 @@ export function setUpInternetRow() {
     byId("page-numbers").hidden = !found;
     drawNumbers("page-numbers", found?.numbers ?? []);
     drawSteps(found?.steps ?? []);
-    drawRows("page-rows", found?.rows ?? []);
+    drawRows(byId("page-rows"), found?.rows ?? []);
+    drawBlock("failures", found?.failures ?? []);
+    drawBlock("calls", found?.calls ?? []);
   }
+
+  // A request of the page ended while the row is open.
+  chrome.runtime.onMessage.addListener(({ pageChanged }) => {
+    if (pageChanged === page.id && pageChanged !== undefined && !box.hidden) readPage();
+  });
 
   button.addEventListener("click", () => {
     box.hidden = !box.hidden;
@@ -132,12 +145,14 @@ export function setUpInternetRow() {
   copy.addEventListener("click", async () => {
     const write = (lines) =>
       lines.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join("\n");
-    let text = `Internet connection\n${write([...connection])}`;
+    let text = `Internet connection\nTime: ${new Date().toString()}\n${write([...connection])}`;
     if (details) {
-      const { state, numbers, steps, rows } = details;
+      const { state, numbers, steps, rows, failures, calls } = details;
       const times = steps.map(([label, , time]) => [label, time]);
       text += `\n\nPage: ${cleanAddress(page.url)}\n`;
       text += write([["Answer", state], ...numbers, ...times.slice(0, 3), ...rows]);
+      if (failures.length > 0) text += `\n\nFailed requests\n${write(failures)}`;
+      if (calls.length > 0) text += `\n\nSlowest API calls\n${write(calls)}`;
     }
     try {
       await navigator.clipboard.writeText(text);

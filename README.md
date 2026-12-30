@@ -152,20 +152,27 @@ speeds.
 
 Click **Show** in the **Internet** row of the panel to see:
 
-- **Your connection:** the delay, the jitter, your IPv4 and IPv6 address, your provider, the country,
-  the nearest Cloudflare server, and if Cloudflare WARP is on.
-- **The page in front:** the address of its server, the protocol, the times of DNS, connect,
-  TLS, the first answer, the first content and the full load, the number and the size of the
-  requests, and the slowest file. It follows the tab in front.
+- **Your connection:** the delay, the jitter, your browser and system, your IPv4 and IPv6
+  address, your provider, the country, the nearest Cloudflare server, and if Cloudflare WARP
+  is on.
+- **The page in front:** its protocol, the times of DNS, connect, TLS, the first answer, the
+  first and the largest content and the full load, the number and the size of the requests,
+  the slowest file, its server, the cache status and the request ID. It also says if the page
+  came from a service worker or from the cache of your browser.
+- **Failed requests:** the last five, with the status or the reason, such as "DNS failed".
+  "Blocked" means that an extension stopped it, such as an ad blocker.
+- **Slowest API calls:** the three slowest `fetch` and `XMLHttpRequest` calls.
 
-**Copy all** copies it as text. It has your IP address, so look where you paste it.
+The page part follows the tab in front, and it changes when more requests end. **Copy all**
+copies everything as text, with the time. It has your IP address, so look where you paste it.
 
 - The first part asks Cloudflare. To find the provider, it looks up your IP address in the
-  public DNS list of Team Cymru, through Cloudflare. The second part uses no internet.
-- Sites can hide the size of files from other servers. Then it says "At least".
+  public DNS list of Team Cymru, through Cloudflare. The other parts use no internet.
 - With Cloudflare WARP on, the addresses belong to WARP, so your real provider is hidden.
-- Chrome counts about 250 requests for a page. Then it says "or more".
-- **Server address** is unknown for pages that were open before the extension.
+- The failed requests of each page stay in the memory of Chrome, without the part of the
+  address after "?", because that part can be secret.
+- Pages that were open before the extension show less, until you reload them. "At least"
+  means that some sizes are not known.
 
 ## Slow APIs
 

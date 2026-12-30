@@ -27,6 +27,7 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## For developers
 
+- **More internet details:** failed requests with their reason, the slowest API calls, the server, its cache and the request ID. Built, being tried now.
 - **Limit the whole speed:** slow down everything in a tab, also images. It needs the debugger permission, and Chrome shows a bar while it is on.
 
 ## Setup
