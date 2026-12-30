@@ -23,6 +23,19 @@ test("hides secrets in the path, after # and before the site", () => {
   clean("data:text/html,secret", "data:…");
 });
 
+test("hides the code of a meeting", () => {
+  clean("https://meet.google.com/abc-defg-hij", "https://meet.google.com/…");
+  clean("https://meet.google.com/landing", "https://meet.google.com/landing");
+});
+
+test("hides a place on a map", () => {
+  clean("https://www.google.com/maps/@12.3456789,65.4321098,15z", "https://www.google.com/maps/@…,15z");
+  clean("https://a.com/maps/place/Cafe/@-12.34,65.43,17z/data=!3d-12.345!4d65.432", "https://a.com/maps/place/Cafe/@…,17z/…");
+  clean("https://a.com/x!3d12.3456", "https://a.com/x!3d…");
+  clean("https://a.com/?ll=12.345%2C65.432&z=5", "https://a.com/?ll=…&z=5");
+  clean("https://a.com/v1.25,2/p", "https://a.com/v1.25,2/p");
+});
+
 test("keeps normal addresses, and removes tracking codes", () => {
   for (const address of [
     "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s",

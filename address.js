@@ -63,6 +63,14 @@ function cleanHash(hash) {
   return first + (query === undefined ? "" : `?${cleanPairs(query)}`);
 }
 
+// A place on a map can be the home of the user. Such as "@12.34567,65.43210" or "!3d12.3!4d65.4".
+const PLACE = /-?\d{1,3}\.\d{2,}(,|%2C)(\+|%20)?-?\d{1,3}\.\d{2,}/gi;
+const PLACE_PART = /(![1-4]d)-?\d{1,3}\.\d+/g;
+// Anyone with the code can ask to join the meeting.
+const MEETING = /(meet\.google\.com\/)[a-z]{3}-[a-z]{4}-[a-z]{3}\b/;
+const hidePrivate = (text) =>
+  text.replace(PLACE, HIDDEN).replace(PLACE_PART, `$1${HIDDEN}`).replace(MEETING, `$1${HIDDEN}`);
+
 export function cleanAddress(address) {
   const [, scheme] = /^([a-z][a-z\d+.-]*):/i.exec(address) ?? [];
   if (/^(data|blob|javascript)$/i.test(scheme ?? "")) return `${scheme}:${HIDDEN}`;
@@ -74,10 +82,11 @@ export function cleanAddress(address) {
   }
   const [, start, path, query, hash] =
     /^([a-z][a-z\d+.-]*:\/\/[^/?#]*)?([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/is.exec(link);
-  const cleaned =
+  const cleaned = hidePrivate(
     (start ?? "").replace(/\/\/.*@/, "//") + // A name and a password before the site.
-    cleanPath(path) +
-    (query === undefined ? "" : `?${cleanPairs(query)}`) +
-    (hash === undefined ? "" : `#${cleanHash(hash)}`);
+      cleanPath(path) +
+      (query === undefined ? "" : `?${cleanPairs(query)}`) +
+      (hash === undefined ? "" : `#${cleanHash(hash)}`),
+  );
   return cleaned.length > MAX_ADDRESS ? cleaned.slice(0, MAX_ADDRESS - 1) + HIDDEN : cleaned;
 }

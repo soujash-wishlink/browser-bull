@@ -180,9 +180,11 @@ Click **Show** in the **Shared data** row, under **Security**, to see what the s
 gets from your browser:
 
 - **Other sites that get data:** the page contacts them too, and they see at least your IP
-  address and browser. Known trackers come first. The list of trackers in `sites.js` is short,
+  address and browser. Known trackers come first. Sites of the same company come last, and
+  they are not in the numbers. The list of trackers in `sites.js` is short,
   so a site without a mark can still be one.
-- **Permissions:** what you allowed, what you blocked, and what the site must ask for.
+- **Permissions:** what you allowed, what you blocked, and what the site must ask for. What you
+  allowed also shows as small icons on the closed row.
 - **Saved on your computer:** the number, the size and the names of its cookies, and the size
   of its other storage. The values of cookies are never shown, because they can be a login.
 - **Can read without asking:** such as your languages, time zone, screen and graphics chip.

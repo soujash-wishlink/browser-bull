@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cleanGraphics, formatCookies, formatSite, listOthers } from "../site-data.js";
-import { siteOf, trackerName } from "../sites.js";
+import { isSameCompany, siteOf, trackerName } from "../sites.js";
 
 test("finds the site of a host", () => {
   assert.equal(siteOf("www.example.com"), "example.com");
@@ -9,6 +9,12 @@ test("finds the site of a host", () => {
   assert.equal(siteOf("example.com"), "example.com");
   assert.equal(siteOf("192.0.2.1"), "192.0.2.1");
   assert.equal(siteOf("localhost"), "localhost");
+});
+
+test("knows the sites of one company", () => {
+  assert.ok(isSameCompany("google.co.in", "gstatic.com"));
+  assert.ok(!isSameCompany("google.com", "facebook.com"));
+  assert.ok(!isSameCompany("notgoogle.com", "google.com"));
 });
 
 test("knows common trackers", () => {
@@ -26,6 +32,9 @@ test("lists the other sites, trackers first", () => {
   assert.deepEqual([count, trackers], [2, 1]);
   assert.deepEqual(rows, [["hotjar.com", "Tracker: Hotjar", true], ["b.com", "5 requests", false]]);
   assert.equal(listOthers(null, "a.com").count, null);
+  const maps = listOthers({ "gstatic.com": { count: 31, tracker: null }, "googlesyndication.com": { count: 1, tracker: "Google Ads" } }, "google.com");
+  assert.deepEqual([maps.count, maps.trackers], [0, 0]);
+  assert.deepEqual(maps.rows[0], ["gstatic.com", "Same company, 31 requests"]);
   const many = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`s${i}.com`, { count: 1, tracker: null }]));
   assert.deepEqual(listOthers(many, "a.com").rows.at(-1), ["And", "3 more"]);
 });
@@ -34,9 +43,10 @@ test("describes cookies without their values", () => {
   const cookies = [
     { name: "sid", value: "very-secret", expirationDate: 864000 },
     { name: "lang", value: "en" },
+    { name: "lang", value: "fr" },
   ];
   const rows = Object.fromEntries(formatCookies(cookies, 0));
-  assert.equal(rows.Cookies, "2, 1 KB with each request");
+  assert.equal(rows.Cookies, "3, 1 KB with each request");
   assert.equal(rows["Stay after closing"], "1, up to 10 days");
   assert.equal(rows["Cookie names"], "lang, sid");
   assert.ok(!JSON.stringify(rows).includes("secret"));

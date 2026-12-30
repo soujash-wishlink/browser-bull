@@ -159,6 +159,8 @@ dt { max-width: 150px; overflow: hidden; color: var(--quiet); text-overflow: ell
 dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 h4 { margin: 12px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 500; }
 #failures dt { color: var(--wrong); }
+#site-icons { display: flex; gap: 4px; margin-top: 3px; }
+#site-icons svg { display: block; width: 20px; height: 20px; padding: 3px; border-radius: 6px; stroke: var(--wrong); }
 #site-details dd { display: -webkit-box; overflow-wrap: anywhere; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
 .bad, .card header .bad { color: var(--wrong); }
 /* The steps before the first answer, each as long as its time. */

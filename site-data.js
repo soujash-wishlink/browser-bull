@@ -1,13 +1,13 @@
 // What the browser gives to the site in front. It reads only names, numbers and settings,
 // never the values of cookies or what the user typed. It uses no internet.
 import { describeBrowser, formatBytes } from "./internet.js";
-import { siteOf } from "./sites.js";
+import { isSameCompany, siteOf } from "./sites.js";
 
 const DAY_MS = 86_400_000;
 const MOST_SITES = 8;
 
-// Runs in the page, because each site has its own storage and permissions.
-async function readSite() {
+// Both run in the page, because each site has its own permissions and storage.
+async function findPermissions() {
   const PERMISSIONS = {
     geolocation: "Location",
     camera: "Camera",
@@ -28,6 +28,10 @@ async function readSite() {
       // This Chrome or this page does not have it.
     }
   }
+  return permissions;
+}
+
+async function readSite() {
   const sizeOf = (read) => {
     try {
       // Two bytes for each letter.
@@ -45,7 +49,6 @@ async function readSite() {
   };
   return {
     isEncrypted: location.protocol === "https:",
-    permissions,
     pageStorage: sizeOf(() => localStorage) + sizeOf(() => sessionStorage),
     database: (await navigator.storage?.estimate().catch(() => null))?.usage ?? 0,
     languages: [...navigator.languages],
@@ -76,7 +79,7 @@ export function formatCookies(cookies, now) {
   return [
     ["Cookies", `${cookies.length}, ${formatBytes(bytes)} with each request`],
     ["Stay after closing", kept.length > 0 ? `${kept.length}${longest}` : "None"],
-    ["Cookie names", cookies.map(({ name }) => name).sort().join(", ")],
+    ["Cookie names", [...new Set(cookies.map(({ name }) => name))].sort().join(", ")],
   ];
 }
 
@@ -86,20 +89,24 @@ export function listOthers(sites, own) {
   if (!sites) return { count: null, trackers: null, rows: [["Not known", "Reload the page to see them"]] };
   const all = Object.entries(sites)
     .filter(([site]) => site !== own)
-    .sort(([, a], [, b]) => Boolean(b.tracker) - Boolean(a.tracker) || b.count - a.count);
-  const rows = all.slice(0, MOST_SITES).map(([site, { count, tracker }]) => {
+    .map(([site, { count, tracker }]) => ({ site, count, isOwn: isSameCompany(site, own), tracker }));
+  const others = all.filter(({ isOwn }) => !isOwn);
+  // An own site of the company is not a stranger, also if others know it as a tracker.
+  const rank = ({ isOwn, tracker }) => (isOwn ? 2 : tracker ? 0 : 1);
+  all.sort((a, b) => rank(a) - rank(b) || b.count - a.count);
+  const rows = all.slice(0, MOST_SITES).map(({ site, count, isOwn, tracker }) => {
     const requests = `${count} ${count === 1 ? "request" : "requests"}`;
+    if (isOwn) return [site, `Same company, ${requests}`];
     return [site, tracker ? `Tracker: ${tracker}` : requests, Boolean(tracker)];
   });
   const more = all.length - rows.length;
   if (more > 0) rows.push(["And", `${more} more`]);
-  return { count: all.length, trackers: all.filter(([, { tracker }]) => tracker).length, rows };
+  return { count: others.length, trackers: others.filter(({ tracker }) => tracker).length, rows };
 }
 
 export function formatSite(site, cookies, others, browser, now) {
-  const { permissions: states, screen: [width, height, scale] } = site;
-  const byState = (state) => Object.keys(states).filter((label) => states[label] === state);
-  const [allowed, blocked, asks] = ["granted", "denied", "prompt"].map(byState);
+  const { permissions, screen: [width, height, scale] } = site;
+  const [allowed, blocked, asks] = ["granted", "denied", "prompt"].map((state) => withState(permissions, state));
   const stored = site.pageStorage + site.database;
   return {
     state: site.isEncrypted ? "Encrypted" : "Not encrypted",
@@ -126,22 +133,48 @@ export function formatSite(site, cookies, others, browser, now) {
       ["Processor", site.cores && `${site.cores} cores`],
       ["Memory", site.memory && `About ${site.memory} GB`],
       ["Graphics", cleanGraphics(site.graphics)],
-      ["Internet speed", site.speed && `About ${site.speed} Mbps`],
+      ["Internet speed", site.speed && (site.speed < 10 ? `About ${site.speed} Mbps` : "10 Mbps or more")],
       ["You came from", site.from],
     ].filter(([, value]) => value),
   };
+}
+
+// The cookies that the browser sends to this page. Chrome keeps some cookies apart for each
+// site in the address bar, so those that belong to other sites do not count.
+async function getCookies(url) {
+  const { protocol, hostname } = new URL(url);
+  const topLevelSite = `${protocol}//${siteOf(hostname)}`;
+  const found = await Promise.all([
+    chrome.cookies.getAll({ url }),
+    chrome.cookies.getAll({ url, partitionKey: { topLevelSite } }).catch(() => []),
+  ]);
+  const idOf = ({ name, domain, path, partitionKey }) => JSON.stringify([name, domain, path, partitionKey?.topLevelSite]);
+  return [...new Map(found.flat().map((cookie) => [idOf(cookie), cookie])).values()];
+}
+
+const run = async (tabId, func) => {
+  const [{ result }] = await chrome.scripting.executeScript({ target: { tabId }, func });
+  return result;
+};
+
+const withState = (permissions, state) => Object.keys(permissions).filter((label) => permissions[label] === state);
+
+// The names of what the user allowed for this page, such as "Camera".
+export async function findAllowed({ id, url }) {
+  if (!/^https?:/.test(url)) return [];
+  return withState(await run(id, findPermissions).catch(() => ({})), "granted");
 }
 
 // Null means that Chrome does not let extensions read the page.
 export async function describeSite({ id, url }) {
   if (!/^https?:/.test(url)) return null;
   try {
-    const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: id }, func: readSite });
+    const site = { ...(await run(id, readSite)), permissions: await run(id, findPermissions) };
     const { origin, hostname } = new URL(url);
     const log = await chrome.runtime.sendMessage({ pageRequests: id, origin });
-    const cookies = await chrome.cookies.getAll({ url, partitionKey: {} });
+    const cookies = await getCookies(url);
     const others = listOthers(log?.isWhole ? log.sites : null, siteOf(hostname));
-    return formatSite(result, cookies, others, await describeBrowser().catch(() => null), Date.now());
+    return formatSite(site, cookies, others, await describeBrowser().catch(() => null), Date.now());
   } catch (error) {
     console.log("Shared data is not readable:", error);
     return null;

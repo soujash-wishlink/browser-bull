@@ -9,6 +9,17 @@ export function siteOf(host) {
   return parts.slice(isLong ? -3 : -2).join(".");
 }
 
+// Big companies use many sites. This says that two sites have the same owner.
+const COMPANIES = [
+  /^(google\.[a-z.]+|gstatic\.com|googleapis\.com|googleusercontent\.com|googlevideo\.com|ggpht\.com|youtube\.com|ytimg\.com|youtube-nocookie\.com|gmail\.com|withgoogle\.com|recaptcha\.net|google-analytics\.com|googletagmanager\.com|googlesyndication\.com|googleadservices\.com|doubleclick\.net)$/,
+  /^(facebook\.com|facebook\.net|fbcdn\.net|fbsbx\.com|instagram\.com|cdninstagram\.com|whatsapp\.com|whatsapp\.net|threads\.com|threads\.net|messenger\.com|meta\.com)$/,
+  /^(microsoft\.com|microsoftonline\.com|live\.com|office\.com|office\.net|outlook\.com|bing\.com|msn\.com|clarity\.ms|linkedin\.com|licdn\.com|github\.com|githubassets\.com|githubusercontent\.com|sharepoint\.com|azureedge\.net)$/,
+  /^(amazon\.[a-z.]+|media-amazon\.com|ssl-images-amazon\.com|amazon-adsystem\.com|primevideo\.com)$/,
+  /^(x\.com|twitter\.com|twimg\.com|t\.co|ads-twitter\.com)$/,
+  /^(apple\.com|icloud\.com|mzstatic\.com|cdn-apple\.com)$/,
+];
+export const isSameCompany = (a, b) => a === b || COMPANIES.some((sites) => sites.test(a) && sites.test(b));
+
 // Well-known services that follow what people do. The list is not complete.
 const TRACKERS = {
   "adsrvr.org": "The Trade Desk",
