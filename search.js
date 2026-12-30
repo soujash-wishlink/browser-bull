@@ -294,28 +294,31 @@ const drag = setUpDrag(list, {
   end: refresh,
 });
 
-// The new window stays behind, so that the user can move more tabs.
+// Makes a window in the background. Some systems still show it in front, so the window of the
+// user comes to the front again.
+async function createBehind(options) {
+  await chrome.windows.create({ ...options, focused: false });
+  if (own) await chrome.windows.update(own.id, { focused: true });
+}
+
 async function moveToNewWindow({ id, windowId, incognito }) {
   const { tabs } = await open;
   if (tabs.filter((tab) => tab.windowId === windowId).length === 1) return; // It has its own window.
   try {
-    await chrome.windows.create({ tabId: id, incognito, focused: false });
+    await createBehind({ tabId: id, incognito });
   } catch (error) {
     console.log("The browser did not move the tab:", error);
   }
 }
 
-// A new window stays behind.
 newWindow.addEventListener("click", () => {
-  chrome.windows.create({ incognito: own?.incognito ?? false, focused: false });
+  createBehind({ incognito: own?.incognito ?? false });
 });
 
-// The new tab is the one in front of its window, but the user stays in this window.
-async function addTab(windowId) {
+// The tab opens in the background. A click on its row goes there.
+function addTab(windowId) {
   setFold(windowId, false);
-  const { id } = await chrome.tabs.create({ windowId, active: false }); // Active here would bring its window to the front.
-  await chrome.tabs.update(id, { active: true });
-  if (own?.type !== "normal") window.close();
+  chrome.tabs.create({ windowId, active: false });
 }
 
 async function moveTab(tab, windowId, index) {

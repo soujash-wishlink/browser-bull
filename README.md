@@ -24,11 +24,11 @@ toolbar icon.
   tab, at the right end of the browser, is at the top, and the one in front is highlighted.
   **✕** closes a tab. A tab with a video also has a button that plays or pauses it. Drag a
   tab to change its place, also to another window. Each window has a number, in the order in
-  which you opened them, a **+** for a new tab, and a **✕** that asks before it closes all
-  tabs. The other windows are folded in the list until you go to them or click their name.
-  An open one stays open until you fold it. You can drop a tab on a folded one. **+ New
-  window** opens a window that stays behind. Drop a tab on it to move the tab to a new
-  window. When you type, the best fit is first.
+  which you opened them, a **+** for a new tab in the background, and a **✕** that asks
+  before it closes all tabs. The other windows are folded in the list until you go to them
+  or click their name. An open one stays open until you fold it. You can drop a tab on a
+  folded one. **+ New window** opens a window that stays behind. Drop a tab on it to move
+  the tab to a new window. When you type, the best fit is first.
 - **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**
   in the panel, to copy what is on the screen as short text. Paste it into any AI chat
   instead of a screenshot. See [Copy for AI](#copy-for-ai).

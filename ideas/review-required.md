@@ -37,4 +37,5 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
+- **Stay in place:** new tabs and new windows from the list open in the background. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.
