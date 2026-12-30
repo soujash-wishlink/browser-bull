@@ -46,3 +46,4 @@ Tried, useful and kept.
 - **Smooth sections:** they slide and fade when they open and close.
 - **Tab search by window:** This window on top, Other windows below, and black icons get a light tile in the dark look.
 - **Parallel downloads:** each tab has its own download and progress, and several run at the same time.
+- **Tab search in the side panel:** `Option+T` opens it in Chrome's side panel, not in a small window at the icon.
