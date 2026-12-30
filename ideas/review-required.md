@@ -37,7 +37,4 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
-- **Music in Tabs:** the play buttons also work for YouTube Music. Built, being tried now.
-- **No automatic floating on YouTube:** a video floats only with `Option+P`. Built, being tried now.
-- **New window like yours:** in full screen if yours is, or else a normal window. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.

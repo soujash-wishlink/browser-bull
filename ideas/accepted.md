@@ -74,3 +74,6 @@ Tried, useful and kept.
 - **Own time for Slow APIs:** a box for the time in milliseconds instead of fixed times.
 - **Next and previous video in Tabs:** beside the play button, for sites that have them.
 - **All windows open in the list:** a window folds only when you fold it.
+- **Music in Tabs:** the play buttons also work for YouTube Music.
+- **No automatic floating on YouTube:** a video floats only with `Option+P`.
+- **New window like yours:** in full screen if yours is, or else a normal window.
