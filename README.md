@@ -8,14 +8,12 @@ toolbar icon.
 - **Click the icon** to open the tools in Chrome's side panel: a speed test, and a button
   that downloads the video on the page. The panel stays open and follows the tab in
   front. Click the icon again to close it. **Tabs** at the top changes to the tab search.
-- **Press Option+O** (Alt+O on Windows and Linux) on any website to open or close the
-  tools. For a key that also works on Chrome's own pages, such as New Tab, open
-  `chrome://extensions/shortcuts` and set **Activate the extension**.
+- **Press Option+O** (Alt+O on Windows and Linux) to open or close the tools.
 - **Press Option+S** (Alt+S on Windows and Linux) to take a screenshot of the
   whole page, not only the visible part. It is saved to Downloads as a PNG.
 - **Press Option+C** (Alt+C on Windows and Linux) to copy the page title as a
   link, for apps such as Slack. Known tracking codes, such as `utm_source`, are
-  removed from the link.
+  removed from the link. This key works while the page or the side panel has the keyboard.
 - **Press Option+W** (Alt+W on Windows and Linux) to close duplicate tabs. To open
   a closed tab again, press Chrome's own key: Cmd+Shift+T (Ctrl+Shift+T).
 - **Press Option+T** (Alt+T on Windows and Linux) to search the open tabs of all

@@ -37,13 +37,14 @@ async function connect(view) {
 export function setUpSide(view) {
   connect(view);
   document.getElementById("version").textContent = `Version ${chrome.runtime.getManifest().version}`;
-  // The key of tools-key.js, while the panel has the keys.
+  // The keys of page-keys.js, while the panel has the keyboard.
   addEventListener("keydown", (event) => {
     const { code, altKey, ctrlKey, metaKey, shiftKey, repeat } = event;
-    if (code !== "KeyO" || !altKey || ctrlKey || metaKey || shiftKey) return;
+    if (!["KeyC", "KeyO"].includes(code) || !altKey || ctrlKey || metaKey || shiftKey) return;
     event.preventDefault();
     if (repeat) return;
-    if (view === "tools") leave();
+    if (code === "KeyC") chrome.runtime.sendMessage({ pageKey: "copy-title" });
+    else if (view === "tools") leave();
     else location.replace(TOOLS);
   });
   document.getElementById("to-left").addEventListener("click", () => {

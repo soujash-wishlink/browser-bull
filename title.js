@@ -25,3 +25,9 @@ async function copyNow(tab) {
 chrome.commands.onCommand.addListener((command, tab) => {
   if (command === "copy-title") copyTitle(tab);
 });
+// The key in the page or in the side panel. See page-keys.js.
+chrome.runtime.onMessage.addListener(({ pageKey }, { tab }) => {
+  if (pageKey !== "copy-title") return;
+  if (tab) copyTitle(tab);
+  else chrome.tabs.query({ active: true, lastFocusedWindow: true }).then(([front]) => copyTitle(front));
+});

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Enhanced Browser",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "description": "Internet speed on the icon, video downloads, recording, speed keys and floating video, page screenshots, page text for AI chats, tab search and duplicate tab cleanup.",
   "minimum_chrome_version": "127",
   "icons": {
@@ -39,7 +39,7 @@
         "video-speed.js",
         "float.js",
         "page-text.js",
-        "tools-key.js"
+        "page-keys.js"
       ],
       "all_frames": true,
       "match_origin_as_fallback": true,
@@ -53,10 +53,12 @@
     "default_title": "Enhanced Browser"
   },
   "commands": {
-    "copy-title": {
+    "_execute_action": {
       "suggested_key": {
-        "default": "Alt+C"
-      },
+        "default": "Alt+O"
+      }
+    },
+    "copy-title": {
       "description": "Copy the page title as a link"
     },
     "screenshot": {

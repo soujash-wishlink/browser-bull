@@ -45,6 +45,6 @@ function openTools(tab) {
   openSide(tab, "tools").catch((error) => console.log("The tools did not open:", error));
 }
 chrome.action.onClicked.addListener(openTools);
-chrome.runtime.onMessage.addListener(({ toolsKey }, { tab }) => {
-  if (toolsKey && tab) openTools(tab); // See tools-key.js.
+chrome.runtime.onMessage.addListener(({ pageKey }, { tab }) => {
+  if (pageKey === "tools" && tab) openTools(tab); // See page-keys.js.
 });
