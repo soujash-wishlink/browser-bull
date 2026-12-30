@@ -80,3 +80,5 @@
     finish(this, "abort");
   };
 })();
+// So that Chrome does not list the errors of the page as errors of this extension.
+//# sourceURL=enhanced-browser-slow.js

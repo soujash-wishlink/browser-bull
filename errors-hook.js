@@ -2,6 +2,8 @@
 // lines in Chrome's Console. It changes nothing, and errors-relay.js takes them from here.
 // The last line is a source map with "ignoreList". Without it, the links in the Console
 // would point to this file, and not to the file of the page that made the error.
+// The name in "sourceURL" is for Chrome's page of extensions. Without it, Chrome lists the
+// errors of all pages there as errors of this extension.
 (() => {
   const EVENT = "enhanced-browser-error";
   const MOST_LETTERS = 600;
@@ -54,4 +56,5 @@
     },
   });
 })();
+//# sourceURL=enhanced-browser-errors.js
 //# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbImVycm9ycy1ob29rLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8vIFNlZSBlcnJvcnMtaG9vay5qcyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQSIsImlnbm9yZUxpc3QiOlswXX0=

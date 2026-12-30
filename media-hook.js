@@ -43,3 +43,5 @@
   });
   document.addEventListener(`${NAME}-do`, ({ detail: action }) => handlers.get(action)?.({ action }));
 })();
+// So that Chrome does not list the errors of the page as errors of this extension.
+//# sourceURL=enhanced-browser-media.js
