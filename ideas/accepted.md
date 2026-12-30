@@ -65,3 +65,6 @@ Tried, useful and kept.
 - **Highlight the active tab:** a filled row instead of a dot marks the tab in front.
 - **Fold the other windows:** Window 1, 2, 3 stay in the same order, the others are folded until you open them and then stay open, and the list opens in the window you go to.
 - **New window:** a button below the list of tabs opens a window, and takes a dropped tab.
+- **New tab:** a + on each window of the list opens a tab there, and a new window stays behind.
+- **Search bar:** a rounded box with a search icon and a clear button.
+- **Play and pause in Tabs:** a tab with a video has a button that plays or pauses it.
