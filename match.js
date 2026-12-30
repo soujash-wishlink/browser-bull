@@ -70,6 +70,13 @@ export function groupByWindow(found, all, hereId, placeOf = (id) => id) {
     .filter(({ tabs }) => tabs.length > 0);
 }
 
+// The number that goes to a tab with Command or Ctrl in the browser: 1 to 8 from the left, and
+// 9 for the last tab. The others have none.
+export function keyNumber(index, lastIndex) {
+  if (index < 8) return index + 1;
+  return index === lastIndex ? 9 : null;
+}
+
 // The place in the browser for a tab that lands above or below another one in the list. The
 // list is turned around, so above in the list is to the right in the browser.
 export function dropIndex(tab, target, isAbove) {

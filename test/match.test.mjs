@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dropIndex, findLast, groupByWindow, markMatches, searchTabs, shortAddress, siteName } from "../match.js";
+import { dropIndex, findLast, groupByWindow, keyNumber, markMatches, searchTabs, shortAddress, siteName } from "../match.js";
 
 const tab = (title, url, index = 0, windowId = 1) => ({ title, url, index, windowId });
 const titles = (tabs, query) => searchTabs(tabs, query).map(({ title }) => title);
@@ -75,6 +75,13 @@ test("finds the place in the browser for a dropped tab", () => {
   assert.equal(move("b", "c", false), "dcba");
   assert.equal(dropIndex(at("a", 2), at("c"), true), 3);
   assert.equal(dropIndex(at("a", 2), at("c"), false), 2);
+});
+
+test("knows the number key of a tab", () => {
+  const show = (count) => Array.from({ length: count }, (_, index) => keyNumber(index, count - 1) ?? "-").join("");
+  assert.equal(show(3), "123");
+  assert.equal(show(9), "123456789");
+  assert.equal(show(11), "12345678--9");
 });
 
 test("finds the tab that was in front before", () => {

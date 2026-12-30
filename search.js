@@ -14,7 +14,7 @@ import {
 } from "./search-windows.js";
 import { orderVideo, videoOf, watchVideos } from "./search-videos.js";
 import { setUpDrag } from "./search-drag.js";
-import { dropIndex, findLast, groupByWindow, markMatches, searchTabs, siteName } from "./match.js";
+import { dropIndex, findLast, groupByWindow, keyNumber, markMatches, searchTabs, siteName } from "./match.js";
 
 const query = document.getElementById("query");
 const list = document.getElementById("list");
@@ -39,6 +39,19 @@ async function readTabs() {
   return { tabs, names: await findNames(tabs), windowId, frontId: here?.id, hasOthers: tabs.some((tab) => tab.windowId !== windowId) };
 }
 let open = readTabs();
+
+// The keys of the browser that go to a tab. They work only in the window in front.
+const KEYS = { mac: "⌘", linux: "Alt " };
+const readKeyName = chrome.runtime.getPlatformInfo().then(({ os }) => KEYS[os] ?? "Ctrl ");
+function createKey(number, keyName) {
+  const key = document.createElement("span");
+  key.className = "key";
+  if (number) {
+    key.textContent = keyName + number;
+    key.title = `${keyName}${number} goes to this tab`;
+  }
+  return key;
+}
 
 // Chrome's own store of site icons, so this does not load anything.
 function iconOf({ url }) {
@@ -265,6 +278,7 @@ function select(index) {
 async function render(keptId, place) {
   const { tabs, names, windowId, frontId, hasOthers } = await open;
   await readKept;
+  const keyName = await readKeyName;
   const groups = groupByWindow(searchTabs(tabs, query.value), tabs, windowId, placeOf);
   for (const group of groups) {
     group.front = tabs.find((tab) => tab.active && tab.windowId === group.id)?.title;
@@ -275,6 +289,10 @@ async function render(keptId, place) {
   }
   found = groups.flatMap((group) => group.tabs);
   items = found.map((tab, index) => createItem(tab, index, tab.id === frontId));
+  const lastIndex = Math.max(...tabs.filter((tab) => tab.windowId === windowId).map(({ index }) => index));
+  found.forEach((tab, i) => {
+    if (tab.windowId === windowId) items[i].prepend(createKey(keyNumber(tab.index, lastIndex), keyName));
+  });
   list.replaceChildren(
     ...groups.flatMap((group) => {
       const rows = group.tabs.map((tab) => items[found.indexOf(tab)]);
