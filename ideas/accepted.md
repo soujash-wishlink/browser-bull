@@ -86,3 +86,4 @@ Tried, useful and kept.
 - **Recently closed:** a part below the tabs that opens closed tabs in your window, and closed windows again.
 - **Sound, pins and groups in Tabs:** a speaker that mutes a tab, a pin, and the colours of the groups.
 - **Active tab of a folded window:** on a line of its own below the name of the window.
+- **Download key:** `Option+D` saves the video in the highest quality.

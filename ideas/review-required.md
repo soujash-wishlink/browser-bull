@@ -37,5 +37,4 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
-- **Download key:** `Option+D` saves the video in the highest quality. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.
