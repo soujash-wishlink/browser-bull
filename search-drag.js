@@ -66,7 +66,7 @@ export function setUpDrag(list, { getRows, canDrag, drop, zone, leave, end }) {
   function scroll() {
     if (!drag?.isMoving) return;
     const { top, bottom } = list.getBoundingClientRect();
-    const step = drag.y < top + EDGE_PX ? -SCROLL_PX : drag.y > bottom - EDGE_PX && !drag.isOut ? SCROLL_PX : 0;
+    const step = drag.y < top + EDGE_PX ? -SCROLL_PX : drag.y > bottom - EDGE_PX && drag.y < bottom ? SCROLL_PX : 0;
     if (step) {
       list.scrollTop += step;
       show();

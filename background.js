@@ -10,6 +10,7 @@ import "./screenshot.js";
 import "./self-update.js";
 import "./sidebar.js";
 import "./slow.js";
+import "./closed-tabs.js";
 import "./speed-relay.js";
 import "./tab-search.js";
 import "./title.js";

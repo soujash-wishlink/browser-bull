@@ -508,7 +508,7 @@ for (const event of ["onActivated", "onCreated", "onRemoved", "onMoved", "onAtta
 // The page that gave its keys must have them again when the user comes back to it.
 chrome.tabs.onActivated.addListener(() => pageKeys?.disconnect());
 for (const event of ["onCreated", "onUpdated", "onRemoved"]) chrome.tabGroups[event].addListener(refreshSoon);
-setUpClosed(() => drawClosed(query.value));
+setUpClosed({ redraw: () => drawClosed(query.value), getWindowId: async () => (await open).windowId });
 chrome.tabs.onUpdated.addListener((id, { title, url, favIconUrl, pinned, groupId, audible, mutedInfo }, tab) => {
   if (favIconUrl) renewIcon(tab.url);
   if (pinned !== undefined || groupId !== undefined) refreshSoon();

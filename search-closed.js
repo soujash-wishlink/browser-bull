@@ -1,11 +1,13 @@
 // The "Recently closed" part below the list of tabs. The browser keeps these tabs and windows
-// itself, and opens them again with their history.
+// itself, and can open them again with their history.
 import { searchTabs, shortAddress } from "./match.js";
 import { createDrawing, createIcon } from "./search-icons.js";
 import { isClosedShown, showClosed } from "./search-windows.js";
 import { timeAgo } from "./time-ago.js";
 
+const FROM = "from-"; // The window of a closed tab. See closed-tabs.js.
 const MOST = 10;
+const AGAIN = "again-"; // Marks a tab that is open again but still in the list of the browser.
 const box = document.getElementById("closed");
 const heading = document.getElementById("closed-heading");
 const last = document.getElementById("closed-last");
@@ -17,8 +19,9 @@ const nameOf = ({ title, url }) => title || shortAddress(url);
 
 // Returns [{ sessionId, name, tabs, ago }], the last one first.
 async function read() {
-  const sessions = await chrome.sessions.getRecentlyClosed();
+  const [sessions, known] = await Promise.all([chrome.sessions.getRecentlyClosed(), chrome.storage.session.get()]);
   return sessions
+    .filter(({ tab }) => !(tab && AGAIN + tab.sessionId in known))
     .map(({ lastModified, tab, window }) => {
       const tabs = (tab ? [tab] : window.tabs).filter(isUseful);
       const name = tab ? nameOf(tab) : tabs.length > 0 ? `${nameOf(tabs[0])}${tabs.length > 1 ? ` and ${tabs.length - 1} more` : ""}` : "";
@@ -28,7 +31,22 @@ async function read() {
     .slice(0, MOST);
 }
 
-function createRow({ sessionId, isWindow, name, tabs, ago }) {
+// Opens a tab in the window of the user. The browser does that only for a tab that was in this
+// window. It would open any other in its old window or in a new one, so then only the page
+// opens here, without its history.
+async function openAgain({ sessionId, isWindow, tabs: [tab] }) {
+  const windowId = await getWindowId();
+  if (isWindow || (await chrome.storage.session.get(FROM + sessionId))[FROM + sessionId] === windowId) {
+    await chrome.sessions.restore(sessionId);
+    return;
+  }
+  await chrome.tabs.create({ windowId, url: tab.url, pinned: tab.pinned });
+  await chrome.storage.session.set({ [AGAIN + sessionId]: true });
+  redraw();
+}
+
+function createRow(entry) {
+  const { isWindow, name, tabs, ago } = entry;
   const row = document.createElement("li");
   row.title = tabs.map(({ url }) => url).join("\n");
   const title = document.createElement("span");
@@ -39,7 +57,7 @@ function createRow({ sessionId, isWindow, name, tabs, ago }) {
   time.textContent = isWindow ? `Window · ${ago}` : ago;
   row.append(isWindow ? createDrawing("window-sign") : createIcon(tabs[0].url), title, time);
   row.addEventListener("click", () => {
-    chrome.sessions.restore(sessionId).catch((error) => console.log("The browser did not open it again:", error));
+    openAgain(entry).catch((error) => console.log("The browser did not open it again:", error));
   });
   return row;
 }
@@ -59,12 +77,16 @@ export async function drawClosed(query) {
   list.replaceChildren(...(isShown ? entries.map(createRow) : []));
 }
 
-export function setUpClosed(redraw) {
+let redraw = null;
+let getWindowId = null; // Gives the window of the user.
+export function setUpClosed(options) {
+  ({ redraw, getWindowId } = options);
   heading.addEventListener("click", () => {
     showClosed(!isClosedShown());
     redraw();
   });
   // The search keeps the keys.
   box.addEventListener("mousedown", (event) => event.preventDefault());
-  chrome.sessions.onChanged.addListener(redraw);
+  chrome.sessions.onChanged.addListener(() => redraw());
+  setInterval(() => redraw(), 60000); // The times change.
 }
