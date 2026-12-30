@@ -37,5 +37,4 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
-- **Screenshot button:** a row in the side panel that saves the whole page, with the percent and **Stop**. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.

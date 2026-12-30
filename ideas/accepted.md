@@ -50,3 +50,4 @@ Tried, useful and kept.
 - **Open sections:** Multimedia, Developer and Shortcuts are always open in the side panel, without dropdowns.
 - **Tools in the side panel:** the icon opens the tools in Chrome's side panel, next to the tab search.
 - **Keyboard shortcut:** `Option+O` opens and closes the tools.
+- **Screenshot button:** a row in the side panel that saves the whole page, with the percent and **Stop**.
