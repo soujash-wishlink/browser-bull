@@ -1,5 +1,17 @@
 import { leave, setUpSide, VISIT } from "./side-page.js";
-import { bringOut, createBehind, isKeptFolded, isWaiting, placeOf, readKept, setFold, watchKept } from "./search-windows.js";
+import {
+  bringOut,
+  createBehind,
+  findNames,
+  isKeptFolded,
+  isWaiting,
+  placeOf,
+  readKept,
+  setFold,
+  setName,
+  watchKept,
+  watchNames,
+} from "./search-windows.js";
 import { orderVideo, videoOf, watchVideos } from "./search-videos.js";
 import { setUpDrag } from "./search-drag.js";
 import { dropIndex, findLast, groupByWindow, markMatches, searchTabs, siteName } from "./match.js";
@@ -24,7 +36,7 @@ async function readTabs() {
     active.find(({ windowId }) => windowId === current.id) ??
     active.sort((a, b) => b.lastAccessed - a.lastAccessed)[0];
   const windowId = here?.windowId;
-  return { tabs, windowId, frontId: here?.id, hasOthers: tabs.some((tab) => tab.windowId !== windowId) };
+  return { tabs, names: await findNames(tabs), windowId, frontId: here?.id, hasOthers: tabs.some((tab) => tab.windowId !== windowId) };
 }
 let open = readTabs();
 
@@ -141,6 +153,38 @@ function askToClose(windowId) {
 }
 
 watchKept(refreshSoon);
+watchNames(refreshSoon);
+
+// Puts a text box in place of the name of a window. The list waits until it is gone.
+const MAX_NAME = 40;
+let isNaming = false;
+function askName({ id, name, number }, label) {
+  const box = document.createElement("input");
+  box.className = "name";
+  box.value = name === number ? "" : name;
+  box.placeholder = number;
+  box.maxLength = MAX_NAME;
+  box.setAttribute("aria-label", `Name of ${number}`);
+  const end = async (isSaved) => {
+    if (!isNaming) return;
+    isNaming = false;
+    if (isSaved) await setName(id, box.value.trim());
+    await refresh();
+    query.focus();
+  };
+  box.addEventListener("mousedown", (event) => event.stopPropagation()); // The heading keeps the keys away.
+  box.addEventListener("click", (event) => event.stopPropagation());
+  box.addEventListener("blur", () => end(true));
+  box.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
+    if (event.key === "Enter" || event.key === "Escape") end(event.key === "Enter");
+  });
+  isNaming = true;
+  label.replaceWith(box);
+  window.focus();
+  box.focus();
+  box.select();
+}
 
 const isTyped = () => query.value.trim() !== "";
 // All windows are open until the user folds one. A search shows what it found in all of them.
@@ -171,10 +215,16 @@ function createHeading(group) {
   heading.dataset.windowId = id;
   heading.setAttribute("role", "presentation");
   heading.addEventListener("click", (event) => {
-    if (!event.target.closest(".close, .add")) toggle(group);
+    if (!event.target.closest(".close, .add, .rename")) toggle(group);
   });
   const label = document.createElement("strong");
   label.textContent = name;
+  label.title = name;
+  const rename = document.createElement("span");
+  rename.className = "rename";
+  rename.title = "Name this window";
+  rename.append(document.getElementById("pencil").content.cloneNode(true));
+  rename.addEventListener("click", () => askName(group, label));
   const tabs = `${count} ${count === 1 ? "tab" : "tabs"}`;
   const detail = document.createElement("span");
   detail.className = "detail";
@@ -196,7 +246,7 @@ function createHeading(group) {
   });
   heading.addEventListener("mousedown", (event) => event.preventDefault()); // The search keeps the keys.
   close.hidden = isOnly; // The browser closes its last window itself.
-  heading.append(label, detail, add, close);
+  heading.append(label, detail, rename, add, close);
   return heading;
 }
 
@@ -213,12 +263,14 @@ function select(index) {
 // Selects the tab with the id, or else the row at the place. Without both, it selects the
 // best fit, or the last used tab, so that Enter alone goes back to it.
 async function render(keptId, place) {
-  const { tabs, windowId, frontId, hasOthers } = await open;
+  const { tabs, names, windowId, frontId, hasOthers } = await open;
   await readKept;
   const groups = groupByWindow(searchTabs(tabs, query.value), tabs, windowId, placeOf);
   for (const group of groups) {
     group.front = tabs.find((tab) => tab.active && tab.windowId === group.id)?.title;
     group.isOnly = !hasOthers;
+    group.number = group.name;
+    group.name = names.get(group.id) ?? group.number;
     if (isFolded(group)) group.tabs = [];
   }
   found = groups.flatMap((group) => group.tabs);
@@ -338,7 +390,7 @@ function refresh() {
 function refreshSoon() {
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(() => {
-    if (!drag.isBusy()) refresh(); // The end of a drag does it too.
+    if (!drag.isBusy() && !isNaming) refresh(); // The end of a drag or of a new name does it too.
   }, 150);
 }
 for (const event of ["onActivated", "onCreated", "onRemoved", "onMoved", "onAttached", "onDetached"]) {

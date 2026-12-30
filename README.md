@@ -26,11 +26,12 @@ toolbar icon.
   and buttons for the next and the previous video if the site has them, such as YouTube.
   Drag a tab to change its place, also to another window. Each window has a number, in the
   order in which you opened them, a **+** for a new tab in the background, and a **✕** that
-  asks before it closes all tabs. Click the name of a window to fold it in the list. It
-  stays folded until you open it, and you can drop a tab on it. **+ New window** opens a
-  window that stays behind. From full screen on a Mac, it waits in the Dock, and opens in
-  full screen when you click it in the list. Drop a tab on it to move the tab to a new
-  window. When you type, the best fit is first.
+  asks before it closes all tabs. The pencil gives a window your own name, which stays after
+  a restart if the browser opens the same tabs again. Click the name of a window to fold it
+  in the list. It stays folded until you open it, and you can drop a tab on it. **+ New
+  window** opens a window that stays behind. From full screen on a Mac, it waits in the
+  Dock, and opens in full screen when you click it in the list. Drop a tab on it to move the
+  tab to a new window. When you type, the best fit is first.
 - **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**
   in the panel, to copy what is on the screen as short text. Paste it into any AI chat
   instead of a screenshot. See [Copy for AI](#copy-for-ai).

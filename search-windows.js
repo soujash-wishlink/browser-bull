@@ -1,6 +1,8 @@
 // What the tab list knows about windows: which are folded, their places in the list, and which
 // wait in the background. All side panels share this until the browser closes, so that nothing
 // changes by itself when the user goes to another window.
+import { matchNames, pagesOf } from "./window-names.js";
+
 const FOLD = "fold-";
 const PLACE = "place-";
 const WAITS = "waits-";
@@ -30,6 +32,33 @@ export const setFold = (windowId, isFold) => keep(FOLD + windowId, isFold);
 export const placeOf = (windowId) => kept.get(PLACE + windowId) ?? windowId;
 export const isWaiting = (windowId) => kept.get(WAITS + windowId) ?? false;
 
+// The names stay on this computer, also after a restart. See window-names.js.
+const NAMES = "windowNames";
+const readNames = async () => (await chrome.storage.local.get(NAMES))[NAMES] ?? [];
+const saveNames = (names) => chrome.storage.local.set({ [NAMES]: names });
+export function watchNames(onChange) {
+  chrome.storage.local.onChanged.addListener((changes) => changes[NAMES] && onChange());
+}
+
+// Returns the names of the open windows: window id to name.
+export async function findNames(tabs) {
+  const names = await readNames();
+  if (names.length === 0) return new Map();
+  const ids = [...new Set(tabs.map(({ windowId }) => windowId))];
+  // Nothing of a private window goes to the disk.
+  const pages = (id) => pagesOf(tabs.filter((tab) => tab.windowId === id && !tab.incognito));
+  const found = matchNames(names, ids.map((id) => ({ id, pages: pages(id) })));
+  if (JSON.stringify(found) !== JSON.stringify(names)) saveNames(found);
+  return new Map(found.filter(({ id }) => ids.includes(id)).map(({ id, name }) => [id, name]));
+}
+
+// An empty name gives the window its number back.
+export async function setName(windowId, name) {
+  const names = (await readNames()).filter(({ id }) => id !== windowId);
+  if (name) names.push({ id: windowId, name, pages: [] }); // findNames adds the pages.
+  await saveNames(names);
+}
+
 const isFullScreen = async (windowId) => (await chrome.windows.get(windowId)).state === "fullscreen";
 
 // Makes a window in the background. From a window in full screen on a Mac, Chrome would show
@@ -54,6 +83,8 @@ export async function bringOut(tab, ownId, onWindow) {
   const { id: windowId } = await chrome.windows.create({ tabId: tab.id, incognito: tab.incognito });
   onWindow(windowId);
   await keep(PLACE + windowId, placeOf(tab.windowId));
+  const names = await readNames();
+  await saveNames(names.map((entry) => (entry.id === tab.windowId ? { ...entry, id: windowId } : entry)));
   if (before.length > 0) await chrome.tabs.move(before, { windowId, index: 0 });
   if (after.length > 0) await chrome.tabs.move(after, { windowId, index: -1 });
   return true;

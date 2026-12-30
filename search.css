@@ -66,7 +66,14 @@ li:has(.media:not([hidden])) .address { display: none; }
 .media .previous::before { clip-path: polygon(100% 0, 25% 50%, 25% 0, 0 0, 0 100%, 25% 100%, 25% 50%, 100% 100%); }
 .front .media span:hover, .front .media .play { background: var(--ground); }
 .front .close:hover { background: var(--ground); }
-.heading strong { color: var(--ink); font-weight: 600; }
+.heading strong { flex-shrink: 0; max-width: 60%; overflow: hidden; color: var(--ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.heading .name { flex: 1; padding: 3px 8px; margin: -4px 0; border: 1px solid var(--quiet); border-radius: 7px; font-size: 12px; font-weight: 600; }
+.heading:has(.name) .detail, .heading:has(.name) .rename { display: none; }
+.rename { display: grid; flex-shrink: 0; place-items: center; width: 24px; height: 24px; margin-right: -8px; border-radius: 50%; opacity: 0; }
+.heading:hover .rename { opacity: 1; }
+.rename:hover { background: var(--fill-hover); }
+.rename svg { width: 14px; height: 14px; fill: none; stroke: var(--quiet); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rename:hover svg { stroke: var(--ink); }
 .detail { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sure { width: auto; padding: 0 10px; border-radius: 12px; background: var(--fill); color: var(--wrong); font-weight: 600; }
 .dragging, .dragging li { cursor: grabbing; }
