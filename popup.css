@@ -99,15 +99,25 @@ progress:indeterminate {
 @media (prefers-reduced-motion: reduce) { progress:indeterminate { animation-duration: 6s; } }
 [hidden] { display: none !important; }
 details { border-top: 1px solid var(--line); }
+/* The content slides and fades. An older Chrome shows it at once. */
+:root { interpolate-size: allow-keywords; }
+details::details-content {
+  height: 0;
+  overflow-y: clip;
+  opacity: 0;
+  transition: height 0.28s cubic-bezier(0.3, 0, 0.1, 1), opacity 0.2s ease, content-visibility 0.28s allow-discrete;
+}
+details[open]::details-content { height: auto; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { details::details-content { transition: none; } }
 details section:first-of-type { padding-top: 4px; }
 /* Says what happens in a closed section. */
-.note { flex: 1; padding-right: 8px; text-align: right; }
+.note { flex: 1; padding-right: 8px; text-align: right; transition: opacity 0.2s; }
 #slow-note { color: var(--wrong); }
-[open] .note { visibility: hidden; }
+[open] .note { opacity: 0; }
 summary { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; color: var(--quiet); font-size: 12px; list-style: none; cursor: pointer; }
 summary:hover { color: var(--ink); }
 summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-summary svg { width: 18px; height: 18px; padding: 0; background: none; stroke: currentColor; transition: transform 0.2s; }
+summary svg { width: 18px; height: 18px; padding: 0; background: none; stroke: currentColor; transition: transform 0.28s cubic-bezier(0.3, 0, 0.1, 1); }
 [open] > summary svg { transform: rotate(180deg); }
 #shortcuts {
   display: grid;
