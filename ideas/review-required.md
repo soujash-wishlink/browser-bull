@@ -37,4 +37,6 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
+- **New tab:** a button beside New window opens a tab, and a new window stays behind. Built, being tried now.
+- **Search bar:** a rounded box with a search icon and a clear button. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.

@@ -1,17 +1,25 @@
 body { display: flex; flex-direction: column; height: 100vh; }
-input {
-  display: block;
-  width: 100%;
-  padding: 18px 20px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  outline: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 18px;
+#search {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  margin: 8px 16px 4px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: text;
+  transition: border-color 120ms ease;
 }
+#search:hover, #search:focus-within { border-color: var(--quiet); }
+#search svg { flex-shrink: 0; width: 16px; height: 16px; fill: none; stroke: var(--quiet); stroke-width: 1.5; stroke-linecap: round; }
+#search:focus-within svg { stroke: var(--ink); }
+input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; }
 input::placeholder { color: var(--quiet); }
+#clear { flex: none; width: 24px; min-width: 0; height: 24px; padding: 0; border-radius: 50%; background: none; color: var(--quiet); font-size: 11px; line-height: 24px; }
+#clear:hover { background: var(--fill-hover); color: var(--ink); }
+input:placeholder-shown ~ #clear { visibility: hidden; }
 ul { flex: 1; min-height: 0; padding: 8px; overflow-y: auto; list-style: none; }
 li { position: relative; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; cursor: pointer; }
 .heading {
@@ -56,10 +64,14 @@ li { scroll-margin-top: 34px; }
 @media (prefers-reduced-motion: reduce) {
   .dragging li:not(.dragged), .settling, .dragged.leaving { transition: none; }
 }
-#new-window { flex-shrink: 0; margin: 8px 16px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: none; font-size: 13px; font-weight: 500; }
-#new-window:hover { background: var(--fill); }
-#new-window.ready { border: 1px dashed var(--quiet); }
-#new-window.over { border: 1px solid var(--accent); background: var(--fill-hover); }
+#new { display: flex; flex-shrink: 0; gap: 8px; margin: 8px 16px; }
+#new button { flex: 1; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: none; font-size: 13px; font-weight: 500; }
+#new button:hover { background: var(--fill); }
+/* A dragged tab can land only on "New window", so that one gets the whole line. */
+.dragging ~ #new #new-tab { display: none; }
+#new #new-window.ready { border: 1px dashed var(--quiet); }
+#new #new-window.over { border: 1px solid var(--accent); background: var(--fill-hover); }
 .dragged.leaving { box-shadow: none; opacity: 0.4; transition: transform 160ms ease; }
 b { color: var(--accent); font-weight: 700; }
 p { padding: 20px; color: var(--quiet); }
+#empty { flex: 1; }

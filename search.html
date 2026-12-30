@@ -11,21 +11,28 @@
       <a href="tools.html">Tools</a>
       <a href="search.html#tools" aria-current="page">Tabs</a>
     </nav>
-    <input
-      id="query"
-      type="text"
-      placeholder="Search open tabs"
-      aria-label="Search open tabs"
-      role="combobox"
-      aria-expanded="true"
-      aria-controls="list"
-      autocomplete="off"
-      spellcheck="false"
-      autofocus
-    >
+    <label id="search">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3.5 3.5" /></svg>
+      <input
+        id="query"
+        type="text"
+        placeholder="Search tabs"
+        aria-label="Search open tabs"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="list"
+        autocomplete="off"
+        spellcheck="false"
+        autofocus
+      >
+      <button id="clear" type="button" tabindex="-1" aria-label="Clear the search">✕</button>
+    </label>
     <ul id="list" role="listbox" aria-label="Open tabs"></ul>
-    <button id="new-window" type="button">+ New window</button>
     <p id="empty" role="status" hidden>No tab found</p>
+    <div id="new">
+      <button id="new-tab" type="button">+ New tab</button>
+      <button id="new-window" type="button">+ New window</button>
+    </div>
     <footer id="side" hidden>
       <button id="to-left" type="button">Show this on the left</button>
       <button id="keep-side" type="button" aria-label="Keep it on the right">Keep it here</button>

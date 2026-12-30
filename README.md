@@ -26,8 +26,9 @@ toolbar icon.
   window. With more than one window, each has a number, in the order in which you opened
   them, and its own **✕** that asks before it closes all tabs. The others are folded in the
   list until you go to them or click their name. An open one stays open until you fold it.
-  You can drop a tab on a folded one. **+ New window** opens an empty window. Drop a tab on
-  it to move the tab to a new window. When you type, the best fit is first.
+  You can drop a tab on a folded one. **+ New tab** opens a tab in this window. **+ New
+  window** opens a window that stays behind. Drop a tab on it to move the tab to a new
+  window. When you type, the best fit is first.
 - **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**
   in the panel, to copy what is on the screen as short text. Paste it into any AI chat
   instead of a screenshot. See [Copy for AI](#copy-for-ai).

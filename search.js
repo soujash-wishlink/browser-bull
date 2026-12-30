@@ -278,10 +278,14 @@ async function moveToNewWindow({ id, windowId, incognito }) {
   }
 }
 
-newWindow.addEventListener("click", async () => {
-  const { id } = await chrome.windows.create({ incognito: own?.incognito ?? false });
-  if (own?.type === "normal") showTabsIn(id);
-  else window.close();
+// A new window stays behind, and a new tab comes to the front, as in the browser.
+newWindow.addEventListener("click", () => {
+  chrome.windows.create({ incognito: own?.incognito ?? false, focused: false });
+});
+document.getElementById("new-tab").addEventListener("click", async () => {
+  const { windowId } = await open;
+  await chrome.tabs.create({ windowId });
+  if (own?.type !== "normal") window.close();
 });
 
 async function moveTab(tab, windowId, index) {
@@ -317,6 +321,11 @@ chrome.tabs.onUpdated.addListener((id, { title, url }) => {
 });
 
 query.addEventListener("input", () => render());
+document.getElementById("clear").addEventListener("click", () => {
+  query.value = "";
+  query.focus();
+  render();
+});
 // Does the work of the keys that are not text. Says if it knew the key.
 function useKey(key) {
   const step = { ArrowDown: 1, ArrowUp: -1 }[key];
