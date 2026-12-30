@@ -2,9 +2,10 @@ import { aiKey } from "./keys.js";
 import { hasVideo, videoTitle } from "./page-video.js";
 import { createPeek } from "./peek.js";
 import { createRange } from "./range.js";
+import { setUpSide } from "./side-page.js";
 import { findBest, formatKind, formatSize } from "./size.js";
-import { setUpAiRow } from "./popup-ai.js";
-import { setUpSlowRow } from "./popup-slow.js";
+import { setUpAiRow } from "./tools-ai.js";
+import { setUpSlowRow } from "./tools-slow.js";
 import { runSpeedTest } from "./speedtest.js";
 import { formatLeft } from "./time-left.js";
 
@@ -12,22 +13,56 @@ const byId = (id) => document.getElementById(id);
 const start = byId("start");
 const status = byId("status");
 const NOTE = "Uses up to 60 MB";
+const FOLLOW_MS = 100;
 
-const page = chrome.tabs
-  .query({ active: true, lastFocusedWindow: true })
-  .then(([{ id, windowId, url = "", title = "" } = {}]) => ({ id, windowId, url, title }));
+const isWeb = ({ url }) => /^https?:/.test(url); // Extensions can't work on Chrome's own pages.
 
-// The panel shows only the downloads of its own tab.
-const port = chrome.runtime.connect({ name: String((await page).id) });
+// The tab in front of the window that the panel is in. It changes while the panel is open.
+const { id: windowId } = await chrome.windows.getCurrent();
+async function readPage() {
+  const [{ id, url = "", title = "" } = {}] = await chrome.tabs.query({ active: true, windowId });
+  return { id, windowId, url, title };
+}
+let page = await readPage();
+
+// The panel shows only the downloads of the tab in front. Chrome stops the background
+// worker when it is idle, and that closes the port. The next click opens it again.
+let port = null;
+let states = {}; // The last state of each row, for the tab in front.
+function connect() {
+  const own = chrome.runtime.connect({ name: String(page.id) });
+  port = own;
+  own.onMessage.addListener(({ name, state }) => {
+    if (port !== own) return;
+    states[name] = state;
+    rows[name](state);
+    showVideoNote();
+    dropOldChoices();
+  });
+  own.onDisconnect.addListener(() => {
+    if (port === own) port = null;
+  });
+}
+function send(message) {
+  if (!port) connect();
+  port.postMessage(message);
+}
+
+// The list of sizes belongs to one video. On the next page of the tab it is wrong.
+function dropOldChoices() {
+  for (const [name, { running, choices, url }] of Object.entries(states)) {
+    if (running && choices && url !== page.url) send({ name, action: "cancel", tab: page });
+  }
+}
 
 // The video on the page shows the part while the user moves the slider, but not during
 // a save or a recording, because these can use the same video.
-const peek = createPeek(page);
+let peek = createPeek(page.id);
 const working = new Set(); // The names of the rows that save now.
 const canPeek = () => working.size === 0;
 
-setUpAiRow(page);
-setUpSlowRow(page);
+setUpAiRow(() => page);
+const showSlow = setUpSlowRow();
 
 // A row for a task that the background worker runs. Its one button starts the
 // task, cancels it, or shows the saved file.
@@ -40,8 +75,9 @@ function createRow(name, startLabel, goLabel, notHere, hintFor) {
   let action = "start";
 
   button.addEventListener("click", async () => {
+    const message = { name, action, tab: page };
     await peek.back();
-    port.postMessage({ name, action, tab: await page });
+    send(message);
   });
 
   let shown = { choices: [] };
@@ -57,10 +93,10 @@ function createRow(name, startLabel, goLabel, notHere, hintFor) {
   const box = byId(`${name}-choices`);
 
   async function startChoice() {
-    const message = { name, action: "choose", tab: await page, choice: selected, part: range.read() };
+    const message = { name, action: "choose", tab: page, choice: selected, part: range.read() };
     go.disabled = true; // Only one click counts.
     await peek.back();
-    port.postMessage(message);
+    send(message);
   }
   go.addEventListener("click", startChoice);
   byId(`${name}-range`).addEventListener("keydown", ({ key, target }) => {
@@ -113,9 +149,10 @@ function createRow(name, startLabel, goLabel, notHere, hintFor) {
   return async ({ running, url, id, file, text, percent, left, choices, seconds, other }) => {
     if (running && !choices) working.add(name);
     else working.delete(name);
-    const current = await page;
-    // Chrome does not let extensions work on its own pages.
-    const web = /^https?:/.test(current.url);
+    const current = page;
+    const web = isWeb(current);
+    const hint = web ? await hintFor(current) : { text: notHere, likely: false };
+    if (current !== page) return; // The user is in another tab now.
     // A result belongs to its own page. Other pages start fresh.
     const here = url === undefined || url === current.url;
     if (running) action = "cancel";
@@ -125,7 +162,6 @@ function createRow(name, startLabel, goLabel, notHere, hintFor) {
     const labels = { start: startLabel, collect: "Get", update: "Update", cancel: "Cancel", show: "Open" };
     button.textContent = labels[action];
     button.title = action === "show" ? "Show in Finder" : "";
-    const hint = web ? await hintFor(current) : { text: notHere, likely: false };
     const own = running || (here && web);
     line.textContent = own ? text : hint.text;
     line.title = action === "show" ? (file ?? "") : line.textContent;
@@ -141,7 +177,7 @@ function createRow(name, startLabel, goLabel, notHere, hintFor) {
   };
 }
 
-let likely = null; // The page is asked once.
+let likely = null; // The page is asked once, until it changes.
 const seesVideo = (id) => (likely ??= hasVideo(id));
 
 async function getVideoHint({ id }) {
@@ -150,15 +186,19 @@ async function getVideoHint({ id }) {
 }
 
 // The title of the video at the top of its section.
-page.then(async ({ id, url, title }) => {
-  if (!/^https?:/.test(url) || !(await seesVideo(id))) return;
-  const site = new URL(url).hostname.replace(/^www\./, "");
+async function showTitle() {
+  const current = page;
+  const { id, url, title } = current;
+  const isSeen = isWeb(current) && (await seesVideo(id));
+  if (current !== page) return;
   const box = byId("title");
+  box.hidden = !isSeen;
+  if (!isSeen) return;
+  const site = new URL(url).hostname.replace(/^www\./, "");
   box.querySelector("h2").textContent = videoTitle(title) || site;
   box.querySelector("h2").title = title; // The full text, if it is cut off.
   box.querySelector("p").textContent = site;
-  box.hidden = false;
-});
+}
 
 async function getRecordHint({ id }) {
   return { likely: await seesVideo(id), text: "If the download fails" };
@@ -168,18 +208,18 @@ const NO_PAGE = "No video on this page";
 // The section with both video rows. It opens by itself if one of them works or has a
 // result, until the user opens or closes a section. Closed, it says what happens inside.
 const videos = byId("videos");
-const videoStates = {};
 let isTouched = false;
 for (const summary of document.querySelectorAll("summary")) {
   summary.addEventListener("click", () => (isTouched = true));
 }
 
 async function showVideoNote() {
-  const { id, url } = await page;
-  const states = Object.values(videoStates);
-  const working = states.find(({ running }) => running);
-  const saved = states.find((state) => state.id && state.url === url);
-  const isSeen = /^https?:/.test(url) && (await seesVideo(id));
+  const current = page;
+  const isSeen = isWeb(current) && (await seesVideo(current.id));
+  if (current !== page) return;
+  const all = Object.values(states);
+  const working = all.find(({ running }) => running);
+  const saved = all.find((state) => state.id && state.url === current.url);
   let note = isSeen ? "Video found" : "";
   if (saved) note = "Saved";
   if (working) {
@@ -189,18 +229,54 @@ async function showVideoNote() {
   byId("video-note").textContent = note;
   if (!isTouched && (working || saved)) videos.open = true;
 }
-showVideoNote();
 
 const rows = {
   video: createRow("video", "Check", "Save", NO_PAGE, getVideoHint),
   record: createRow("record", "Record", "Record at", NO_PAGE, getRecordHint),
 };
-for (const show of Object.values(rows)) show({ url: null }); // Nothing is saved yet.
-port.onMessage.addListener(({ name, state }) => {
-  rows[name](state);
-  videoStates[name] = state;
+
+function showPage() {
+  for (const [name, show] of Object.entries(rows)) show(states[name] ?? { url: null });
+  showTitle();
   showVideoNote();
+  showSlow(page);
+}
+showPage();
+connect();
+
+// The user goes to another tab, or the tab goes to another page.
+async function follow() {
+  const last = page;
+  const next = await readPage();
+  if (next.id === undefined) return; // The window closes.
+  page = next;
+  likely = null;
+  if (page.id !== last.id || page.url !== last.url) {
+    peek.back();
+    peek = createPeek(page.id);
+  }
+  if (page.id !== last.id) {
+    working.clear();
+    states = {};
+    isTouched = false;
+    port?.disconnect();
+    connect();
+  }
+  showPage();
+  dropOldChoices();
+}
+let following = null;
+function followSoon() {
+  clearTimeout(following);
+  following = setTimeout(follow, FOLLOW_MS);
+}
+chrome.tabs.onActivated.addListener((tab) => {
+  if (tab.windowId === windowId) followSoon();
 });
+chrome.tabs.onUpdated.addListener((id, { url, title, status }) => {
+  if (id === page.id && (url || title || status === "complete")) followSoon();
+});
+setUpSide("tools");
 
 byId("version").textContent = `Version ${chrome.runtime.getManifest().version}`;
 
@@ -224,9 +300,8 @@ Promise.all([chrome.commands.getAll(), aiKey()]).then(([commands, fixedKey]) => 
   }
 });
 
-byId("shortcuts").addEventListener("click", async () => {
-  await chrome.tabs.create({ url: chrome.runtime.getURL("shortcuts.html") });
-  window.close();
+byId("shortcuts").addEventListener("click", () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("shortcuts.html") });
 });
 
 const formatMbps = (mbps) => (mbps < 10 ? mbps.toFixed(1) : String(Math.round(mbps)));
@@ -238,7 +313,7 @@ function show({ status: text, ping, download, upload }) {
   if (upload !== undefined) byId("upload").textContent = formatMbps(upload);
 }
 
-// Closing the popup stops the test, because the test runs in this page.
+// Closing the panel stops the test, because the test runs in this page.
 start.addEventListener("click", async () => {
   start.disabled = true;
   start.textContent = "Testing";

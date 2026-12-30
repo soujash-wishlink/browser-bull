@@ -1,17 +1,13 @@
-// Opens the tab search in Chrome's side panel. The same key closes it. The user chooses
-// in Chrome's settings if the side panel is on the left or on the right.
-const PAGE = "search.html";
+// Opens the tab search in the side panel. The same key closes it.
+import { openSide } from "./sidebar.js";
 
 async function open(windowId) {
-  // Closes a search that is open for some time already. See search.js.
-  chrome.runtime.sendMessage({ tabSearchKey: windowId }).catch(() => {});
   try {
-    // Chrome allows this only at once after the key, so nothing can wait before it.
-    await chrome.sidePanel.open({ windowId });
+    await openSide(windowId, "search");
   } catch (error) {
     // For example a window without a side panel.
     console.log("Tab search opens in a window:", error);
-    await chrome.windows.create({ url: PAGE, type: "popup", width: 480, height: 480 });
+    await chrome.windows.create({ url: "search.html", type: "popup", width: 480, height: 480 });
   }
 }
 

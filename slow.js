@@ -74,7 +74,7 @@ async function setChoice(tabId, choice) {
   showNotice(tabId, describe(choice));
 }
 
-// The popup asks for the choice of a tab, or sets it.
+// The panel asks for the choice of a tab, or sets it.
 chrome.runtime.onMessage.addListener(({ slow }, sender, answer) => {
   if (!slow || !sender.url?.startsWith(chrome.runtime.getURL(""))) return;
   const { tabId, choice } = slow;

@@ -1,4 +1,4 @@
-// A task of the popup that saves a video with the helper program on the computer. Each
+// A task of the panel that saves a video with the helper program on the computer. Each
 // tab has its own, so that several tabs can save at the same time.
 import { shortError } from "./errors.js";
 import { showNotice } from "./notice.js";
@@ -80,7 +80,7 @@ function createTabSaver(task) {
       if (!isMine()) return;
       close();
       task.set({ running: false, url, ...state });
-      showNotice(tab.id, state.text); // The popup is often closed by now.
+      showNotice(tab.id, state.text); // The panel is often closed by now.
     };
     port.onDisconnect.addListener(() => {
       void chrome.runtime.lastError;
@@ -102,7 +102,7 @@ function createTabSaver(task) {
 
   function cancel() {
     close();
-    task.set({ running: false, url: null }); // The popup starts fresh.
+    task.set({ running: false, url: null }); // The panel starts fresh.
   }
 
   // Shows the saved video in Finder.

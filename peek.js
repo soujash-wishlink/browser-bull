@@ -1,4 +1,4 @@
-// The popup side of the preview: tells the video on the page what to show while the
+// The panel side of the preview: tells the video on the page what to show while the
 // user moves the slider. See peek-page.js.
 const END_PREVIEW_SECONDS = 3;
 const BACK_MS = 500;
@@ -21,7 +21,7 @@ async function connect(tabId, seconds) {
   return chrome.tabs.connect(tabId, { frameId: best.frameId, name: "peek" });
 }
 
-export function createPeek(page) {
+export function createPeek(tabId) {
   let opening = null; // The promise of the port to the page, after the first move.
   let last = 0;
 
@@ -34,7 +34,12 @@ export function createPeek(page) {
 
   return {
     move(time, seconds) {
-      opening ??= page.then(({ id }) => connect(id, seconds)).catch(() => null);
+      opening ??= connect(tabId, seconds)
+        .then((port) => {
+          port?.onDisconnect.addListener(() => (opening = null)); // The page is gone.
+          return port;
+        })
+        .catch(() => null);
       send("move", time);
     },
     // The part from its start, or only its last seconds.

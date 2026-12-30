@@ -1,7 +1,7 @@
 // The Copy for AI row of the panel. The panel can use the clipboard itself.
 import { COPY_FAILED, countTokens, describePage, formatCopied, NotReadable, NOTICE_MS } from "./ai-text.js";
 
-export function setUpAiRow(page) {
+export function setUpAiRow(getPage) {
   const button = document.getElementById("ai");
   const status = document.getElementById("ai-status");
   const note = status.textContent;
@@ -11,7 +11,7 @@ export function setUpAiRow(page) {
     button.disabled = true;
     clearTimeout(timer);
     try {
-      const text = await describePage(await page);
+      const text = await describePage(getPage());
       await navigator.clipboard.writeText(text);
       status.textContent = formatCopied(countTokens(text));
     } catch (error) {

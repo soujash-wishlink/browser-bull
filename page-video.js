@@ -1,5 +1,5 @@
 // Looks if the page in front seems to have a video, and what its title is. This
-// is only a hint for the popup: yt-dlp can find videos that this does not see.
+// is only a hint for the panel: yt-dlp can find videos that this does not see.
 const ANSWER_MS = 1000;
 
 // Runs in the page and its frames.

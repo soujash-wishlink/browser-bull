@@ -5,8 +5,9 @@ toolbar icon.
 
 - **The toolbar icon** shows how much data Chrome receives right now, in Mbps. It
   shows no number when nothing loads.
-- **Click the icon** to open the tools: a speed test, and a button that downloads
-  the video on the page.
+- **Click the icon** to open the tools in Chrome's side panel: a speed test, and a button
+  that downloads the video on the page. The panel stays open and follows the tab in
+  front. Click the icon again to close it. **Tabs** at the top changes to the tab search.
 - **Press Option+S** (Alt+S on Windows and Linux) to take a screenshot of the
   whole page, not only the visible part. It is saved to Downloads as a PNG.
 - **Press Option+C** (Alt+C on Windows and Linux) to copy the page title as a
@@ -15,8 +16,8 @@ toolbar icon.
 - **Press Option+W** (Alt+W on Windows and Linux) to close duplicate tabs. To open
   a closed tab again, press Chrome's own key: Cmd+Shift+T (Ctrl+Shift+T).
 - **Press Option+T** (Alt+T on Windows and Linux) to search the open tabs of all
-  windows in Chrome's side panel. The same key or Esc closes it. To have it on the left,
-  open Chrome's settings, **Appearance**, **Side panel position**. Type a few letters of the title or the address, choose with the arrow
+  windows in the side panel. The same key or Esc closes it, or goes back to the tools if
+  they were open. Type a few letters of the title or the address, choose with the arrow
   keys, and press Enter to go to the tab. The tabs of this window are
   at the top, and those of other windows are below, each group with its name. In both,
   the last used tabs come first until you type.
@@ -33,12 +34,15 @@ toolbar icon.
 - **The keys** are under **Shortcuts** in the panel. Click them to open a page where you
   can change them.
 
+To have the side panel on the left, open Chrome's settings, **Appearance**, **Side panel
+position**. Chrome uses it for all side panels.
+
 To keep the icon visible, click the puzzle icon in the Chrome toolbar, then the
 pin next to Enhanced Browser.
 
 Enhanced Browser uses no data of its own until you click **Start** for a speed test.
 One test uses at most 56 MB, against Cloudflare's public speed test servers, so
-Cloudflare sees your IP address. The test stops if you close the popup.
+Cloudflare sees your IP address. The test stops if you close the tools.
 
 Save and record only videos that you have the right to save.
 
@@ -50,7 +54,7 @@ Save and record only videos that you have the right to save.
 
 There is no build step. When `version` in `manifest.json` changes, for example after
 `git pull`, the extension loads itself again within a few seconds of using Chrome. It
-waits for a save, a recording, a slow tab and an open panel. After a change without a new
+waits for a save, a recording and a slow tab, and it closes the side panel. After a change without a new
 version, click the reload icon on the extension card.
 
 ## Full page screenshots
@@ -209,7 +213,7 @@ one tab at a time, because they play the video.
 
 Videos go to your Downloads folder, as MP4, with the quality in the file name. When a download is finished, the
 button changes to **Open**, which shows the video in Finder.
-Closing the popup does not stop a download, but quitting Chrome does.
+Closing the panel does not stop a download, but quitting Chrome does.
 
 The helper accepts requests only from the extension in this folder. It takes one
 web address and the number of a size, or a video from a page and the title of the page. It

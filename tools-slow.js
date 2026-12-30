@@ -1,4 +1,4 @@
-// The Slow APIs row of the popup. See slow.js.
+// The Slow APIs row of the panel. See slow.js.
 const CHOICES = [
   ["1", "1 sec"],
   ["3", "3 sec"],
@@ -11,15 +11,11 @@ const line = byId("slow-status");
 const box = byId("slow-choices");
 const NOTE = "Only in this tab";
 
-export async function setUpSlowRow(page) {
-  const { id: tabId, url } = await page;
-  if (!/^https?:/.test(url)) {
-    button.disabled = true;
-    byId("slow-row").classList.add("unlikely");
-    return;
-  }
-  const ask = (choice) => chrome.runtime.sendMessage({ slow: { tabId, choice } });
-  let current = await ask();
+// Returns show(page), which shows the choice of another tab.
+export function setUpSlowRow() {
+  let page = {};
+  let current = "";
+  const ask = (choice) => chrome.runtime.sendMessage({ slow: { tabId: page.id, choice } });
 
   function draw() {
     const [, label] = CHOICES.find(([choice]) => choice === current) ?? [];
@@ -28,14 +24,15 @@ export async function setUpSlowRow(page) {
     // For the closed Developer line, so that a slow tab is not a surprise.
     byId("slow-note").textContent = current ? `Slow APIs: ${label.toLowerCase()}` : "";
     button.textContent = current ? "Stop" : "Set";
-    if (current) box.hidden = false;
     for (const pick of box.children) {
       pick.setAttribute("aria-pressed", pick.value === current);
     }
   }
 
   async function set(choice) {
+    const from = page;
     const result = await ask(choice);
+    if (from !== page) return; // The user is in another tab now.
     if (result === null) line.textContent = "Not possible on this page";
     else {
       current = result;
@@ -56,5 +53,17 @@ export async function setUpSlowRow(page) {
       set("");
     } else box.hidden = !box.hidden;
   });
-  draw();
+
+  return async (next) => {
+    const isOther = next.id !== page.id;
+    page = next;
+    const isWeb = /^https?:/.test(page.url);
+    const result = isWeb ? await ask() : "";
+    if (page !== next) return;
+    current = result ?? "";
+    button.disabled = !isWeb;
+    byId("slow-row").classList.toggle("unlikely", !isWeb);
+    if (isOther) box.hidden = !current;
+    draw();
+  };
 }

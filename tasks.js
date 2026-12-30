@@ -1,9 +1,9 @@
-// The long tasks that the popup shows, such as a video download. Each tab has its own
-// state of a task, and its popup can start it, cancel it or show its file.
+// The long tasks that the panel shows, such as a video download. Each tab has its own
+// state of a task, and its panel can start it, cancel it or show its file.
 import { createTimer } from "./time-left.js";
 
 const tasks = {};
-const popups = new Set(); // The ports of the open popups. The name is the id of the tab.
+const panels = new Set(); // The ports of the open panels. The name is the id of the tab.
 
 // Returns of(tabId), which gives the task of one tab.
 export function createTask(name, actions) {
@@ -26,8 +26,8 @@ export function createTask(name, actions) {
       set(state) {
         state.left = getLeft(state.percent, Date.now());
         task.state = state;
-        for (const popup of popups) {
-          if (popup.name === String(tabId)) popup.postMessage({ name, state });
+        for (const panel of panels) {
+          if (panel.name === String(tabId)) panel.postMessage({ name, state });
         }
         if (!state.running) save();
       },
@@ -56,12 +56,13 @@ export const isWorking = () =>
   Object.values(tasks).some(({ tabs }) => [...tabs.values()].some(({ state }) => state?.running));
 
 chrome.runtime.onConnect.addListener((port) => {
-  popups.add(port);
+  if (port.name.startsWith("side ")) return; // See sidebar.js.
+  panels.add(port);
   const tabId = Number(port.name);
   for (const [name, { of, restored }] of Object.entries(tasks)) {
     restored.then(() => {
       const { state } = of(tabId);
-      if (state && popups.has(port)) port.postMessage({ name, state });
+      if (state && panels.has(port)) port.postMessage({ name, state });
     });
   }
   port.onMessage.addListener(async (message) => {
@@ -69,5 +70,5 @@ chrome.runtime.onConnect.addListener((port) => {
     await tasks[name].restored;
     tasks[name].actions[action](tab, message);
   });
-  port.onDisconnect.addListener(() => popups.delete(port));
+  port.onDisconnect.addListener(() => panels.delete(port));
 });

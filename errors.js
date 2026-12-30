@@ -1,4 +1,4 @@
-// Turns the text of a yt-dlp or helper error into one short line for the popup.
+// Turns the text of a yt-dlp or helper error into one short line for the panel.
 // The first match wins, so the special cases come before the general ones.
 export const OUTDATED = "Downloader may be old";
 const RULES = [

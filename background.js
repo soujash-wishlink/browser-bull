@@ -5,6 +5,7 @@ import "./float-relay.js";
 import "./record-video.js";
 import "./screenshot.js";
 import "./self-update.js";
+import "./sidebar.js";
 import "./slow.js";
 import "./speed-relay.js";
 import "./tab-search.js";

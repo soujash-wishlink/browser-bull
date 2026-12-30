@@ -21,12 +21,13 @@ async function readVersion() {
 }
 
 // A reload stops everything, so it must wait for a save, a recording, a slow tab and an
-// open page of the extension, such as the popup.
+// open page of the extension. The side panel can stay open all day, so it does not count.
+// The reload closes it.
 async function isBusy() {
   if (isWorking()) return true;
   if (Object.keys(await getSlowTabs()).length > 0) return true;
   const pages = await chrome.runtime.getContexts({});
-  return pages.some(({ contextType }) => contextType !== "BACKGROUND");
+  return pages.some(({ contextType }) => !["BACKGROUND", "SIDE_PANEL"].includes(contextType));
 }
 
 async function check() {
@@ -49,7 +50,7 @@ chrome.tabs.onUpdated.addListener((tabId, { status }) => {
   if (status) check();
 });
 chrome.windows.onFocusChanged.addListener(check);
-// The popup closes.
+// The tools close or change to another tab.
 chrome.runtime.onConnect.addListener((port) => {
   port.onDisconnect.addListener(() => {
     checkedAt = 0;

@@ -1,3 +1,4 @@
+import { leave, setUpSide } from "./side-page.js";
 import { groupByWindow, markMatches, searchTabs, siteName } from "./match.js";
 
 const query = document.getElementById("query");
@@ -119,7 +120,7 @@ async function render(keptId) {
 function jump(tab) {
   if (!tab) return;
   chrome.runtime.sendMessage({ jumpTo: { id: tab.id, windowId: tab.windowId } });
-  window.close();
+  leave();
 }
 
 // The side panel can stay open while the tabs change.
@@ -138,22 +139,13 @@ chrome.tabs.onUpdated.addListener((id, { title, url }) => {
   if (title || url) refreshSoon();
 });
 
-// The key closes the search again. The key that opened it can arrive here too.
-const openedAt = Date.now();
-chrome.runtime.onMessage.addListener(({ tabSearchKey }) => {
-  if (tabSearchKey === undefined || Date.now() - openedAt < 500) return;
-  chrome.windows.getCurrent().then(({ id }) => {
-    if (id === tabSearchKey) window.close();
-  });
-});
-
 query.addEventListener("input", () => render());
 query.addEventListener("keydown", (event) => {
   if (event.isComposing) return; // Enter ends the word in some languages.
   const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
   if (step && found.length > 0) select((selected + step + found.length) % found.length);
   else if (event.key === "Enter") jump(found[selected]);
-  else if (event.key === "Escape") window.close();
+  else if (event.key === "Escape") leave();
   else return;
   event.preventDefault();
 });
@@ -162,19 +154,4 @@ render();
 window.focus();
 query.focus();
 
-// Only the user can move the side panel, in Chrome's settings. This helps once.
-const KEEP = "keepSidePanelSide";
-async function offerLeft() {
-  const layout = await chrome.sidePanel.getLayout?.(); // Since Chrome 140.
-  const { [KEEP]: isKept } = await chrome.storage.local.get(KEEP);
-  const { type } = await chrome.windows.getCurrent();
-  document.getElementById("side").hidden = layout?.side !== "right" || isKept || type !== "normal";
-}
-document.getElementById("to-left").addEventListener("click", () => {
-  chrome.tabs.create({ url: "chrome://settings/?search=side+panel" });
-});
-document.getElementById("keep-side").addEventListener("click", async () => {
-  await chrome.storage.local.set({ [KEEP]: true });
-  offerLeft();
-});
-offerLeft();
+setUpSide("search");

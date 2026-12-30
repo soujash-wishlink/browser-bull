@@ -4,9 +4,14 @@
     <meta charset="utf-8">
     <title>Enhanced Browser</title>
     <link rel="stylesheet" href="theme.css">
-    <link rel="stylesheet" href="popup.css">
+    <link rel="stylesheet" href="tools.css">
   </head>
   <body>
+    <nav aria-label="View">
+      <a href="tools.html" aria-current="page">Tools</a>
+      <a href="search.html#tools">Tabs</a>
+    </nav>
+    <main>
     <!-- Each tool is one section. -->
     <section>
       <div class="row">
@@ -100,6 +105,11 @@
       <button id="shortcuts" type="button" title="See and change the keys"></button>
     </details>
     <p id="version"></p>
-    <script type="module" src="popup.js"></script>
+    </main>
+    <footer id="side" hidden>
+      <button id="to-left" type="button">Show this on the left</button>
+      <button id="keep-side" type="button" aria-label="Keep it on the right">Keep it here</button>
+    </footer>
+    <script type="module" src="tools.js"></script>
   </body>
 </html>

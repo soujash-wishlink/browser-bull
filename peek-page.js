@@ -1,5 +1,5 @@
 // Runs in the page: shows the part of the video that the user sets with the slider in
-// the popup. When the popup closes, the video goes back to where it was.
+// the panel. When the panel closes, the video goes back to where it was.
 (() => {
   const HOLD_MS = 250;
   const TICK_MS = 50;
@@ -27,7 +27,7 @@
     let watch = null;
     const start = () => {
       stop();
-      before ??= { time: video.currentTime, paused: video.paused };
+      before ??= { source: video.currentSrc, time: video.currentTime, paused: video.paused };
     };
     const stop = () => {
       clearTimeout(hold);
@@ -59,6 +59,8 @@
       back() {
         stop();
         if (!before) return;
+        const { source } = before;
+        if (source !== video.currentSrc) return void (before = null); // The next video.
         video.currentTime = before.time;
         if (before.paused) video.pause();
         else play();
@@ -74,7 +76,7 @@
 
   globalThis.browserBullPeek = {
     look: (seconds) => findVideo(seconds)?.area ?? 0,
-    // The popup connects after this.
+    // The panel connects after this.
     listen(seconds) {
       chrome.runtime.onConnect.addListener(function onConnect(port) {
         if (port.name !== "peek") return;

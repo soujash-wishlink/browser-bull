@@ -37,7 +37,3 @@ li { scroll-margin-top: 34px; }
 .address { flex-shrink: 0; max-width: 32%; color: var(--quiet); font-size: 12px; }
 b { color: var(--accent); font-weight: 700; }
 p { padding: 20px; color: var(--quiet); }
-footer { display: flex; justify-content: space-between; padding: 8px 20px; border-top: 1px solid var(--line); }
-footer button { min-width: 0; padding: 4px 0; background: none; color: var(--quiet); font-size: 12px; font-weight: 400; }
-footer button:hover:enabled { background: none; color: var(--ink); }
-[hidden] { display: none !important; }

@@ -1,4 +1,4 @@
-// The Record video row of the popup: plays the video of the page fast and records it.
+// The Record video row of the panel: plays the video of the page fast and records it.
 import { shortError } from "./errors.js";
 import { showNotice } from "./notice.js";
 import { SPEEDS, findRecordable, record } from "./record.js";

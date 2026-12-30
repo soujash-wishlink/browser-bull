@@ -36,3 +36,13 @@ button {
 button:hover:enabled { background: var(--fill-hover); }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button:disabled { color: var(--quiet); cursor: default; }
+/* The parts of the side panel. */
+nav { display: flex; gap: 2px; margin: 8px 16px; padding: 3px; border-radius: 999px; background: var(--fill); }
+nav a { flex: 1; padding: 5px; border-radius: 999px; color: var(--quiet); font-weight: 500; text-align: center; text-decoration: none; }
+nav a:hover { color: var(--ink); }
+nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+nav [aria-current] { background: var(--ground); color: var(--ink); }
+footer { display: flex; justify-content: space-between; padding: 8px 20px; border-top: 1px solid var(--line); }
+footer button { min-width: 0; padding: 4px 0; background: none; color: var(--quiet); font-size: 12px; font-weight: 400; }
+footer button:hover:enabled { background: none; color: var(--ink); }
+[hidden] { display: none !important; }
