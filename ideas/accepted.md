@@ -45,3 +45,4 @@ Tried, useful and kept.
 - **Multimedia section:** Download video and Record video in one line that opens and closes.
 - **Smooth sections:** they slide and fade when they open and close.
 - **Tab search by window:** This window on top, Other windows below, and black icons get a light tile in the dark look.
+- **Parallel downloads:** each tab has its own download and progress, and several run at the same time.
