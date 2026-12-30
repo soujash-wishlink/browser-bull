@@ -61,3 +61,4 @@ Tried, useful and kept.
 - **Tabs in order:** the list of tabs has the order of the browser and a close button.
 - **Tabs stay after a click:** a click in the list goes to the tab, and the list stays open.
 - **Windows and order in Tabs:** newest tab first, drag to move a tab, Window 1, 2, 3 with a close button each.
+- **Smooth move of a tab:** the tab follows the pointer, and the others slide away to make room.
