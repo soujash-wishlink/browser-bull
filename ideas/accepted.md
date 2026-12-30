@@ -68,3 +68,9 @@ Tried, useful and kept.
 - **New tab:** a + on each window of the list opens a tab there, and a new window stays behind.
 - **Search bar:** a rounded box with a search icon and a clear button.
 - **Play and pause in Tabs:** a tab with a video has a button that plays or pauses it.
+- **Stay in place:** new tabs and new windows from the list open in the background.
+- **Small Slow APIs button:** a small card instead of a full row.
+- **One Developer group:** Security is part of it, and its tools are small cards.
+- **Own time for Slow APIs:** a box for the time in milliseconds instead of fixed times.
+- **Next and previous video in Tabs:** beside the play button, for sites that have them.
+- **All windows open in the list:** a window folds only when you fold it.
