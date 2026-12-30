@@ -14,7 +14,7 @@ function openAt(windowId, page) {
 export async function openSide({ windowId, url }, view) {
   const now = shown.get(windowId);
   if (!now) return openAt(windowId, `${view}.html`);
-  if (now.view === view) return now.port.postMessage("leave");
+  if (now.view === view) return now.port.postMessage("close");
   // The search gets the keys from the panel or from the web page. See search-keys.js.
   if (view === "tools" || now.hasKeys || /^https?:/.test(url)) return now.port.postMessage(view);
   // Chrome's own pages keep the keys, unless the panel opens again. This closes it in all

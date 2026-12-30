@@ -5,7 +5,7 @@ const FROM_TOOLS = "#tools"; // The search goes back to the tools after it.
 const KEEP = "keepSidePanelSide";
 const AWAKE_MS = 20000; // Chrome stops the worker after 30 seconds.
 
-// Ends the view: back to the tools if it came from there.
+// Ends the search after Esc or a choice: back to the tools if it came from there.
 export function leave() {
   if (location.hash === FROM_TOOLS) location.replace(TOOLS);
   else window.close();
@@ -25,7 +25,7 @@ async function connect(view) {
   port.onMessage.addListener((order) => {
     if (order === "tools") location.replace(TOOLS);
     else if (order === "search") location.replace(SEARCH + FROM_TOOLS);
-    else leave();
+    else window.close();
   });
   port.onDisconnect.addListener(() => {
     clearInterval(timer);
@@ -44,7 +44,7 @@ export function setUpSide(view) {
     event.preventDefault();
     if (repeat) return;
     if (code === "KeyC") chrome.runtime.sendMessage({ pageKey: "copy-title" });
-    else if (view === "tools") leave();
+    else if (view === "tools") window.close();
     else location.replace(TOOLS);
   });
   document.getElementById("to-left").addEventListener("click", () => {

@@ -17,8 +17,8 @@ toolbar icon.
 - **Press Option+W** (Alt+W on Windows and Linux) to close duplicate tabs. To open
   a closed tab again, press Chrome's own key: Cmd+Shift+T (Ctrl+Shift+T).
 - **Press Option+T** (Alt+T on Windows and Linux) to search the open tabs of all
-  windows in the side panel. The same key or Esc closes it, or goes back to the tools if
-  they were open. Type a few letters of the title or the address, choose with the arrow
+  windows in the side panel. The same key closes it. Esc closes it too, or goes back to
+  the tools if they were open. Type a few letters of the title or the address, choose with the arrow
   keys, and press Enter to go to the tab. The tabs of this window are
   at the top, and those of other windows are below, each group with its name. In both,
   the last used tabs come first until you type. While the search is open, the letters that you
