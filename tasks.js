@@ -22,6 +22,7 @@ export function createTask(name, actions) {
     if (tabs.has(tabId)) return tabs.get(tabId);
     const getLeft = createTimer();
     const task = {
+      listeners: new Set(), // Of the button in the player.
       state: null, // { running, url, text, percent, left, file }
       set(state) {
         state.left = getLeft(state.percent, Date.now());
@@ -29,6 +30,7 @@ export function createTask(name, actions) {
         for (const panel of panels) {
           if (panel.name === String(tabId)) panel.postMessage({ name, state });
         }
+        for (const listener of task.listeners) listener(state);
         if (!state.running) save();
       },
     };
@@ -51,12 +53,33 @@ export function createTask(name, actions) {
   return of;
 }
 
+// Calls the listener with the state of the task of a tab, now and after each change. Returns a
+// function that ends this.
+export function watchTask(name, tabId, listener) {
+  let isOver = false;
+  tasks[name].restored.then(() => {
+    if (isOver) return;
+    const { state, listeners } = tasks[name].of(tabId);
+    listeners.add(listener);
+    listener(state);
+  });
+  return () => {
+    isOver = true;
+    tasks[name].of(tabId).listeners.delete(listener);
+  };
+}
+
+export async function runTask(name, action, tab, message = {}) {
+  await tasks[name].restored;
+  return tasks[name].actions[action](tab, message);
+}
+
 // Says if a task runs now, in any tab.
 export const isWorking = () =>
   Object.values(tasks).some(({ tabs }) => [...tabs.values()].some(({ state }) => state?.running));
 
 chrome.runtime.onConnect.addListener((port) => {
-  if (port.name.startsWith("side ")) return; // See sidebar.js.
+  if (port.name.startsWith("side ") || port.name === "player") return; // See sidebar.js and player-relay.js.
   panels.add(port);
   const tabId = Number(port.name);
   for (const [name, { of, restored }] of Object.entries(tasks)) {

@@ -5,6 +5,7 @@ import "./float-relay.js";
 import "./marker-relay.js";
 import "./page-errors.js";
 import "./page-requests.js";
+import "./player-relay.js";
 import "./record-video.js";
 import "./screenshot.js";
 import "./self-update.js";

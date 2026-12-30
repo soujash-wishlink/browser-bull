@@ -37,4 +37,5 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
+- **Download button in the player:** on the video itself, with the sizes and the progress. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.

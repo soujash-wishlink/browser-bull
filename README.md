@@ -271,6 +271,10 @@ program. It runs [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 2. `/usr/bin/python3 helper/install.py`, from this folder
 3. Click the reload icon on the extension card.
 
+The player has a download button too: move the pointer on the video, and click the arrow at the
+top left of it. It shows the same sizes and the progress, without the panel. It is there if the
+page has one main video, but not in full screen and not for a protected video.
+
 When you click **Check**, Enhanced Browser looks up the video and shows what you can
 save: the qualities up to 8K, and only the sound, as M4A. Each choice
 has its size, which is an estimate. The lookup uses a little data, and it runs only
