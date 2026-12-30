@@ -1,31 +1,30 @@
-// Knows which tabs have a video, for the play and pause buttons of the tab list. The pages
+// Knows which tabs have a video, for the buttons of the tab list. The pages
 // tell it. See video-play.js.
-const frames = new Map(); // Tab id to its frames with a video: frame id to "playing" or "paused".
+const frames = new Map(); // Tab id to its frames with a video.
 
-// Returns "playing", "paused" or undefined.
+// Returns { frameId, isPlaying, hasNext } of the video of a tab, or undefined. One that plays
+// comes first.
 export function videoOf(tabId) {
-  const states = [...(frames.get(tabId)?.values() ?? [])];
-  return states.find((state) => state === "playing") ?? states[0];
+  const videos = [...(frames.get(tabId)?.values() ?? [])];
+  return videos.find(({ isPlaying }) => isPlaying) ?? videos[0];
 }
 
 const ask = (tabId) => chrome.tabs.sendMessage(tabId, { askVideo: true }).catch(() => {}); // Chrome's own pages do not answer.
 
-export function toggleVideo(tabId) {
-  const state = videoOf(tabId);
-  for (const [frameId, now] of frames.get(tabId) ?? []) {
-    if (now === state) chrome.tabs.sendMessage(tabId, { playVideo: state === "paused" }, { frameId }).catch(() => {});
-    if (now === state && state === "paused") return; // Only one of them starts.
-  }
+// The order is "play", "pause", "next" or "previous".
+export function orderVideo(tabId, videoOrder) {
+  const { frameId } = videoOf(tabId) ?? {};
+  if (frameId !== undefined) chrome.tabs.sendMessage(tabId, { videoOrder }, { frameId }).catch(() => {});
 }
 
 // Calls onChange(tabId) after each change.
 export async function watchVideos(onChange) {
-  chrome.runtime.onMessage.addListener(({ videoState }, { tab, frameId }) => {
+  chrome.runtime.onMessage.addListener(({ videoState, hasNext }, { tab, frameId }) => {
     if (!videoState || !tab) return;
-    const states = frames.get(tab.id) ?? new Map();
-    if (videoState === "none") states.delete(frameId);
-    else states.set(frameId, videoState);
-    frames.set(tab.id, states);
+    const videos = frames.get(tab.id) ?? new Map();
+    if (videoState === "none") videos.delete(frameId);
+    else videos.set(frameId, { frameId, isPlaying: videoState === "playing", hasNext });
+    frames.set(tab.id, videos);
     onChange(tab.id);
   });
   chrome.tabs.onUpdated.addListener((id, { url, status }) => {

@@ -1,6 +1,7 @@
-// The Page errors row of the panel. See page-errors.js.
+// The Page errors card of the panel. See page-errors.js.
 import { cleanAddress } from "./address.js";
 import { setUpCopy } from "./cards.js";
+import { setUpCard } from "./tools-card.js";
 import { formatErrors, writeErrors } from "./errors-text.js";
 
 const byId = (id) => document.getElementById(id);
@@ -17,10 +18,10 @@ export function setUpErrorsRow() {
   function draw(log) {
     const count = log?.count ?? 0;
     note.classList.toggle("bad", count > 0);
-    if (!isWeb(page)) note.textContent = "Not for this page";
-    else if (!log) note.textContent = "Reload the page to see";
+    if (!isWeb(page)) note.textContent = "Not here";
+    else if (!log) note.textContent = "Reload to see";
     else note.textContent = count === 0 ? "None" : `${count} ${count === 1 ? "error" : "errors"}`;
-    button.disabled = count === 0 && box.hidden;
+    button.disabled = !isWeb(page) && box.hidden;
     byId("errors-copy").disabled = count === 0;
     byId("errors-list").replaceChildren(
       ...errors.map(({ text, place }) => {
@@ -47,11 +48,7 @@ export function setUpErrorsRow() {
   chrome.runtime.onMessage.addListener(({ errorsChanged }) => {
     if (errorsChanged !== undefined && errorsChanged === page.id) read();
   });
-  button.addEventListener("click", () => {
-    box.hidden = !box.hidden;
-    button.textContent = box.hidden ? "Show" : "Close";
-    read();
-  });
+  button.addEventListener("click", setUpCard(button, box, { onOpen: read, onClose: read }).toggle);
   setUpCopy(byId("errors-copy"), () => `Errors of ${cleanAddress(page.url)}\n${writeErrors(errors)}`);
 
   return {

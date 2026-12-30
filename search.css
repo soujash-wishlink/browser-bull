@@ -53,11 +53,18 @@ li { scroll-margin-top: 34px; }
 .close, .add { flex-shrink: 0; width: 24px; height: 24px; margin-right: -4px; border-radius: 50%; color: var(--quiet); font-size: 11px; line-height: 24px; text-align: center; }
 .close:hover, .add:hover { background: var(--fill-hover); color: var(--ink); }
 .add { font-size: 18px; font-weight: 300; }
-.play { display: grid; flex-shrink: 0; place-items: center; width: 24px; height: 24px; margin-right: -8px; border-radius: 50%; background: var(--fill); }
-.play:hover { background: var(--fill-hover); }
-.play::before { width: 8px; height: 10px; margin-left: 2px; background: var(--ink); content: ""; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.play.playing::before { margin-left: 0; clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
-.front .play { background: var(--ground); }
+/* The buttons of a video. They take the place of the address. */
+.media { display: flex; flex-shrink: 0; gap: 2px; margin-right: -8px; }
+li:has(.media:not([hidden])) .address { display: none; }
+.media span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; }
+.media span:hover { background: var(--fill-hover); }
+.media span::before { width: 10px; height: 10px; background: var(--ink); content: ""; }
+.media .play { background: var(--fill); }
+.media .play::before { width: 8px; margin-left: 2px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.media .playing::before { margin-left: 0; clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+.media .next::before { clip-path: polygon(0 0, 75% 50%, 75% 0, 100% 0, 100% 100%, 75% 100%, 75% 50%, 0 100%); }
+.media .previous::before { clip-path: polygon(100% 0, 25% 50%, 25% 0, 0 0, 0 100%, 25% 100%, 25% 50%, 100% 100%); }
+.front .media span:hover, .front .media .play { background: var(--ground); }
 .front .close:hover { background: var(--ground); }
 .heading strong { color: var(--ink); font-weight: 600; }
 .detail { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

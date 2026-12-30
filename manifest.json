@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Enhanced Browser",
-  "version": "0.77.0",
+  "version": "0.78.0",
   "description": "Internet speed on the icon, video downloads, recording, speed keys and floating video, page screenshots, page text for AI chats, tab search and duplicate tab cleanup.",
   "minimum_chrome_version": "127",
   "icons": {
@@ -55,7 +55,8 @@
         "<all_urls>"
       ],
       "js": [
-        "errors-hook.js"
+        "errors-hook.js",
+        "media-hook.js"
       ],
       "all_frames": true,
       "match_origin_as_fallback": true,

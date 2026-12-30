@@ -1,5 +1,6 @@
-// The Shared data row of the panel. See site-data.js.
+// The Shared data card of the panel. See site-data.js.
 import { drawBlock, drawNumbers, setUpCopy, writeRows } from "./cards.js";
+import { setUpCard } from "./tools-card.js";
 import { describeSite, findAllowed } from "./site-data.js";
 
 const byId = (id) => document.getElementById(id);
@@ -36,12 +37,12 @@ function drawIcon(label) {
   return box;
 }
 
-// Returns show(page), which shows another page while the row is open.
+// Returns show(page), which shows another page while the card is open.
 export function setUpSiteRow() {
   let page = {};
   let details = null;
 
-  // On the row itself, so that it is visible without a click.
+  // On the card itself, so that it is visible without a click.
   async function showAllowed() {
     const from = page;
     const allowed = await findAllowed(from);
@@ -66,11 +67,7 @@ export function setUpSiteRow() {
   }
 
   for (const [name, title] of Object.entries(BLOCKS)) byId(`site-${name}`).querySelector("h4").textContent = title;
-  button.addEventListener("click", () => {
-    box.hidden = !box.hidden;
-    button.textContent = box.hidden ? "Show" : "Close";
-    if (!box.hidden) read();
-  });
+  button.addEventListener("click", setUpCard(button, box, { onOpen: read }).toggle);
   // A request of the page ended. The user can also allow something while the page is open.
   chrome.runtime.onMessage.addListener(({ pageChanged }) => {
     if (pageChanged === undefined || pageChanged !== page.id) return;

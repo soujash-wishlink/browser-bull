@@ -1,5 +1,5 @@
 import { leave, setUpSide, VISIT } from "./side-page.js";
-import { toggleVideo, videoOf, watchVideos } from "./search-videos.js";
+import { orderVideo, videoOf, watchVideos } from "./search-videos.js";
 import { setUpDrag } from "./search-drag.js";
 import { dropIndex, findLast, groupByWindow, markMatches, searchTabs, siteName } from "./match.js";
 
@@ -62,17 +62,37 @@ function fill(element, text) {
   }
 }
 
-// The button of a tab with a video.
-function drawPlay(button, tabId) {
-  const state = videoOf(tabId);
-  button.hidden = !state;
-  button.classList.toggle("playing", state === "playing");
-  button.title = state === "playing" ? "Pause the video" : "Play the video";
+// The buttons of a tab with a video: previous, play or pause, and next.
+function drawMedia(box, tabId) {
+  const video = videoOf(tabId);
+  const [previous, play, next] = box.children;
+  box.hidden = !video;
+  previous.hidden = next.hidden = !video?.hasNext;
+  play.classList.toggle("playing", Boolean(video?.isPlaying));
+  play.title = video?.isPlaying ? "Pause the video" : "Play the video";
 }
 watchVideos((tabId) => {
   const item = items[found.findIndex(({ id }) => id === tabId)];
-  if (item) drawPlay(item.querySelector(".play"), tabId);
+  if (item) drawMedia(item.querySelector(".media"), tabId);
 });
+
+function createMedia(tabId) {
+  const box = document.createElement("span");
+  box.className = "media";
+  const add = (name, title, getOrder) => {
+    const button = document.createElement("span");
+    button.className = name;
+    button.title = title;
+    button.addEventListener("click", () => orderVideo(tabId, getOrder()));
+    box.append(button);
+  };
+  add("previous", "Previous video", () => "previous");
+  add("play", "", () => (videoOf(tabId)?.isPlaying ? "pause" : "play"));
+  add("next", "Next video", () => "next");
+  box.addEventListener("click", (event) => event.stopPropagation()); // The row goes to the tab.
+  drawMedia(box, tabId);
+  return box;
+}
 
 function createItem(tab, index, isFront) {
   const item = document.createElement("li");
@@ -96,18 +116,11 @@ function createItem(tab, index, isFront) {
     event.stopPropagation(); // The row goes to the tab.
     closeTab(tab, index);
   });
-  const play = document.createElement("span");
-  play.className = "play";
-  play.addEventListener("click", (event) => {
-    event.stopPropagation();
-    toggleVideo(tab.id);
-  });
-  drawPlay(play, tab.id);
   if (isFront) {
     item.classList.add("front");
     item.setAttribute("aria-current", "true");
   }
-  item.append(icon, title, address, play, close);
+  item.append(icon, title, address, createMedia(tab.id), close);
   item.title = tab.url;
   item.addEventListener("mousemove", () => index !== selected && select(index));
   item.addEventListener("click", () => visit(tab, index));
@@ -146,9 +159,8 @@ chrome.storage.session.onChanged.addListener((changes) => {
 });
 
 const isTyped = () => query.value.trim() !== "";
-// A window is folded until the user goes to it or opens it. A search shows what it found in
-// all of them.
-const isFolded = ({ id }) => !isTyped() && (folds.get(FOLD + id) ?? true);
+// All windows are open until the user folds one. A search shows what it found in all of them.
+const isFolded = ({ id }) => !isTyped() && (folds.get(FOLD + id) ?? false);
 
 // Rows slide open or closed.
 const SLIDE = { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 160, easing: "ease" };
@@ -219,7 +231,6 @@ function select(index) {
 async function render(keptId, place) {
   const { tabs, windowId, frontId, hasOthers } = await open;
   await readFolds;
-  if (!folds.has(FOLD + windowId)) setFold(windowId, false);
   const groups = groupByWindow(searchTabs(tabs, query.value), tabs, windowId);
   for (const group of groups) {
     group.front = tabs.find((tab) => tab.active && tab.windowId === group.id)?.title;
@@ -294,11 +305,11 @@ const drag = setUpDrag(list, {
   end: refresh,
 });
 
-// Makes a window in the background. Some systems still show it in front, so the window of the
-// user comes to the front again.
+// Makes a window in the background. On a Mac in full screen, Chrome shows a window in front
+// also without the focus, so there it starts minimized. tab-search.js opens it again.
 async function createBehind(options) {
-  await chrome.windows.create({ ...options, focused: false });
-  if (own) await chrome.windows.update(own.id, { focused: true });
+  const { os } = await chrome.runtime.getPlatformInfo();
+  await chrome.windows.create({ ...options, ...(os === "mac" ? { state: "minimized" } : { focused: false }) });
 }
 
 async function moveToNewWindow({ id, windowId, incognito }) {

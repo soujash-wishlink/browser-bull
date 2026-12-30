@@ -116,115 +116,108 @@
 
     <section id="developer" class="group" aria-label="Developer">
       <p class="label">Developer</p>
-      <section id="slow-row">
-        <div class="tiles">
-          <button id="slow" class="tile" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 5 8 5.5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5.5-8 8.5s8 3.5 8 8.5"/></svg>
-            <svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7.5h9v9h-9z"/></svg>
-            <span id="slow-status" role="status">Slow APIs</span>
-          </button>
-        </div>
-        <div id="slow-choices" class="choices" role="group" aria-label="How slow" hidden></div>
-      </section>
-
-      <section>
-        <div class="row">
+      <div class="tools">
+        <button id="slow" class="tool" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 5 8 5.5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5.5-8 8.5s8 3.5 8 8.5"/></svg>
+          <span class="text">
+            <b>Slow APIs</b>
+            <span id="slow-status" role="status">Off</span>
+          </span>
+        </button>
+        <button id="internet" class="tool" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg>
-          <div class="text">
-            <h2>Internet</h2>
-            <p id="internet-status" role="status">Connection and page speed</p>
-          </div>
-          <button id="internet" type="button">Show</button>
-        </div>
-        <div id="internet-details" hidden>
-          <div class="card">
-            <header><h3>Your connection</h3><span id="connection-state"></span></header>
-            <div id="connection-numbers" class="numbers"></div>
-            <dl id="connection-rows"></dl>
-          </div>
-          <div class="card">
-            <header><h3 id="page-name"></h3><span id="page-state"></span></header>
-            <div id="page-numbers" class="numbers"></div>
-            <div id="page-steps" hidden>
-              <div class="bar"></div>
-              <p></p>
-            </div>
-            <dl id="page-rows"></dl>
-            <div id="failures" hidden>
-              <h4>Failed requests</h4>
-              <dl></dl>
-            </div>
-            <div id="calls" hidden>
-              <h4>Slowest API calls</h4>
-              <dl></dl>
-            </div>
-          </div>
-          <div class="actions">
-            <button id="internet-copy" type="button">Copy all</button>
-            <button id="internet-again" type="button">Check again</button>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <div class="row">
+          <span class="text">
+            <b>Internet</b>
+            <span id="internet-status" role="status">Connection</span>
+          </span>
+        </button>
+        <button id="errors" class="tool" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 15.5H3zM12 10v4.5M12 17v.1"/></svg>
-          <div class="text">
-            <h2>Page errors</h2>
-            <p id="errors-note" role="status"></p>
-          </div>
-          <button id="errors" type="button">Show</button>
-        </div>
-        <div id="errors-details" hidden>
-          <div class="card">
-            <ul id="errors-list"></ul>
-            <p id="errors-empty">No errors</p>
-          </div>
-          <div class="actions">
-            <button id="errors-copy" type="button">Copy all</button>
-          </div>
-        </div>
-      </section>
-    </section>
-
-    <section class="group" aria-label="Security">
-      <p class="label">Security</p>
-      <section>
-        <div class="row">
+          <span class="text">
+            <b>Page errors</b>
+            <span id="errors-note" role="status"></span>
+          </span>
+        </button>
+        <button id="site" class="tool" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2.2 2.2L15 10"/></svg>
-          <div class="text">
-            <h2>Shared data</h2>
-            <p id="site-note">What this site gets</p>
-            <p id="site-icons" role="list" aria-label="Allowed for this site" hidden></p>
-          </div>
-          <button id="site" type="button">Show</button>
+          <span class="text">
+            <b>Shared data</b>
+            <span id="site-note">What it gets</span>
+            <span id="site-icons" role="list" aria-label="Allowed for this site" hidden></span>
+          </span>
+        </button>
+      </div>
+      <form id="slow-form" novalidate hidden>
+        <label>
+          <input id="slow-ms" type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Time to wait in milliseconds, up to 60000">
+          <span>ms</span>
+        </label>
+        <button type="submit">Set</button>
+        <button id="slow-fail" type="button">Fail</button>
+        <button id="slow-stop" type="button" hidden>Stop</button>
+      </form>
+      <div id="internet-details" hidden>
+        <div class="card">
+          <header><h3>Your connection</h3><span id="connection-state"></span></header>
+          <div id="connection-numbers" class="numbers"></div>
+          <dl id="connection-rows"></dl>
         </div>
-        <div id="site-details" hidden>
-          <div class="card">
-            <header><h3 id="site-name"></h3><span id="site-state"></span></header>
-            <div id="site-numbers" class="numbers"></div>
-            <div id="site-others" hidden>
-              <h4></h4>
-              <dl></dl>
-            </div>
-            <div id="site-allowed" hidden>
-              <h4></h4>
-              <dl></dl>
-            </div>
-            <div id="site-saved" hidden>
-              <h4></h4>
-              <dl></dl>
-            </div>
-            <div id="site-readable" hidden>
-              <h4></h4>
-              <dl></dl>
-            </div>
+        <div class="card">
+          <header><h3 id="page-name"></h3><span id="page-state"></span></header>
+          <div id="page-numbers" class="numbers"></div>
+          <div id="page-steps" hidden>
+            <div class="bar"></div>
+            <p></p>
           </div>
-          <div class="actions">
-            <button id="site-copy" type="button">Copy all</button>
+          <dl id="page-rows"></dl>
+          <div id="failures" hidden>
+            <h4>Failed requests</h4>
+            <dl></dl>
+          </div>
+          <div id="calls" hidden>
+            <h4>Slowest API calls</h4>
+            <dl></dl>
           </div>
         </div>
-      </section>
+        <div class="actions">
+          <button id="internet-copy" type="button">Copy all</button>
+          <button id="internet-again" type="button">Check again</button>
+        </div>
+      </div>
+      <div id="errors-details" hidden>
+        <div class="card">
+          <ul id="errors-list"></ul>
+          <p id="errors-empty">No errors</p>
+        </div>
+        <div class="actions">
+          <button id="errors-copy" type="button">Copy all</button>
+        </div>
+      </div>
+      <div id="site-details" hidden>
+        <div class="card">
+          <header><h3 id="site-name"></h3><span id="site-state"></span></header>
+          <div id="site-numbers" class="numbers"></div>
+          <div id="site-others" hidden>
+            <h4></h4>
+            <dl></dl>
+          </div>
+          <div id="site-allowed" hidden>
+            <h4></h4>
+            <dl></dl>
+          </div>
+          <div id="site-saved" hidden>
+            <h4></h4>
+            <dl></dl>
+          </div>
+          <div id="site-readable" hidden>
+            <h4></h4>
+            <dl></dl>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="site-copy" type="button">Copy all</button>
+        </div>
+      </div>
     </section>
 
     <section class="group" aria-label="Shortcuts">

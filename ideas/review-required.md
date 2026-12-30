@@ -39,4 +39,8 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 - **Stay in place:** new tabs and new windows from the list open in the background. Built, being tried now.
 - **Small Slow APIs button:** a small card instead of a full row. Built, being tried now.
+- **One Developer group:** Security is part of it, and its tools are small cards. Built, being tried now.
+- **Own time for Slow APIs:** a box for the time in milliseconds instead of fixed times. Built, being tried now.
+- **Next and previous video in Tabs:** beside the play button, for sites that have them. Built, being tried now.
+- **All windows open in the list:** a window folds only when you fold it. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.

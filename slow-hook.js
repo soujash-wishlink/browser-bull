@@ -2,7 +2,7 @@
 // calls (fetch and XMLHttpRequest) wait or fail. See slow.js. The choice is in the
 // session storage of the page, which each tab has for itself, so that a reload keeps it.
 (() => {
-  const KEY = "enhanced-browser-slow";
+  const KEY = "enhanced-browser-slow-ms";
   const HOOK = Symbol.for(KEY);
   let choice = "";
   try {
@@ -15,10 +15,10 @@
     return;
   }
   if (!choice) return;
-  const state = { choice }; // Seconds as text, "fail" or "" for normal.
+  const state = { choice }; // Milliseconds as text, "fail" or "" for normal.
   Object.defineProperty(window, HOOK, { value: state });
 
-  const waitMs = () => (Number(state.choice) || 0) * 1000;
+  const waitMs = () => Number(state.choice) || 0;
   const isFailing = () => state.choice === "fail";
 
   const realFetch = window.fetch;

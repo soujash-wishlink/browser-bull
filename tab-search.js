@@ -18,7 +18,8 @@ chrome.commands.onCommand.addListener((command, tab) => {
 async function jump({ id, windowId }) {
   try {
     await chrome.tabs.update(id, { active: true });
-    await chrome.windows.update(windowId, { focused: true });
+    const { state } = await chrome.windows.get(windowId);
+    await chrome.windows.update(windowId, { focused: true, ...(state === "minimized" && { state: "normal" }) });
   } catch (error) {
     console.log("The tab closed before the jump:", error);
   }

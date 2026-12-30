@@ -22,13 +22,14 @@ toolbar icon.
   keys, and press Enter to go to the tab. Enter alone goes back to the last tab of the
   window. A click goes to a tab too, and the list stays open for the next one. The newest
   tab, at the right end of the browser, is at the top, and the one in front is highlighted.
-  **✕** closes a tab. A tab with a video also has a button that plays or pauses it. Drag a
+  **✕** closes a tab. A tab with a video also has a button that plays or pauses it, and
+  buttons for the next and the previous video if the site has them, such as YouTube. Drag a
   tab to change its place, also to another window. Each window has a number, in the order in
   which you opened them, a **+** for a new tab in the background, and a **✕** that asks
-  before it closes all tabs. The other windows are folded in the list until you go to them
-  or click their name. An open one stays open until you fold it. You can drop a tab on a
-  folded one. **+ New window** opens a window that stays behind. Drop a tab on it to move
-  the tab to a new window. When you type, the best fit is first.
+  before it closes all tabs. Click the name of a window to fold it in the list. It stays
+  folded until you open it, and you can drop a tab on it. **+ New window** opens a window
+  that stays behind, on a Mac in the Dock. Drop a tab on it to move the tab to a new window.
+  When you type, the best fit is first.
 - **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**
   in the panel, to copy what is on the screen as short text. Paste it into any AI chat
   instead of a screenshot. See [Copy for AI](#copy-for-ai).
@@ -53,8 +54,8 @@ pin next to Enhanced Browser.
 Enhanced Browser uses no data of its own until you click **Start** for a speed test.
 One test uses at most 56 MB, against Cloudflare's public speed test servers, so
 Cloudflare sees your IP address. **Stop** ends the test, and it also stops if you close the
-tools. The **Internet** row uses about 15 KB when you click **Show**. If Cloudflare gets too many tests
-from your internet address, the row says how long to wait. With a VPN, others can share it.
+tools. The **Internet** card uses about 15 KB when you click it. If Cloudflare gets too many tests
+from your internet address, the speed test says how long to wait. With a VPN, others can share it.
 
 Save and record only videos that you have the right to save.
 
@@ -158,7 +159,7 @@ speeds.
 
 ## Internet
 
-Click **Show** in the **Internet** row of the panel to see:
+Click the **Internet** card of the panel to see:
 
 - **Your connection:** the delay, the jitter, your browser and system, your IPv4 and IPv6
   address, your provider, the country, the nearest Cloudflare server, and if Cloudflare WARP
@@ -197,12 +198,12 @@ The marker shows somebody else what you mean, for example in an AI chat.
 
 ## Page errors
 
-The **Page errors** row, under **Developer**, shows how many errors the page in front has made.
-Click **Show** to see them: uncaught errors, failed promises, `console.error`, and what the
+The **Page errors** card, under **Developer**, shows how many errors the page in front has made.
+Click it to see them: uncaught errors, failed promises, `console.error`, and what the
 security policy of the page refused. The same error again only counts up. **Copy all** in
-this row and in the **Internet** row copies them as text.
+this card and in the **Internet** card copies them as text.
 
-- Failed requests are in the **Internet** row.
+- Failed requests are in the **Internet** card.
 - Some red lines of Chrome's Console, such as those about CORS, are visible only there.
 - The errors stay in the memory of Chrome until the page changes. Email addresses, login
   tokens and secret parts of addresses are replaced with "…", but other private words in an
@@ -211,7 +212,7 @@ this row and in the **Internet** row copies them as text.
 
 ## Shared data
 
-Click **Show** in the **Shared data** row, under **Security**, to see what the site in front
+Click the **Shared data** card, under **Developer**, to see what the site in front
 gets from your browser:
 
 - **Other sites that get data:** the page contacts them too, and they see at least your IP
@@ -219,7 +220,7 @@ gets from your browser:
   they are not in the numbers. The list of trackers in `sites.js` is short,
   so a site without a mark can still be one.
 - **Permissions:** what you allowed, what you blocked, and what the site must ask for. What you
-  allowed also shows as small icons on the closed row.
+  allowed also shows as small icons on the closed card.
 - **Saved on your computer:** the number, the size and the names of its cookies, and the size
   of its other storage. The values of cookies are never shown, because they can be a login.
 - **Can read without asking:** such as your languages, time zone, screen and graphics chip.
@@ -230,10 +231,11 @@ data on its server, and it does not look at what you type.
 ## Slow APIs
 
 To see how a page behaves with a slow server, click the
-**Slow APIs** card of the panel and choose 1, 3 or 10 seconds, or **Fail**. The icon shows `slow` or `fail`.
+**Slow APIs** card of the panel and type how long each call
+must wait, in milliseconds up to 60000, or click **Fail**. The icon shows `slow` or `fail`.
 
-- It changes only this tab. It stays after a reload, until you click the card
-  again or close the tab.
+- It changes only this tab. It stays after a reload, until you click **Stop** in
+  the card or close the tab.
 - It delays the calls that the page makes with `fetch` and `XMLHttpRequest`. The time
   limit of a call and `abort()` work as with a slow server.
 - Images, scripts, WebSockets, service workers and the page itself stay fast.

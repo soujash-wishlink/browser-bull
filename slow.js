@@ -1,10 +1,11 @@
 // Slows down the API calls of one tab, to test how a page behaves with a slow server.
 // slow-hook.js does the work in the page.
 import { showNotice } from "./notice.js";
+import { readMs } from "./slow-time.js";
 
-const ID = "enhanced-browser-slow"; // Also the key in the session storage of the page.
+const ID = "enhanced-browser-slow-ms"; // Also the key in the session storage of the page.
 const HOOK = "slow-hook.js";
-const TABS = "slowTabs"; // Tab id to its choice, in the memory of Chrome.
+const TABS = "slowTabs"; // Tab id to its choice (milliseconds as text, or "fail"), in the memory of Chrome.
 const COLOR = "#1f1f21";
 
 export const getSlowTabs = async () => (await chrome.storage.session.get(TABS))[TABS] ?? {};
@@ -59,10 +60,11 @@ export async function restoreBadge(tabId) {
 
 const describe = (choice) => {
   if (choice === "fail") return "API calls of this tab fail now";
-  return choice ? `API calls of this tab wait ${choice} sec` : "API calls are normal again";
+  return choice ? `API calls of this tab wait ${choice} ms` : "API calls are normal again";
 };
 
 async function setChoice(tabId, choice) {
+  if (choice && choice !== "fail" && !readMs(choice)) throw new Error("Not a time");
   // Chrome blocks some pages. Then the tab must not become slow later. A stop always counts.
   if (choice) await apply(tabId, choice);
   else await apply(tabId, choice).catch(() => {});

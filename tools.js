@@ -9,7 +9,7 @@ import { setUpErrorsRow } from "./tools-errors.js";
 import { setUpInternetRow } from "./tools-internet.js";
 import { setUpScreenshotButton } from "./tools-screenshot.js";
 import { setUpSiteRow } from "./tools-site.js";
-import { setUpSlowRow } from "./tools-slow.js";
+import { setUpSlowCard } from "./tools-slow.js";
 import { setUpSpeedButtons } from "./tools-speed.js";
 import { setUpSpeedTest } from "./tools-speedtest.js";
 import { formatLeft } from "./time-left.js";
@@ -69,7 +69,7 @@ const showSpeed = setUpSpeedButtons();
 byId("marker").addEventListener("click", () => chrome.runtime.sendMessage({ marker: page.id }));
 const showInternet = setUpInternetRow(errors.getText);
 const showSite = setUpSiteRow();
-const showSlow = setUpSlowRow();
+const showSlow = setUpSlowCard();
 const showScreenshot = setUpScreenshotButton(() => page);
 
 // A row for a task that the background worker runs. Its one button starts the

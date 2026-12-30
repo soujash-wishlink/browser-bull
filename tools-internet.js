@@ -1,6 +1,7 @@
-// The Internet row of the panel. See internet.js.
+// The Internet card of the panel. See internet.js.
 import { cleanAddress } from "./address.js";
 import { drawBlock, drawNumbers, drawRows, setUpCopy, writeRows } from "./cards.js";
+import { setUpCard } from "./tools-card.js";
 import { describeConnection, describePage } from "./internet.js";
 
 const byId = (id) => document.getElementById(id);
@@ -41,7 +42,7 @@ function drawSteps(steps) {
   );
 }
 
-// Returns show(page), which shows the details of another page while the row is open.
+// Returns show(page), which shows the details of another page while the card is open.
 export function setUpInternetRow(getErrors) {
   let page = {};
   let connection = new Map(); // Label to value. Without a value, it is not there yet.
@@ -93,22 +94,22 @@ export function setUpInternetRow(getErrors) {
     drawBlock(byId("calls"), found?.calls ?? []);
   }
 
-  // A request of the page ended while the row is open.
+  // A request of the page ended while the card is open.
   chrome.runtime.onMessage.addListener(({ pageChanged }) => {
     if (pageChanged === page.id && pageChanged !== undefined && !box.hidden) readPage();
   });
 
-  button.addEventListener("click", () => {
-    box.hidden = !box.hidden;
-    button.textContent = box.hidden ? "Show" : "Close";
-    if (box.hidden) {
+  const card = setUpCard(button, box, {
+    onOpen() {
+      readConnection();
+      readPage();
+    },
+    onClose() {
       last++; // Late answers do not count.
       status.textContent = note;
-      return;
-    }
-    readConnection();
-    readPage();
+    },
   });
+  button.addEventListener("click", card.toggle);
   again.addEventListener("click", () => {
     readConnection();
     readPage();
