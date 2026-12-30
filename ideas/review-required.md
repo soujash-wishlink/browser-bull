@@ -30,10 +30,6 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 - **Page errors:** the error messages of the page in the Internet details and in **Copy all**.
 - **Limit the whole speed:** slow down everything in a tab, also images. It needs the debugger permission, and Chrome shows a bar while it is on.
 
-## Security
-
-- **Shared data:** what the site in front gets from the browser: other sites and trackers, permissions, cookies, and what it can read without asking. Built, being tried now.
-
 ## Setup
 
 - **One installer:** set up yt-dlp, ffmpeg and the helper with one command.

@@ -54,3 +54,4 @@ Tried, useful and kept.
 - **Stop and Close:** stop the test while it runs, and close its result.
 - **Internet details:** the connection and the load times of the page in front, in the Developer section.
 - **More internet details:** failed requests with their reason, the slowest API calls, the server, its cache and the request ID.
+- **Shared data:** what the site in front gets from the browser: other sites and trackers, permissions, cookies, and what it can read without asking. What you allowed shows as icons.
