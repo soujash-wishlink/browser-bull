@@ -26,6 +26,9 @@ export function createTask(name, actions) {
   return task;
 }
 
+// Says if a task runs now.
+export const isWorking = () => Object.values(tasks).some(({ state }) => state?.running);
+
 chrome.runtime.onConnect.addListener((port) => {
   popup = port;
   for (const [name, task] of Object.entries(tasks)) {

@@ -46,8 +46,10 @@ Save and record only videos that you have the right to save.
 2. Turn on **Developer mode**.
 3. Click **Load unpacked** and select this folder.
 
-There is no build step. After you change a file, click the reload icon on the
-extension card.
+There is no build step. When `version` in `manifest.json` changes, for example after
+`git pull`, the extension loads itself again within a few seconds of using Chrome. It
+waits for a save, a recording, a slow tab and an open panel. After a change without a new
+version, click the reload icon on the extension card.
 
 ## Full page screenshots
 

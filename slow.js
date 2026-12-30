@@ -7,7 +7,7 @@ const HOOK = "slow-hook.js";
 const TABS = "slowTabs"; // Tab id to its choice, in the memory of Chrome.
 const COLOR = "#1f1f21";
 
-const getTabs = async () => (await chrome.storage.session.get(TABS))[TABS] ?? {};
+export const getSlowTabs = async () => (await chrome.storage.session.get(TABS))[TABS] ?? {};
 
 // The script runs in all pages while a tab is slow, but it does nothing in the others.
 async function register(isNeeded) {
@@ -52,7 +52,7 @@ function showBadge(tabId, choice) {
 
 // Puts the badge back after another tool used it for a moment.
 export async function restoreBadge(tabId) {
-  const { [tabId]: choice } = await getTabs();
+  const { [tabId]: choice } = await getSlowTabs();
   showBadge(tabId, choice);
   return Boolean(choice);
 }
@@ -63,7 +63,7 @@ const describe = (choice) => {
 };
 
 async function setChoice(tabId, choice) {
-  const tabs = await getTabs();
+  const tabs = await getSlowTabs();
   if (choice) tabs[tabId] = choice;
   else delete tabs[tabId];
   await chrome.storage.session.set({ [TABS]: tabs });
@@ -80,7 +80,7 @@ chrome.runtime.onMessage.addListener(({ slow }, sender, answer) => {
   const { tabId, choice } = slow;
   const done =
     choice === undefined
-      ? getTabs().then((tabs) => tabs[tabId] ?? "")
+      ? getSlowTabs().then((tabs) => tabs[tabId] ?? "")
       : setChoice(tabId, choice).then(() => choice);
   done.then(answer, () => answer(null)); // Chrome blocks its own pages.
   return true;
@@ -89,14 +89,14 @@ chrome.runtime.onMessage.addListener(({ slow }, sender, answer) => {
 // A page of another site has its own storage, so it gets the choice again.
 chrome.tabs.onUpdated.addListener(async (tabId, { status }) => {
   if (!status) return;
-  const { [tabId]: choice } = await getTabs();
+  const { [tabId]: choice } = await getSlowTabs();
   if (!choice) return;
   showBadge(tabId, choice);
   apply(tabId, choice).catch(() => {});
 });
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {
-  const tabs = await getTabs();
+  const tabs = await getSlowTabs();
   if (!tabs[tabId]) return;
   delete tabs[tabId];
   await chrome.storage.session.set({ [TABS]: tabs });

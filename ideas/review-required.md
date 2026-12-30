@@ -33,6 +33,7 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Setup
 
+- **Update by itself:** the extension loads a new version from its folder without a click. Built, being tried now.
 - **One installer:** set up yt-dlp, ffmpeg and the helper with one command.
 - **Update yt-dlp:** a button in the panel when an old version causes a failure. Built, being tried now.
 - **Helper check:** say in the panel if the helper is missing or old.
