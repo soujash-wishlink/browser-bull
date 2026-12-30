@@ -82,3 +82,7 @@ Tried, useful and kept.
 - **No foreign errors:** Chrome does not list the errors of websites as errors of this extension.
 - **Next and previous tab keys:** the tabs beside the one in front show `⌥⌘→` and `⌥⌘←`.
 - **Follow the active tab:** the list scrolls to the active tab when it changes.
+- **Fixes in Tabs:** Enter opens the best fit of all windows, new site icons show, names stay with their window, and a few more.
+- **Recently closed:** a part below the tabs that opens closed tabs in your window, and closed windows again.
+- **Sound, pins and groups in Tabs:** a speaker that mutes a tab, a pin, and the colours of the groups.
+- **Active tab of a folded window:** on a line of its own below the name of the window.
