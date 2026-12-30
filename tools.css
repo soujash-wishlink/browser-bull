@@ -31,14 +31,28 @@ svg {
 .small span { display: inline-block; width: 14px; }
 /* A finished file has a tick in place of the picture of the row. */
 .tick { display: none; background: var(--good-soft); stroke: var(--good); stroke-width: 2.2; }
-/* A small tool: its picture is the button, with its name below. */
-.tiles { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0; }
-.tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 76px; min-width: 0; padding: 0; border-radius: 10px; background: none; font-size: 11px; font-weight: 400; line-height: 1.3; text-align: left; text-wrap: balance; }
-.tile:hover:enabled { background: none; }
-/* Two lines, so that nothing moves when the text changes. */
-.tile span { display: grid; align-items: center; min-height: 2.6em; }
-.tile svg { transition: background 0.15s; }
-.tile:hover:enabled svg:not(.tick) { background: var(--fill-hover); }
+/* The small tools: two cards side by side. The whole card is the button. */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 8px; }
+.tile {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: none;
+  font-size: 12px;
+  text-align: left;
+}
+.tile:hover:enabled { border-color: var(--quiet); background: none; }
+.tile kbd { justify-self: end; background: none; color: var(--quiet); }
+.tile span { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile:disabled { opacity: 0.5; }
+.stop { display: none; }
+.running .stop { display: block; fill: var(--accent); }
+.running > svg:not(.stop) { display: none; }
 .done .tick, .tile.done .tick { display: block; animation: pop 0.25s ease-out; }
 .done .row > svg:not(.tick), .tile.done > svg:not(.tick) { display: none; }
 @keyframes pop { from { transform: scale(0.7); } }

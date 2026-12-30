@@ -12,7 +12,23 @@
       <a href="search.html#tools">Tabs</a>
     </nav>
     <main>
-    <!-- Each tool is one section. -->
+    <div class="tiles">
+      <button id="screenshot" class="tile" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5M12 8v8m-3-3l3 3 3-3"/></svg>
+        <svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7.5h9v9h-9z"/></svg>
+        <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <kbd data-key="screenshot"></kbd>
+        <span id="screenshot-status" role="status">Full page screenshot</span>
+      </button>
+      <button id="ai" class="tile" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v10h-8l-4 3.5v-3.5H5zM8.5 9h7M8.5 12h4.5"/></svg>
+        <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <kbd data-key="copy-for-ai"></kbd>
+        <span id="ai-status" role="status">Copy Screen as Text</span>
+      </button>
+    </div>
+
+    <!-- Each of the other tools is one section. -->
     <section>
       <div class="row">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17.5a8.5 8.5 0 1 1 15 0M12 13.5l4-4.5"/></svg>
@@ -26,17 +42,6 @@
       <div id="results" hidden>
         <p class="big"><b id="download">–</b> Mbps</p>
         <p class="small">Up <b id="upload">–</b> Mbps<span></span>Ping <b id="ping">–</b> ms</p>
-      </div>
-    </section>
-
-    <section id="screenshot-row">
-      <div class="row">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5M12 8v8m-3-3l3 3 3-3"/></svg>
-        <div class="text">
-          <h2>Full page screenshot</h2>
-          <p id="screenshot-status" role="status">Saves the whole page</p>
-        </div>
-        <button id="screenshot" type="button">Save</button>
       </div>
     </section>
 
@@ -88,15 +93,6 @@
 
     <section id="developer" class="group" aria-label="Developer">
       <p class="label">Developer</p>
-      <div class="tiles">
-        <button id="ai" class="tile" type="button" title="For an AI chat">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v10h-8l-4 3.5v-3.5H5zM8.5 9h7M8.5 12h4.5"/></svg>
-          <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-          <span id="ai-status" role="status">Copy Screen as Text</span>
-          <kbd id="ai-key"></kbd>
-        </button>
-      </div>
-
       <section id="slow-row">
         <div class="row">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 5 8 5.5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5.5-8 8.5s8 3.5 8 8.5"/></svg>

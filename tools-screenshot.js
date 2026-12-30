@@ -1,28 +1,27 @@
-// The Full page screenshot row of the panel. See screenshot.js.
+// The Full page screenshot button of the panel. See screenshot.js.
 import { NOTICE_MS } from "./ai-text.js";
 
-export function setUpScreenshotRow(getPage) {
+export function setUpScreenshotButton(getPage) {
   const button = document.getElementById("screenshot");
   const line = document.getElementById("screenshot-status");
-  const row = document.getElementById("screenshot-row");
-  const note = line.textContent;
+  const name = line.textContent;
   let isRunning = false;
   let timer = null;
 
-  function draw() {
-    const isWeb = /^https?:/.test(getPage().url);
-    button.disabled = !isRunning && !isWeb;
-    button.textContent = isRunning ? "Stop" : "Save";
-    row.classList.toggle("unlikely", button.disabled);
+  function draw(text = name, isSaved = false) {
+    line.textContent = button.title = text;
+    button.classList.toggle("running", isRunning);
+    button.classList.toggle("done", isSaved);
+    button.disabled = !isRunning && !/^https?:/.test(getPage().url);
   }
 
   function show({ windowId, running, text }) {
     if (windowId !== getPage().windowId) return;
     isRunning = running;
     clearTimeout(timer);
-    line.textContent = line.title = text;
-    if (!running) timer = setTimeout(() => (line.textContent = line.title = note), NOTICE_MS);
-    draw();
+    if (running) return draw(`${text} · Stop`);
+    draw(text, text.startsWith("Saved"));
+    timer = setTimeout(draw, NOTICE_MS);
   }
 
   chrome.runtime.onMessage.addListener(({ screenshotState }) => {
@@ -33,5 +32,8 @@ export function setUpScreenshotRow(getPage) {
   });
   // One can run already, for example from the key.
   chrome.runtime.sendMessage({ screenshot: "state" }).then((state) => state && show(state));
-  return draw;
+  // For another page. A running one, or its result, stays as it is.
+  return () => {
+    if (line.textContent === name) draw();
+  };
 }

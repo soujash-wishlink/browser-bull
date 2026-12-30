@@ -6,7 +6,7 @@ import { setUpSide } from "./side-page.js";
 import { findBest, formatKind, formatSize } from "./size.js";
 import { setUpAiRow } from "./tools-ai.js";
 import { setUpInternetRow } from "./tools-internet.js";
-import { setUpScreenshotRow } from "./tools-screenshot.js";
+import { setUpScreenshotButton } from "./tools-screenshot.js";
 import { setUpSlowRow } from "./tools-slow.js";
 import { setUpSpeedTest } from "./tools-speedtest.js";
 import { formatLeft } from "./time-left.js";
@@ -63,7 +63,7 @@ setUpAiRow(() => page);
 setUpSpeedTest();
 const showInternet = setUpInternetRow();
 const showSlow = setUpSlowRow();
-const showScreenshot = setUpScreenshotRow(() => page);
+const showScreenshot = setUpScreenshotButton(() => page);
 
 // A row for a task that the background worker runs. Its one button starts the
 // task, cancels it, or shows the saved file.
@@ -274,7 +274,8 @@ Promise.all([chrome.commands.getAll(), fixedKeys(), videoKeys()]).then(([command
     const { shortcut } = commands.find((command) => command.name === name) ?? {};
     const key = document.createElement("kbd");
     key.textContent = shortcut || fixed[name] || video[name] || "–";
-    if (name === "copy-for-ai") byId("ai-key").textContent = key.textContent;
+    const tile = document.querySelector(`[data-key="${name}"]`);
+    if (tile) tile.textContent = key.textContent;
     const item = document.createElement("span");
     item.className = "key";
     item.append(key, label);

@@ -40,7 +40,7 @@ async function start(tab) {
   }
   run = { cancelled: false, time: Date.now() };
   let notice;
-  tell(tab.windowId, true, "Looking at the page…");
+  tell(tab.windowId, true, "Starting");
   try {
     const cut = await withHiddenPage((ask) => take(tab, run, ask));
     notice = cut ? "Screenshot saved, only the first part of this long page" : "Screenshot saved to Downloads";
@@ -82,7 +82,7 @@ async function take(tab, current, ask) {
     const height = Math.min(page.height, MAX_HEIGHT);
     let lastCapture = 0;
     for (let y = 0; y < height; y += page.area.height) {
-      tell(tab.windowId, true, `${Math.round((y / height) * 100)}% done`);
+      tell(tab.windowId, true, `${Math.round((y / height) * 100)}%`);
       await check();
       const top = await inPage((...a) => globalThis.browserBullScreenshot.scroll(...a), y, y === 0);
       const wait = lastCapture + CAPTURE_MS - Date.now();
