@@ -29,6 +29,13 @@
     </label>
     <ul id="list" role="listbox" aria-label="Open tabs"></ul>
     <p id="empty" role="status" hidden>No tab found</p>
+    <section id="closed" aria-label="Recently closed" hidden>
+      <button id="closed-heading" type="button">
+        <strong>Recently closed</strong>
+        <span id="closed-last"></span>
+      </button>
+      <ul id="closed-list"></ul>
+    </section>
     <button id="new-window" type="button">+ New window</button>
     <footer id="side" hidden>
       <button id="to-left" type="button">Show this on the left</button>
@@ -36,6 +43,9 @@
     </footer>
     <p id="version"></p>
     <template id="pencil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.2-4.7L16.2 4.3a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L9.2 18.3z"/></svg></template>
+    <template id="speaker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></template>
+    <template id="pin"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-.8 6.5 3.3 3.5H6.500l3.300-3.500zM12 14v6.500"/></svg></template>
+    <template id="window-sign"><svg class="window-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 5.500h17v13h-17zM3.500 9.500h17"/></svg></template>
     <script type="module" src="search.js"></script>
   </body>
 </html>

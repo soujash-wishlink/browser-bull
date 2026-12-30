@@ -6,6 +6,7 @@ import { matchNames, pagesOf } from "./window-names.js";
 const FOLD = "fold-";
 const PLACE = "place-";
 const WAITS = "waits-";
+const CLOSED = "closed-shown";
 const kept = new Map();
 
 export const readKept = chrome.storage.session.get().then((all) => {
@@ -18,7 +19,7 @@ function keep(key, value) {
 export function watchKept(onChange) {
   chrome.storage.session.onChanged.addListener((changes) => {
     for (const [key, { newValue }] of Object.entries(changes)) {
-      const isOurs = [FOLD, PLACE, WAITS].some((start) => key.startsWith(start));
+      const isOurs = [FOLD, PLACE, WAITS, CLOSED].some((start) => key.startsWith(start));
       if (!isOurs || kept.get(key) === newValue) continue;
       kept.set(key, newValue);
       onChange();
@@ -28,6 +29,9 @@ export function watchKept(onChange) {
 
 export const isKeptFolded = (windowId) => kept.get(FOLD + windowId) ?? false;
 export const setFold = (windowId, isFold) => keep(FOLD + windowId, isFold);
+// The part with the closed tabs is open until the user folds it.
+export const isClosedShown = () => kept.get(CLOSED) ?? true;
+export const showClosed = (isShown) => keep(CLOSED, isShown);
 // A window that takes the place of another one keeps its number.
 export const placeOf = (windowId) => kept.get(PLACE + windowId) ?? windowId;
 export const isWaiting = (windowId) => kept.get(WAITS + windowId) ?? false;

@@ -13,6 +13,8 @@ import {
   watchNames,
 } from "./search-windows.js";
 import { orderVideo, videoOf, watchVideos } from "./search-videos.js";
+import { drawClosed, setUpClosed } from "./search-closed.js";
+import { createDrawing, createIcon, iconOf, renewIcon } from "./search-icons.js";
 import { setUpDrag } from "./search-drag.js";
 import { dropIndex, findLast, groupByWindow, keyNumber, markMatches, neighborOf, searchTabs, shortAddress, siteName } from "./match.js";
 
@@ -38,7 +40,8 @@ async function readTabs() {
     active.find(({ windowId }) => windowId === current.id) ??
     active.sort((a, b) => b.lastAccessed - a.lastAccessed)[0];
   const windowId = here?.windowId;
-  return { tabs, names: await findNames(tabs), windowId, frontId: here?.id, hasOthers: tabs.some((tab) => tab.windowId !== windowId) };
+  const groups = new Map((await chrome.tabGroups.query({})).map((group) => [group.id, group]));
+  return { tabs, groups, names: await findNames(tabs), windowId, frontId: here?.id, hasOthers: tabs.some((tab) => tab.windowId !== windowId) };
 }
 let open = readTabs();
 
@@ -59,35 +62,6 @@ function createKey(keys, number, neighbor) {
   key.textContent = texts[0] ?? "";
   if (texts.length > 0) key.title = `${texts.join(" or ")} goes to this tab`;
   return key;
-}
-
-// Chrome's own store of site icons, so this does not load anything. The panel keeps the picture
-// of an address, so a page that gets its icon later needs another address.
-const iconTurns = new Map(); // Page to the number of its new icons.
-function iconOf({ url }) {
-  const icon = new URL(chrome.runtime.getURL("/_favicon/"));
-  icon.search = new URLSearchParams({ pageUrl: url, size: "32", turn: iconTurns.get(url) ?? 0 });
-  return icon.href;
-}
-
-// Says if an icon is hard to see, such as a black one in the dark look.
-const isDark = matchMedia("(prefers-color-scheme: dark)").matches;
-const canvas = new OffscreenCanvas(16, 16).getContext("2d", { willReadFrequently: true });
-
-function isFaint(icon) {
-  canvas.clearRect(0, 0, 16, 16);
-  canvas.drawImage(icon, 0, 0, 16, 16);
-  const { data } = canvas.getImageData(0, 0, 16, 16);
-  let light = 0;
-  let solid = 0;
-  for (let i = 0; i < data.length; i += 4) {
-    const share = data[i + 3] / 255;
-    solid += share;
-    light += (share * (data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11)) / 255;
-  }
-  // An icon with its own background, such as a black tile, is easy to see.
-  if (solid === 0 || solid > 240) return false;
-  return isDark ? light / solid < 0.3 : light / solid > 0.85;
 }
 
 function fill(element, text) {
@@ -131,15 +105,42 @@ function createMedia(tabId) {
   return box;
 }
 
+// A tab that plays sound has a sign that turns the sound off and on.
+function drawSound(sign, { audible, mutedInfo }) {
+  const isMuted = Boolean(mutedInfo?.muted);
+  sign.hidden = !audible && !isMuted;
+  sign.classList.toggle("muted", isMuted);
+  sign.title = isMuted ? "Turn the sound on" : "Turn the sound off";
+}
+function createSound(tab) {
+  const sign = document.createElement("span");
+  sign.className = "sound";
+  sign.append(createDrawing("speaker"));
+  sign.addEventListener("click", (event) => {
+    event.stopPropagation(); // The row goes to the tab.
+    chrome.tabs.update(tab.id, { muted: !sign.classList.contains("muted") }).catch(() => {});
+  });
+  drawSound(sign, tab);
+  return sign;
+}
+
+// A coloured line at the side of each tab of a group, and the name of the group at its first tab.
+function markGroup(item, { title, color }, isFirst) {
+  item.classList.add("grouped");
+  item.style.setProperty("--group", `var(--group-${color})`);
+  if (!isFirst || !title) return;
+  const name = document.createElement("span");
+  name.className = "group-name";
+  name.textContent = title;
+  item.querySelector(".title").before(name);
+}
+
 const nameOf = ({ title, url }) => title || shortAddress(url) || "Loading";
 function createItem(tab, index, isFront) {
   const item = document.createElement("li");
   item.id = `tab-${index}`;
   item.setAttribute("role", "option");
-  const icon = document.createElement("img");
-  icon.addEventListener("load", () => icon.classList.toggle("faint", isFaint(icon)));
-  icon.src = iconOf(tab);
-  icon.alt = "";
+  const icon = createIcon(tab.url);
   const title = document.createElement("span");
   title.className = "title";
   fill(title, nameOf(tab));
@@ -158,7 +159,8 @@ function createItem(tab, index, isFront) {
     item.classList.add("front");
     item.setAttribute("aria-current", "true");
   }
-  item.append(icon, title, address, createMedia(tab.id), close);
+  item.append(icon, title, address, createSound(tab), createMedia(tab.id), close);
+  if (tab.pinned) title.before(createDrawing("pin"));
   item.title = tab.url;
   item.addEventListener("mousemove", () => index !== selected && select(index));
   item.addEventListener("click", () => visit(tab, index));
@@ -254,8 +256,8 @@ function createHeading(group) {
   const shown = isTyped() ? `${group.tabs.length} of ${tabs}` : tabs;
   const detail = document.createElement("span");
   detail.className = "detail";
-  // The title of its front tab helps to know a folded window.
-  detail.textContent = [shown, isHere ? !isOnly && "this window" : isFolded(group) && front].filter(Boolean).join(" · ");
+  // A folded window shows its front tab on a line of its own. A click goes there.
+  detail.textContent = [shown, isHere && !isOnly && "this window"].filter(Boolean).join(" · ");
   const add = document.createElement("span");
   add.className = "add";
   add.textContent = "+";
@@ -273,6 +275,19 @@ function createHeading(group) {
   heading.addEventListener("mousedown", (event) => event.preventDefault()); // The search keeps the keys.
   close.hidden = isOnly; // The browser closes its last window itself.
   heading.append(label, detail, rename, add, close);
+  if (isFolded(group) && front) {
+    const line = document.createElement("span");
+    line.className = "folded-front";
+    const title = document.createElement("span");
+    title.className = "title";
+    title.textContent = nameOf(front);
+    line.append(createIcon(front.url), title);
+    line.addEventListener("click", (event) => {
+      event.stopPropagation(); // The heading opens the window in the list.
+      visit(front);
+    });
+    heading.append(line);
+  }
   return heading;
 }
 
@@ -289,13 +304,13 @@ function select(index) {
 // Selects the tab with the id, or else the row at the place. Without both, it selects the
 // best fit, or the last used tab, so that Enter alone goes back to it.
 async function render(keptId, place) {
-  const { tabs, names, windowId, frontId, hasOthers } = await open;
+  const { tabs, groups: tabGroups, names, windowId, frontId, hasOthers } = await open;
   await readKept;
   const keys = await readKeys;
   const matches = searchTabs(tabs, query.value, windowId);
   const groups = groupByWindow(matches, tabs, windowId, placeOf);
   for (const group of groups) {
-    group.front = tabs.find((tab) => tab.active && tab.windowId === group.id)?.title;
+    group.front = tabs.find((tab) => tab.active && tab.windowId === group.id);
     group.isOnly = !hasOthers;
     group.number = group.name;
     group.name = names.get(group.id) ?? group.number;
@@ -309,6 +324,12 @@ async function render(keptId, place) {
     if (id !== windowId) return;
     items[i].prepend(createKey(keys, keyNumber(index, lastIndex), neighborOf(index, frontIndex, lastIndex)));
   });
+  const named = new Set();
+  found.forEach(({ groupId }, i) => {
+    if (tabGroups.has(groupId)) markGroup(items[i], tabGroups.get(groupId), !named.has(groupId));
+    named.add(groupId);
+  });
+  drawClosed(query.value);
   list.replaceChildren(
     ...groups.flatMap((group) => {
       const rows = group.tabs.map((tab) => items[found.indexOf(tab)]);
@@ -332,7 +353,7 @@ async function redraw(keptId = found[selected]?.id) {
 
 // The background worker goes to the tab, because this page can close before it is done.
 function goTo(tab) {
-  if (!items[found.indexOf(tab)]?.classList.contains("front")) chrome.runtime.sendMessage({ jumpTo: { id: tab.id, windowId: tab.windowId } });
+  if (tab.windowId !== own?.id || !tab.active) chrome.runtime.sendMessage({ jumpTo: { id: tab.id, windowId: tab.windowId } });
 }
 
 // Enter goes to the tab and ends the search.
@@ -360,7 +381,7 @@ function showTabsIn(windowId) {
 // of the tab. A search with a window of its own closes, because it would stay behind the tab.
 async function visit(tab, index) {
   if (own?.type !== "normal") return jump(tab);
-  select(index);
+  if (index !== undefined) select(index);
   if (await openWaiting(tab, showTabsIn)) return;
   if (tab.windowId !== own.id) {
     showTabsIn(tab.windowId);
@@ -486,10 +507,17 @@ for (const event of ["onActivated", "onCreated", "onRemoved", "onMoved", "onAtta
 }
 // The page that gave its keys must have them again when the user comes back to it.
 chrome.tabs.onActivated.addListener(() => pageKeys?.disconnect());
-chrome.tabs.onUpdated.addListener((id, { title, url, favIconUrl }, tab) => {
-  if (favIconUrl) iconTurns.set(tab.url, (iconTurns.get(tab.url) ?? 0) + 1);
+for (const event of ["onCreated", "onUpdated", "onRemoved"]) chrome.tabGroups[event].addListener(refreshSoon);
+setUpClosed(() => drawClosed(query.value));
+chrome.tabs.onUpdated.addListener((id, { title, url, favIconUrl, pinned, groupId, audible, mutedInfo }, tab) => {
+  if (favIconUrl) renewIcon(tab.url);
+  if (pinned !== undefined || groupId !== undefined) refreshSoon();
   const index = found.findIndex((other) => other.id === id);
-  if (favIconUrl && index >= 0) items[index].querySelector("img").src = iconOf(tab);
+  if (favIconUrl && index >= 0) items[index].querySelector("img").src = iconOf(tab.url);
+  if ((audible !== undefined || mutedInfo) && index >= 0) {
+    Object.assign(found[index], { audible: tab.audible, mutedInfo: tab.mutedInfo });
+    drawSound(items[index].querySelector(".sound"), tab);
+  }
   // Some pages change their title all the time. Then only the text of the row changes.
   if (url || index < 0 || isTyped()) {
     // A folded window shows only the title of its front tab.

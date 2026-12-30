@@ -57,6 +57,30 @@ li { scroll-margin-top: 34px; }
 .close, .add { flex-shrink: 0; width: 24px; height: 24px; margin-right: -4px; border-radius: 50%; color: var(--quiet); font-size: 11px; line-height: 24px; text-align: center; }
 .close:hover, .add:hover { background: var(--fill-hover); color: var(--ink); }
 .add { font-size: 18px; font-weight: 300; }
+.sound { display: grid; flex-shrink: 0; place-items: center; width: 24px; height: 24px; margin-right: -8px; border-radius: 50%; }
+.sound:hover { background: var(--fill-hover); }
+.front .sound:hover { background: var(--ground); }
+.sound svg, .pin, .window-sign { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sound svg { width: 16px; height: 16px; }
+.sound .off, .muted .on { display: none; }
+.muted .off { display: inline; }
+.muted svg { stroke: var(--quiet); }
+.pin { flex-shrink: 0; width: 14px; height: 14px; margin-right: -6px; stroke: var(--quiet); }
+.window-sign { flex-shrink: 0; width: 16px; height: 16px; stroke: var(--quiet); }
+/* The colours that the browser has for its groups. */
+:root {
+  --group-grey: light-dark(#5f6368, #dadce0);
+  --group-blue: light-dark(#1a73e8, #8ab4f8);
+  --group-red: light-dark(#d93025, #f28b82);
+  --group-yellow: light-dark(#f9ab00, #fdd663);
+  --group-green: light-dark(#188038, #81c995);
+  --group-pink: light-dark(#d01884, #ff8bcb);
+  --group-purple: light-dark(#a142f4, #c58af9);
+  --group-cyan: light-dark(#007b83, #78d9ec);
+  --group-orange: light-dark(#fa903e, #fcad70);
+}
+.grouped::after { position: absolute; top: 4px; bottom: 4px; left: 0; width: 3px; border-radius: 2px; background: var(--group); content: ""; }
+.group-name { flex-shrink: 0; max-width: 30%; overflow: hidden; margin-right: -4px; padding: 1px 7px; border-radius: 6px; background: var(--group); color: var(--ground); font-size: 11px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 /* The buttons of a video. They take the place of the address. */
 .media { display: flex; flex-shrink: 0; gap: 2px; margin-right: -8px; }
 li:has(.media:not([hidden])) .address { display: none; }
@@ -88,6 +112,23 @@ li:has(.media:not([hidden])) .address { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .dragging li:not(.dragged), .settling, .dragged.leaving { transition: none; }
 }
+/* The tab in front of a folded window, on a line of its own below the name. */
+.folded { flex-wrap: wrap; }
+.folded-front { display: flex; flex-basis: 100%; align-items: center; gap: 8px; min-width: 0; margin: 2px 0 4px 18px; padding: 7px 10px; border-radius: 8px; background: var(--fill); color: var(--ink); }
+.folded-front:hover { background: var(--fill-hover); }
+.folded-front .title { font-size: 13px; }
+#closed { flex-shrink: 0; margin: 0 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+#closed-heading { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border-radius: 10px; background: none; color: var(--quiet); font-size: 12px; font-weight: 400; text-align: left; }
+#closed-heading:hover { background: none; }
+#closed-heading::before { width: 10px; content: "›"; font-size: 16px; line-height: 12px; text-align: center; }
+#closed-heading:hover::before { color: var(--ink); }
+#closed-heading[aria-expanded="true"]::before { transform: rotate(90deg); }
+#closed-heading strong { flex-shrink: 0; color: var(--ink); font-weight: 600; }
+#closed-last { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#closed-list { max-height: 114px; padding: 0; }
+#closed-list li { height: 38px; }
+#closed-list li:hover { background: var(--fill); }
+#closed-list .title { font-size: 13px; }
 #new-window { flex-shrink: 0; margin: 8px 16px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: none; font-size: 13px; font-weight: 500; }
 #new-window:hover { background: var(--fill); }
 #new-window.ready { border: 1px dashed var(--quiet); }

@@ -33,7 +33,9 @@ toolbar icon.
   it, and you can drop a tab on it. **+ New window** opens a window that stays behind. From
   full screen on a Mac, it waits in the Dock, and opens in full screen when you click it in
   the list. Drop a tab on it to move the tab to a new window. When you type, the best fit is
-  first.
+  first. A tab that plays sound has a speaker that turns its sound off and on, a pinned tab
+  has a pin, and tabs of a group have its colour. **Recently closed** at the bottom opens a
+  closed tab or window again.
 - **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**
   in the panel, to copy what is on the screen as short text. Paste it into any AI chat
   instead of a screenshot. See [Copy for AI](#copy-for-ai).
