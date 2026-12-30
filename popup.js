@@ -147,7 +147,7 @@ async function getVideoHint({ id }) {
   return { likely: isSeen, text: isSeen ? "Shows quality and size" : "No video seen here" };
 }
 
-// The title of the video at the top.
+// The title of the video at the top of its section.
 page.then(async ({ id, url, title }) => {
   if (!/^https?:/.test(url) || !(await seesVideo(id))) return;
   const site = new URL(url).hostname.replace(/^www\./, "");
@@ -163,12 +163,40 @@ async function getRecordHint({ id }) {
 }
 
 const NO_PAGE = "No video on this page";
+// The section with both video rows. It opens by itself if one of them works or has a
+// result, until the user opens or closes it. Closed, it says what happens inside.
+const videos = byId("videos");
+const videoStates = {};
+let isTouched = false;
+videos.querySelector("summary").addEventListener("click", () => (isTouched = true));
+
+async function showVideoNote() {
+  const { id, url } = await page;
+  const states = Object.values(videoStates);
+  const working = states.find(({ running }) => running);
+  const saved = states.find((state) => state.id && state.url === url);
+  const isSeen = /^https?:/.test(url) && (await seesVideo(id));
+  let note = isSeen ? "Found on this page" : "";
+  if (saved) note = "Saved";
+  if (working) {
+    const { percent, text } = working;
+    note = typeof percent === "number" ? `${Math.floor(percent)}% done` : text;
+  }
+  byId("video-note").textContent = note;
+  if (!isTouched && (working || saved)) videos.open = true;
+}
+showVideoNote();
+
 const rows = {
   video: createRow("video", "Check", "Save", NO_PAGE, getVideoHint),
   record: createRow("record", "Record", "Record at", NO_PAGE, getRecordHint),
 };
 for (const show of Object.values(rows)) show({ url: null }); // Nothing is saved yet.
-port.onMessage.addListener(({ name, state }) => rows[name](state));
+port.onMessage.addListener(({ name, state }) => {
+  rows[name](state);
+  videoStates[name] = state;
+  showVideoNote();
+});
 
 byId("version").textContent = `Version ${chrome.runtime.getManifest().version}`;
 

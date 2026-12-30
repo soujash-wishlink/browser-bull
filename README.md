@@ -111,7 +111,7 @@ through the video so that the player loads all of it, copies the parts, and join
 
 ## Record a video
 
-**Record video** has its own row in the panel, for videos that **Check** cannot get. Click
+**Record video** is in the **Video** section of the panel, for videos that **Check** cannot get. Click
 **Record**, select a speed and, for a part, the start and the end. Then click **Record at**. Enhanced Browser plays the video at this speed in the
 tab and reads its pictures and sound. The helper program puts them together at the
 normal speed, as an MP4 in Downloads.

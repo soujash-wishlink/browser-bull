@@ -8,10 +8,6 @@
   </head>
   <body>
     <!-- Each tool is one section. -->
-    <section id="title" class="text" hidden>
-      <h2></h2>
-      <p></p>
-    </section>
     <section>
       <div class="row">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17.5a8.5 8.5 0 1 1 15 0M12 13.5l4-4.5"/></svg>
@@ -27,46 +23,54 @@
       </div>
     </section>
 
-    <section id="video-row">
-      <div class="row">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>
-        <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-        <div class="text">
-          <h2>Download video</h2>
-          <p id="video-status" role="status">Shows quality and size</p>
-        </div>
-        <button id="video" type="button">Check</button>
-      </div>
-      <div id="video-choices" class="choices" role="group" aria-label="Choose one" hidden></div>
-      <div id="video-range" class="range" hidden></div>
-      <button id="video-go" class="go" type="button" hidden></button>
-      <div id="video-progress" class="progress" hidden>
-        <progress max="100" aria-label="Video download"></progress>
-        <p><span></span><span></span></p>
-      </div>
-    </section>
+    <details id="videos">
+      <summary>Video<span id="video-note" class="note"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
+      <section id="title" class="text" hidden>
+        <h2></h2>
+        <p></p>
+      </section>
 
-    <section id="record-row">
-      <div class="row">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg>
-        <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-        <div class="text">
-          <h2>Record video</h2>
-          <p id="record-status" role="status">If the download fails</p>
+      <section id="video-row">
+        <div class="row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>
+          <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          <div class="text">
+            <h2>Download video</h2>
+            <p id="video-status" role="status">Shows quality and size</p>
+          </div>
+          <button id="video" type="button">Check</button>
         </div>
-        <button id="record" type="button">Record</button>
-      </div>
-      <div id="record-choices" class="choices" role="group" aria-label="Choose a speed" hidden></div>
-      <div id="record-range" class="range" hidden></div>
-      <button id="record-go" class="go" type="button" hidden></button>
-      <div id="record-progress" class="progress" hidden>
-        <progress max="100" aria-label="Recording"></progress>
-        <p><span></span><span></span></p>
-      </div>
-    </section>
+        <div id="video-choices" class="choices" role="group" aria-label="Choose one" hidden></div>
+        <div id="video-range" class="range" hidden></div>
+        <button id="video-go" class="go" type="button" hidden></button>
+        <div id="video-progress" class="progress" hidden>
+          <progress max="100" aria-label="Video download"></progress>
+          <p><span></span><span></span></p>
+        </div>
+      </section>
+
+      <section id="record-row">
+        <div class="row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          <div class="text">
+            <h2>Record video</h2>
+            <p id="record-status" role="status">If the download fails</p>
+          </div>
+          <button id="record" type="button">Record</button>
+        </div>
+        <div id="record-choices" class="choices" role="group" aria-label="Choose a speed" hidden></div>
+        <div id="record-range" class="range" hidden></div>
+        <button id="record-go" class="go" type="button" hidden></button>
+        <div id="record-progress" class="progress" hidden>
+          <progress max="100" aria-label="Recording"></progress>
+          <p><span></span><span></span></p>
+        </div>
+      </section>
+    </details>
 
     <details id="developer">
-      <summary>Developer<span id="slow-note"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
+      <summary>Developer<span id="slow-note" class="note"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
       <section>
         <div class="row">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v10h-8l-4 3.5v-3.5H5zM8.5 9h7M8.5 12h4.5"/></svg>
