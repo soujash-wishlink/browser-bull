@@ -143,8 +143,9 @@ query.addEventListener("input", () => render());
 // Does the work of the keys that are not text. Says if it knew the key.
 function useKey(key) {
   const step = { ArrowDown: 1, ArrowUp: -1 }[key];
-  if (step && found.length > 0) select((selected + step + found.length) % found.length);
-  else if (key === "Enter") jump(found[selected]);
+  if (step) {
+    if (found.length > 0) select((selected + step + found.length) % found.length);
+  } else if (key === "Enter") jump(found[selected]);
   else if (key === "Escape") leave();
   else return false;
   return true;
