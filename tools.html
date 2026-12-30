@@ -21,11 +21,11 @@
           <p id="status" role="status">Uses up to 60 MB</p>
         </div>
         <button id="start" type="button">Start</button>
+        <button id="close-results" type="button" hidden>Close</button>
       </div>
       <div id="results" hidden>
         <p class="big"><b id="download">–</b> Mbps</p>
         <p class="small">Up <b id="upload">–</b> Mbps<span></span>Ping <b id="ping">–</b> ms</p>
-        <button id="close-results" class="link" type="button" hidden>Close</button>
       </div>
     </section>
 
@@ -121,12 +121,24 @@
           <button id="internet" type="button">Show</button>
         </div>
         <div id="internet-details" hidden>
-          <h3>Your connection</h3>
-          <dl id="internet-connection"></dl>
-          <h3 id="internet-page-title"></h3>
-          <dl id="internet-page"></dl>
-          <button id="internet-copy" class="link" type="button">Copy all</button>
-          <button id="internet-again" class="link" type="button">Check again</button>
+          <div class="card">
+            <header><h3>Your connection</h3><span id="connection-state"></span></header>
+            <div id="connection-numbers" class="numbers"></div>
+            <dl id="connection-rows"></dl>
+          </div>
+          <div class="card">
+            <header><h3 id="page-name"></h3><span id="page-state"></span></header>
+            <div id="page-numbers" class="numbers"></div>
+            <div id="page-steps" hidden>
+              <div class="bar"></div>
+              <p></p>
+            </div>
+            <dl id="page-rows"></dl>
+          </div>
+          <div class="actions">
+            <button id="internet-copy" type="button">Copy all</button>
+            <button id="internet-again" type="button">Check again</button>
+          </div>
         </div>
       </section>
     </section>

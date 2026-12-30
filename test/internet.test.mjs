@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanProvider, formatBytes, formatDelay, formatMs, formatPage, networkName, parseTrace } from "../internet.js";
+import { cleanProvider, formatBytes, formatMs, formatPage, jitter, networkName, parseTrace } from "../internet.js";
 
 test("reads the answer of Cloudflare", () => {
   assert.deepEqual(parseTrace("ip=192.0.2.1\nuag=a=b\n\n"), { ip: "192.0.2.1", uag: "a=b" });
@@ -20,8 +20,8 @@ test("shows a provider with its normal name", () => {
 });
 
 test("shows times and sizes", () => {
-  assert.equal(formatDelay([12, 10, 18]), "12 ms, varies by 8 ms");
-  assert.equal(formatDelay([12, 12]), "12 ms");
+  assert.equal(jitter([12, 10, 18]), 5);
+  assert.equal(jitter([12]), 0);
   assert.equal(formatMs(84.4), "84 ms");
   assert.equal(formatMs(1240), "1.2 sec");
   assert.equal(formatBytes(2_140_000), "2.1 MB");
@@ -34,21 +34,23 @@ const TIMES = {
 };
 
 test("describes a page", () => {
-  const lines = Object.fromEntries(formatPage(TIMES, { ip: "192.0.2.1", status: 200 }));
-  assert.equal(lines["Server address"], "192.0.2.1");
-  assert.equal(lines.Protocol, "HTTP/2");
-  assert.equal(lines.Connect, "15 ms");
-  assert.equal(lines.TLS, "25 ms");
-  assert.equal(lines.Requests, "12, 3 from cache");
-  assert.equal(lines.Downloaded, "At least 1.5 MB");
-  assert.equal(lines["Slowest file"], "app.js, 812 ms");
-  assert.equal(lines["Failed requests"], undefined);
+  const page = formatPage(TIMES, { ip: "192.0.2.1", status: 200 });
+  const rows = Object.fromEntries(page.rows);
+  assert.equal(page.state, "200 · HTTP/2");
+  assert.deepEqual(page.numbers, [["First answer", "90 ms"], ["First content", "400 ms"], ["Page loaded", "1.5 sec"]]);
+  assert.deepEqual(page.steps.map(([label, , text]) => `${label} ${text}`), ["DNS 5 ms", "Connect 15 ms", "TLS 25 ms", "Answer 90 ms"]);
+  assert.equal(rows.Requests, "12, 3 from cache");
+  assert.equal(rows.Size, "At least 1.5 MB");
+  assert.equal(rows["Slowest file"], "812 ms, app.js");
+  assert.equal(rows.Server, "192.0.2.1");
+  assert.equal(rows.Failed, undefined);
 });
 
-test("says when the connection was open already", () => {
-  const lines = Object.fromEntries(formatPage({ ...TIMES, dns: 0, connect: 0, tls: 0 }, null));
-  assert.equal(lines["DNS lookup"], "Not needed");
-  assert.equal(lines.Connect, "Already open");
-  assert.equal(lines.TLS, "Already open");
-  assert.equal(lines["Server address"], null);
+test("leaves out what is not known", () => {
+  const page = formatPage({ ...TIMES, dns: 0, connect: 0, tls: 0, protocol: "", requests: 251, cached: 0, isFull: true }, null);
+  const rows = Object.fromEntries(page.rows);
+  assert.equal(page.state, "200");
+  assert.deepEqual(page.steps, []);
+  assert.equal(rows.Requests, "251 or more");
+  assert.equal(rows.Server, undefined);
 });

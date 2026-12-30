@@ -20,7 +20,7 @@ function show({ status: text, ping, download, upload }) {
 
 // As before the first test.
 function reset() {
-  results.hidden = true;
+  results.hidden = close.hidden = true;
   status.textContent = note;
   button.textContent = "Start";
 }

@@ -151,7 +151,7 @@ speeds.
 
 Click **Show** in the **Internet** row of the panel to see:
 
-- **Your connection:** the delay, your IPv4 and IPv6 address, your provider, the country,
+- **Your connection:** the delay, the jitter, your IPv4 and IPv6 address, your provider, the country,
   the nearest Cloudflare server, and if Cloudflare WARP is on.
 - **The page in front:** the address of its server, the protocol, the times of DNS, connect,
   TLS, the first answer, the first content and the full load, the number and the size of the
@@ -162,6 +162,8 @@ Click **Show** in the **Internet** row of the panel to see:
 - The first part asks Cloudflare. To find the provider, it looks up your IP address in the
   public DNS list of Team Cymru, through Cloudflare. The second part uses no internet.
 - Sites can hide the size of files from other servers. Then it says "At least".
+- With Cloudflare WARP on, the addresses belong to WARP, so your real provider is hidden.
+- Chrome counts about 250 requests for a page. Then it says "or more".
 - **Server address** is unknown for pages that were open before the extension.
 
 ## Slow APIs

@@ -59,17 +59,18 @@ function countryName(code) {
   }
 }
 
-export function formatDelay(times) {
-  const spread = Math.round(Math.max(...times) - Math.min(...times));
-  return `${Math.round(median(times))} ms${spread > 0 ? `, varies by ${spread} ms` : ""}`;
-}
+// How much the delay changes from one request to the next.
+export const jitter = (times) =>
+  times.slice(1).reduce((sum, time, i) => sum + Math.abs(time - times[i]), 0) / Math.max(1, times.length - 1);
 
 // Calls add(label, value) for each detail. Null means that it is not known.
 export async function describeConnection(add) {
   add("Status", navigator.onLine ? "Online" : "Offline");
   if (!navigator.onLine) return;
   // First and alone, because other requests at the same time make it slower.
-  add("Delay", await measureDelays(AbortSignal.timeout(WAIT_MS)).then(formatDelay, () => null));
+  const delays = await measureDelays(AbortSignal.timeout(WAIT_MS)).catch(() => null);
+  add("Delay", delays && formatMs(median(delays)));
+  add("Jitter", delays && formatMs(jitter(delays)));
   const [main, v4, v6] = await Promise.all([SPEED_TRACE, V4_TRACE, V6_TRACE].map(getTrace));
   const known = main ?? v4 ?? v6;
   const ips = [main, v4, v6].filter(Boolean).map(({ ip }) => ip);
@@ -77,10 +78,12 @@ export async function describeConnection(add) {
   const ipv6 = ips.find((ip) => ip.includes(":"));
   add("IPv4 address", ipv4 ?? "None");
   add("IPv6 address", ipv6 ?? "None");
-  add("Provider", ipv4 || ipv6 ? await findProvider(ipv4 ?? ipv6) : null);
+  const isWarp = known && known.warp !== "off";
+  add("Cloudflare WARP", known ? (isWarp ? "On" : "Off") : null);
+  // WARP shows its own address to the internet, so the real provider is not visible.
+  add("Provider", isWarp ? "Hidden by WARP" : ipv4 || ipv6 ? await findProvider(ipv4 ?? ipv6) : null);
   add("Country", countryName(known?.loc));
   add("Nearest server", known ? `Cloudflare ${known.colo}` : null);
-  add("Cloudflare WARP", known ? (known.warp === "off" ? "Off" : "On") : null);
 }
 
 // Runs in the page. The browser measured all of this when the page loaded.
@@ -100,6 +103,7 @@ function readTimes() {
     paint: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null,
     load: page.loadEventEnd || null,
     requests: all.length,
+    isFull: files.length >= 250, // Chrome keeps no more, unless the page asks for it.
     cached: all.filter((item) => item.transferSize === 0 && item.decodedBodySize > 0).length,
     failed: all.filter((item) => item.responseStatus >= 400).length,
     bytes: all.reduce((sum, item) => sum + (item.transferSize || 0), 0),
@@ -124,28 +128,35 @@ function fileName(address) {
   }
 }
 
-// The lines for the page in front, from its times and its server.
+// What the panel shows for the page in front, from its times and its server.
 export function formatPage(times, server) {
-  const lines = [["Server address", server?.ip ?? null]];
-  if (!times) return lines;
+  if (!times) return null;
   const status = times.status || server?.status;
-  // Without a new connection, these are zero.
-  const isNew = times.connect > 0;
-  lines.push(
-    ["Answer", status ? String(status) : null],
-    ["Protocol", PROTOCOLS[times.protocol] ?? (times.protocol || null)],
-    ["DNS lookup", isNew ? formatMs(times.dns) : "Not needed"],
-    ["Connect", isNew ? formatMs(times.connect - times.tls) : "Already open"],
-    ["TLS", times.tls > 0 ? formatMs(times.tls) : isNew ? "None" : "Already open"],
-    ["Server answers after", times.wait === null ? null : formatMs(times.wait)],
-    ["First content", times.paint === null ? null : formatMs(times.paint)],
-    ["Fully loaded", times.load === null ? null : formatMs(times.load)],
-    ["Requests", `${times.requests}${times.cached ? `, ${times.cached} from cache` : ""}`],
-    ["Downloaded", `${times.isHidden ? "At least " : ""}${formatBytes(times.bytes)}`],
-  );
-  if (times.failed) lines.push(["Failed requests", String(times.failed)]);
-  if (times.slowest) lines.push(["Slowest file", `${fileName(times.slowest.url)}, ${formatMs(times.slowest.time)}`]);
-  return lines;
+  const ms = (time) => (time === null ? null : formatMs(time));
+  // Without a new connection, the first three take no time.
+  const steps = [
+    ["DNS", times.dns],
+    ["Connect", times.connect - times.tls],
+    ["TLS", times.tls],
+    ["Answer", times.wait ?? 0],
+  ];
+  const cached = times.cached ? `, ${times.cached} from cache` : "";
+  return {
+    state: [status || null, PROTOCOLS[times.protocol] ?? times.protocol].filter(Boolean).join(" · "),
+    numbers: [
+      ["First answer", ms(times.wait)],
+      ["First content", ms(times.paint)],
+      ["Page loaded", ms(times.load)],
+    ],
+    steps: times.connect > 0 ? steps.map(([label, time]) => [label, time, formatMs(time)]) : [],
+    rows: [
+      ["Requests", `${times.requests}${times.isFull ? " or more" : ""}${cached}`],
+      ["Failed", times.failed ? String(times.failed) : null],
+      ["Size", `${times.isHidden || times.isFull ? "At least " : ""}${formatBytes(times.bytes)}`],
+      ["Slowest file", times.slowest && `${formatMs(times.slowest.time)}, ${fileName(times.slowest.url)}`],
+      ["Server", server?.ip ?? null],
+    ].filter(([, value]) => value !== null),
+  };
 }
 
 // Uses no internet. Null means that Chrome does not let extensions read the page.

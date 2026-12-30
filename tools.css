@@ -8,6 +8,7 @@ section { padding: 10px 0; }
 #title h2 { display: -webkit-box; overflow: hidden; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .row { display: flex; align-items: center; gap: 12px; }
 .text { flex: 1; min-width: 0; }
+.row button + button { margin-left: -6px; }
 .text p { overflow: hidden; color: var(--quiet); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 svg {
   flex-shrink: 0;
@@ -48,8 +49,8 @@ section .row > svg, section .text { transition: opacity 0.2s; }
 .choices:has(:nth-child(5)) button { flex-basis: 30%; }
 .range { margin: 14px 0 0 46px; color: var(--quiet); font-size: 12px; }
 .times { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.reset, .link { min-width: 0; padding: 4px 0; background: none; color: var(--accent); font-size: 12px; }
-.reset:hover:enabled, .link:hover:enabled { background: none; text-decoration: underline; }
+.reset { min-width: 0; padding: 4px 0; background: none; color: var(--accent); font-size: 12px; }
+.reset:hover:enabled { background: none; text-decoration: underline; }
 .time {
   width: 60px;
   margin-left: 4px;
@@ -123,9 +124,26 @@ kbd {
   font: 500 11px/1.5 system-ui, sans-serif;
   text-align: center;
 }
-#internet-details { margin: 8px 0 0 46px; font-size: 12px; }
-h3 { margin: 10px 0 4px; overflow: hidden; font-size: 12px; font-weight: 500; text-overflow: ellipsis; }
-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 8px; }
+/* The details of the Internet row: two cards with their main numbers on top. */
+.card { margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.card header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h3 { min-width: 0; overflow: hidden; font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.card header span { flex-shrink: 0; color: var(--quiet); font-size: 11px; }
+.card header span:not(:empty) { padding: 2px 8px; border-radius: 999px; background: var(--fill); }
+.numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0; }
+.numbers div { min-width: 0; padding: 10px; border-radius: 10px; background: var(--fill); }
+.numbers b, .numbers span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.numbers b { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
+.numbers span { color: var(--quiet); font-size: 11px; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: 12px; }
 dt { color: var(--quiet); }
-dd { min-width: 0; margin: 0; overflow-wrap: anywhere; text-align: right; }
-#internet-copy { margin-right: 14px; }
+dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bad { color: var(--wrong); }
+/* The steps before the first answer, each as long as its time. */
+#page-steps { margin-bottom: 12px; color: var(--quiet); font-size: 11px; }
+.bar { display: flex; gap: 2px; height: 6px; margin-bottom: 6px; }
+.bar i { min-width: 3px; border-radius: 3px; background: var(--accent); }
+#page-steps p { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+#page-steps p i { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--accent); }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+.actions button { flex: 1; font-size: 12px; }
