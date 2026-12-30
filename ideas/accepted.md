@@ -55,3 +55,5 @@ Tried, useful and kept.
 - **Internet details:** the connection and the load times of the page in front, in the Developer section.
 - **More internet details:** failed requests with their reason, the slowest API calls, the server, its cache and the request ID.
 - **Shared data:** what the site in front gets from the browser: other sites and trackers, permissions, cookies, and what it can read without asking. What you allowed shows as icons.
+- **Page errors:** the red errors of the page in the Developer section, with their number, and in **Copy all** of Internet.
+- **Video speed buttons:** Slower, Normal and Faster above Download video.
