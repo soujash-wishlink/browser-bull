@@ -23,9 +23,9 @@ function notice(text) {
       padding: 9px 16px;
       overflow: hidden;
       border-radius: 999px;
-      background: #1b1a1c;
+      background: #1b1b1c;
       box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 6px 24px rgb(0 0 0 / 0.3);
-      color: #f3f1f2;
+      color: #f0f0f1;
       font: 13px/1.4 system-ui, sans-serif;
       text-overflow: ellipsis;
       white-space: nowrap;

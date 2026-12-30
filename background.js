@@ -82,7 +82,7 @@ function startTicking() {
 }
 
 function setUp() {
-  chrome.action.setBadgeBackgroundColor({ color: "#555c68" });
+  chrome.action.setBadgeBackgroundColor({ color: "#5c5c60" });
   chrome.action.setBadgeTextColor({ color: "#ffffff" });
   tick();
 }

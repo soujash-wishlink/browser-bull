@@ -5,7 +5,7 @@ import { showNotice } from "./notice.js";
 const ID = "enhanced-browser-slow"; // Also the key in the session storage of the page.
 const HOOK = "slow-hook.js";
 const TABS = "slowTabs"; // Tab id to its choice, in the memory of Chrome.
-const COLOR = "#a86a10";
+const COLOR = "#1f1f21";
 
 const getTabs = async () => (await chrome.storage.session.get(TABS))[TABS] ?? {};
 
@@ -70,7 +70,7 @@ async function setChoice(tabId, choice) {
   await register(Object.keys(tabs).length > 0);
   await apply(tabId, choice);
   showBadge(tabId, choice);
-  if (!choice) chrome.action.setBadgeBackgroundColor({ tabId, color: "#555c68" }).catch(() => {});
+  if (!choice) chrome.action.setBadgeBackgroundColor({ tabId, color: "#5c5c60" }).catch(() => {});
   showNotice(tabId, describe(choice));
 }
 

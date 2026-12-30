@@ -1,15 +1,16 @@
 :root {
   color-scheme: light dark;
-  --ground: light-dark(#ffffff, #1a1c20);
-  --ink: light-dark(#1c2026, #eef0f3);
-  --quiet: light-dark(#656c78, #9ba2ae);
-  --line: light-dark(#e9ebef, #2d3138);
-  --fill: light-dark(#f1f3f6, #282c33);
-  --fill-hover: light-dark(#e4e8ee, #343942);
-  --accent: light-dark(#3d5f8f, #92b4e3);
-  --accent-soft: light-dark(#edf2f9, #252e3b);
-  --good: light-dark(#2f7d57, #7fcaa3);
-  --good-soft: light-dark(#e9f5ef, #22332b);
+  --ground: light-dark(#ffffff, #1b1b1c);
+  --ink: light-dark(#1b1b1d, #f0f0f1);
+  --quiet: light-dark(#6a6a6e, #a0a0a4);
+  --line: light-dark(#e9e9eb, #323234);
+  --fill: light-dark(#f2f2f3, #2b2b2d);
+  --fill-hover: light-dark(#e5e5e7, #3a3a3d);
+  /* The look is black, white and grey. Only a wrong time has a colour. */
+  --accent: light-dark(#1f1f21, #ededee);
+  --accent-soft: light-dark(#f2f2f3, #2b2b2d);
+  --good: light-dark(#ffffff, #1b1b1c);
+  --good-soft: light-dark(#1f1f21, #ededee);
   --wrong: light-dark(#a86a10, #e0ab5c);
 }
 * { box-sizing: border-box; margin: 0; }

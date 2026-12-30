@@ -11,5 +11,6 @@ Tried or considered, and not kept.
 - **Buttons for screenshot and duplicate tabs:** two rows in the panel, with Undo and Show. The keys are enough. Chrome's own `Cmd+Shift+T` opens closed tabs again.
 - **Sound button:** a note button next to **Save**. It looked like a second button for the same thing. Replaced by **Sound** in the list after **Save**.
 - **Done notice:** a Mac notification when a long download was finished. Not needed.
-- **Dark red:** the first colour of the icon and the panel. Too strong. Replaced by a calm blue.
+- **Dark red:** the first colour of the icon and the panel. Too strong.
 - **Picture of the video:** a small picture at the top of the panel. Not useful, because the video is already on the page. The title stays.
+- **Bull icon and blue:** the first icon and the second colour. Replaced by a window with a spark, and black, white and grey.

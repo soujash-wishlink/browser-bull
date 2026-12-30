@@ -7,8 +7,8 @@ import { withHiddenPage } from "./hidden.js";
 import { showNotice } from "./notice.js";
 import { restoreBadge } from "./slow.js";
 
-const BLUE = "#3d5f8f";
-const GREY = "#555c68"; // The colour of the speed. See background.js.
+const DARK = "#1f1f21";
+const GREY = "#5c5c60"; // The colour of the speed. See background.js.
 
 let isCopying = false;
 
@@ -43,7 +43,7 @@ async function showBadge(tabId, text) {
   };
   timers.set(tabId, setTimeout(() => clear().catch(() => {}), NOTICE_MS));
   try {
-    await setColor(BLUE);
+    await setColor(DARK);
     await chrome.action.setBadgeText({ tabId, text });
   } catch {
     // The tab is closed.
