@@ -37,5 +37,4 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
-- **Highlight the active tab:** a filled row instead of a dot marks the tab in front. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.
