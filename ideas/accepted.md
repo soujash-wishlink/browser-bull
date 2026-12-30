@@ -51,3 +51,5 @@ Tried, useful and kept.
 - **Tools in the side panel:** the icon opens the tools in Chrome's side panel, next to the tab search.
 - **Keyboard shortcut:** `Option+O` opens and closes the tools.
 - **Screenshot button:** a row in the side panel that saves the whole page, with the percent and **Stop**.
+- **Stop and Close:** stop the test while it runs, and close its result.
+- **Internet details:** the connection and the load times of the page in front, in the Developer section.
