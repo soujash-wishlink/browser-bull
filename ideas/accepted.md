@@ -57,3 +57,5 @@ Tried, useful and kept.
 - **Shared data:** what the site in front gets from the browser: other sites and trackers, permissions, cookies, and what it can read without asking. What you allowed shows as icons.
 - **Page errors:** the red errors of the page in the Developer section, with their number, and in **Copy all** of Internet.
 - **Video speed buttons:** Slower, Normal and Faster above Download video.
+- **Marker:** `Option+M` puts numbered marks with notes on the page, and copies them as a picture or as text.
+- **Tabs in order:** the list of tabs has the order of the browser and a close button.
