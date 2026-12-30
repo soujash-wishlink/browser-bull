@@ -373,6 +373,8 @@ async function visit(tab, index) {
 async function closeTab({ id }, index) {
   await chrome.tabs.remove(id).catch(() => {}); // It is closed already.
   open = readTabs();
+  await open;
+  await pressEnd(); // The user can press the next one already.
   render(undefined, index);
 }
 
@@ -433,6 +435,7 @@ const FOLLOW_MS = 700; // The browser tells a few things after a change, and eac
 async function refresh() {
   open = readTabs();
   const { frontId } = await open;
+  await pressEnd();
   if (frontId !== shownFront) followUntil = Date.now() + FOLLOW_MS;
   shownFront = frontId;
   const isFollowing = Date.now() < followUntil && !isTyped();
@@ -456,6 +459,8 @@ function showFront(behavior) {
 const REFRESH_MS = 150;
 let isPressed = false; // A row must not change between the press and the end of a click.
 let isLate = false; // A change came during a press.
+let waiters = []; // What goes on after the press.
+const pressEnd = () => (isPressed ? new Promise((resolve) => waiters.push(resolve)) : undefined);
 function refreshSoon() {
   // The first change starts the time, so that a page that changes all the time can't stop it.
   refreshTimer ??= setTimeout(() => {
@@ -468,6 +473,8 @@ function endPress() {
   isPressed = false;
   if (isLate) refreshSoon();
   isLate = false;
+  // The click comes right after this, and it must still find its row.
+  setTimeout(() => waiters.splice(0).forEach((resolve) => resolve()));
 }
 list.addEventListener("pointerdown", () => (isPressed = true));
 addEventListener("pointerup", endPress);
@@ -482,17 +489,16 @@ chrome.tabs.onActivated.addListener(() => pageKeys?.disconnect());
 chrome.tabs.onUpdated.addListener((id, { title, url, favIconUrl }, tab) => {
   if (favIconUrl) iconTurns.set(tab.url, (iconTurns.get(tab.url) ?? 0) + 1);
   const index = found.findIndex((other) => other.id === id);
+  if (favIconUrl && index >= 0) items[index].querySelector("img").src = iconOf(tab);
   // Some pages change their title all the time. Then only the text of the row changes.
   if (url || index < 0 || isTyped()) {
     // A folded window shows only the title of its front tab.
     if (url || (title && (tab.active || isTyped()))) refreshSoon();
     return;
   }
-  const item = items[index];
-  if (favIconUrl) item.querySelector("img").src = iconOf(tab);
   if (!title) return;
   found[index].title = title;
-  fill(item.querySelector(".title"), nameOf(found[index]));
+  fill(items[index].querySelector(".title"), nameOf(found[index]));
 });
 
 query.addEventListener("input", () => render());
