@@ -9,7 +9,6 @@ const empty = document.getElementById("empty");
 let found = [];
 let items = []; // The rows of the found tabs.
 let selected = 0;
-const folds = new Map(); // Window id to true or false, if the user folded or opened it.
 let own = null; // The window of this page.
 chrome.windows.getCurrent().then((current) => (own = current));
 
@@ -107,9 +106,29 @@ function askToClose(windowId) {
   render(found[selected]?.id, selected);
 }
 
+// Says for a window if it is folded. All side panels share this until the browser closes, so
+// that nothing opens or folds by itself when the user goes to another window.
+const FOLD = "fold-";
+const folds = new Map();
+const readFolds = chrome.storage.session.get().then((all) => {
+  for (const [key, isFold] of Object.entries(all)) if (key.startsWith(FOLD)) folds.set(key, isFold);
+});
+function setFold(windowId, isFold) {
+  folds.set(FOLD + windowId, isFold);
+  chrome.storage.session.set({ [FOLD + windowId]: isFold });
+}
+chrome.storage.session.onChanged.addListener((changes) => {
+  for (const [key, { newValue }] of Object.entries(changes)) {
+    if (!key.startsWith(FOLD) || folds.get(key) === newValue) continue;
+    folds.set(key, newValue);
+    refreshSoon();
+  }
+});
+
 const isTyped = () => query.value.trim() !== "";
-// Only this window is open at first. A search shows what it found in all of them.
-const isFolded = ({ id, isHere }) => !isTyped() && (folds.get(id) ?? !isHere);
+// A window is folded until the user goes to it or opens it. A search shows what it found in
+// all of them.
+const isFolded = ({ id }) => !isTyped() && (folds.get(FOLD + id) ?? true);
 
 // Rows slide open or closed.
 const SLIDE = { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 160, easing: "ease" };
@@ -123,7 +142,7 @@ async function toggle(group) {
   if (isTyped()) return;
   const willFold = !isFolded(group);
   if (willFold) await slide(group.id, "normal");
-  folds.set(group.id, willFold);
+  setFold(group.id, willFold);
   await render(found[selected]?.id, selected);
   if (!willFold) await slide(group.id, "reverse");
 }
@@ -173,6 +192,8 @@ function select(index) {
 // best fit, or the last used tab, so that Enter alone goes back to it.
 async function render(keptId, place) {
   const { tabs, windowId, frontId, hasOthers } = await open;
+  await readFolds;
+  if (!folds.has(FOLD + windowId)) setFold(windowId, false);
   const groups = groupByWindow(searchTabs(tabs, query.value), tabs, windowId);
   for (const group of groups) {
     group.front = tabs.find((tab) => tab.active && tab.windowId === group.id)?.title;
@@ -218,7 +239,6 @@ function visit(tab, index) {
   select(index);
   if (tab.windowId !== own.id) {
     showTabsIn(tab.windowId);
-    folds.clear();
     refreshSoon();
   }
   goTo(tab);
