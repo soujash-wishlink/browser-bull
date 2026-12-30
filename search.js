@@ -409,9 +409,27 @@ async function moveTab(tab, windowId, index) {
 
 // The side panel can stay open while the tabs change.
 let refreshTimer = null;
-function refresh() {
+let shownFront = null; // The tab that was in front when the list last scrolled to it.
+let followUntil = 0;
+const FOLLOW_MS = 700; // The browser tells a few things after a change, and each draws the list again.
+
+// Keeps the place of the list, but follows the tab in front when that changes.
+async function refresh() {
   open = readTabs();
-  return render(found[selected]?.id, selected);
+  const { frontId } = await open;
+  if (frontId !== shownFront) followUntil = Date.now() + FOLLOW_MS;
+  shownFront = frontId;
+  const isFollowing = Date.now() < followUntil && !isTyped();
+  const top = list.scrollTop;
+  await render(isFollowing ? frontId : found[selected]?.id, selected);
+  list.scrollTop = top;
+  if (isFollowing) showFront(SLIDE.duration > 0 ? "smooth" : "instant");
+}
+
+function showFront(behavior) {
+  const item = list.querySelector(".front");
+  if (item && item === items[0]) list.scrollTo({ top: 0, behavior }); // Also shows the heading.
+  else item?.scrollIntoView({ block: "nearest", behavior });
 }
 function refreshSoon() {
   clearTimeout(refreshTimer);
@@ -464,7 +482,10 @@ async function takeKeys() {
   });
 }
 
-render();
+render().then(async () => {
+  shownFront = (await open).frontId;
+  showFront("instant");
+});
 // After a click on a tab of another window, the keys are for that tab.
 if (location.hash !== VISIT) {
   // Chrome gives the keys to the side panel only if the page asks for them.
