@@ -59,3 +59,5 @@ Tried, useful and kept.
 - **Video speed buttons:** Slower, Normal and Faster above Download video.
 - **Marker:** `Option+M` puts numbered marks with notes on the page, and copies them as a picture or as text.
 - **Tabs in order:** the list of tabs has the order of the browser and a close button.
+- **Tabs stay after a click:** a click in the list goes to the tab, and the list stays open.
+- **Windows and order in Tabs:** newest tab first, drag to move a tab, Window 1, 2, 3 with a close button each.
