@@ -46,6 +46,16 @@ export function searchTabs(tabs, query) {
     .map(({ tab }) => tab);
 }
 
+// Puts the tabs of this window before the others, and keeps the order in both groups.
+// Returns [{ name, tabs }] without empty groups.
+export function groupByWindow(tabs, windowId) {
+  const isHere = (tab) => tab.windowId === windowId;
+  return [
+    { name: "This window", tabs: tabs.filter(isHere) },
+    { name: "Other windows", tabs: tabs.filter((tab) => !isHere(tab)) },
+  ].filter((group) => group.tabs.length > 0);
+}
+
 // Splits a text into parts, and marks the letters that a word of the query found.
 export function markMatches(text, query) {
   const letters = [...text];

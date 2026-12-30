@@ -16,8 +16,9 @@ toolbar icon.
   a closed tab again, press Chrome's own key: Cmd+Shift+T (Ctrl+Shift+T).
 - **Press Option+T** (Alt+T on Windows and Linux) to search the open tabs of all
   windows. Type a few letters of the title or the address, choose with the arrow
-  keys, and press Enter to go to the tab. Before you type, the last used tabs are
-  at the top.
+  keys, and press Enter to go to the tab. The tabs of this window are
+  at the top, and those of other windows are below, each group with its name. In both,
+  the last used tabs come first until you type.
 - **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or open **Developer** in
   the panel and click **Copy**, to copy what is on the screen as short text. Paste it into any AI chat
   instead of a screenshot. See [Copy for AI](#copy-for-ai).

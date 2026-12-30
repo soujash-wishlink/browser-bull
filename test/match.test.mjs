@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { markMatches, searchTabs, shortAddress, siteName } from "../match.js";
+import { groupByWindow, markMatches, searchTabs, shortAddress, siteName } from "../match.js";
 
 const tab = (title, url, lastAccessed = 0) => ({ title, url, lastAccessed });
 const titles = (tabs, query) => searchTabs(tabs, query).map(({ title }) => title);
@@ -44,4 +44,12 @@ test("marks the letters that were found", () => {
   assert.equal(show("😀 Docs", "do"), "😀 [Do]cs");
   assert.equal(show("Docs", "x"), "Docs");
   assert.equal(show("Docs", ""), "Docs");
+});
+
+test("puts the tabs of this window first", () => {
+  const list = [{ id: 1, windowId: 7 }, { id: 2, windowId: 5 }, { id: 3, windowId: 7 }, { id: 4, windowId: 5 }];
+  const show = (groups) => groups.map(({ name, tabs }) => `${name}: ${tabs.map(({ id }) => id)}`);
+  assert.deepEqual(show(groupByWindow(list, 5)), ["This window: 2,4", "Other windows: 1,3"]);
+  assert.deepEqual(show(groupByWindow(list, 9)), ["Other windows: 1,2,3,4"]);
+  assert.deepEqual(groupByWindow([], 5), []);
 });

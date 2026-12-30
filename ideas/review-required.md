@@ -36,6 +36,10 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 - **Update yt-dlp:** a button in the panel when an old version causes a failure. Built, being tried now.
 - **Helper check:** say in the panel if the helper is missing or old.
 
+## Tab search
+
+- **Two groups:** This window on top, Other windows below, and black icons get a light tile in the dark look. Built, being tried now.
+
 ## Panel
 
 - **Keyboard shortcut:** open the panel with a key.
