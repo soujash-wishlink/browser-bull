@@ -48,19 +48,21 @@ const KEYS = {
 };
 const readKeys = chrome.runtime.getPlatformInfo().then(({ os }) => KEYS[os] ?? OTHER);
 
-// Each key has its own line.
-function createKeys(keys, number, neighbor) {
-  const box = document.createElement("span");
-  box.className = "key";
-  const add = (text, title) => {
-    const line = document.createElement("span");
-    line.textContent = text;
-    line.title = title;
-    box.append(line);
-  };
-  if (number) add(keys.number + number, `${keys.number}${number} goes to this tab`);
-  if (neighbor) add(keys[neighbor], `${keys[neighbor]} goes to the ${neighbor} tab`);
-  return box;
+function createKey(className, text, title) {
+  const key = document.createElement("span");
+  key.className = className;
+  key.textContent = text;
+  key.title = title;
+  return key;
+}
+
+// The number is at the front of the row. The key of the next or the previous tab is at the
+// other end, in place of the address, because a tab can have both.
+function addKeys(item, keys, number, neighbor) {
+  const text = number ? keys.number + number : "";
+  item.prepend(createKey("key", text, text && `${text} goes to this tab`));
+  if (!neighbor || isTyped()) return; // A search shows the match in the address.
+  item.querySelector(".address").replaceWith(createKey("neighbor", keys[neighbor], `${keys[neighbor]} goes to the ${neighbor} tab`));
 }
 
 // Chrome's own store of site icons, so this does not load anything.
@@ -303,7 +305,7 @@ async function render(keptId, place) {
   const frontIndex = tabs.find(({ id }) => id === frontId)?.index;
   found.forEach(({ windowId: id, index }, i) => {
     if (id !== windowId) return;
-    items[i].prepend(createKeys(keys, keyNumber(index, lastIndex), neighborOf(index, frontIndex, lastIndex)));
+    addKeys(items[i], keys, keyNumber(index, lastIndex), neighborOf(index, frontIndex, lastIndex));
   });
   list.replaceChildren(
     ...groups.flatMap((group) => {
