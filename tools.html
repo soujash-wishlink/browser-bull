@@ -52,6 +52,24 @@
         <p></p>
       </section>
 
+      <div id="speed-row" class="tiles" role="group" aria-label="Video speed" hidden>
+        <button class="tile" type="button" data-step="-0.25">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 6.5L5.5 12l6 5.5zM18.5 6.5l-6 5.5 6 5.5z"/></svg>
+          <kbd data-key="slower"></kbd>
+          <span>Slower</span>
+        </button>
+        <button class="tile" type="button" data-step="0">
+          <b id="speed-now" role="status">1x</b>
+          <kbd data-key="normal"></kbd>
+          <span>Normal</span>
+        </button>
+        <button class="tile" type="button" data-step="0.25">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 6.5l6 5.5-6 5.5zM5.5 6.5l6 5.5-6 5.5z"/></svg>
+          <kbd data-key="faster"></kbd>
+          <span>Faster</span>
+        </button>
+      </div>
+
       <section id="video-row">
         <div class="row">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>
@@ -140,6 +158,26 @@
           <div class="actions">
             <button id="internet-copy" type="button">Copy all</button>
             <button id="internet-again" type="button">Check again</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 15.5H3zM12 10v4.5M12 17v.1"/></svg>
+          <div class="text">
+            <h2>Page errors</h2>
+            <p id="errors-note" role="status"></p>
+          </div>
+          <button id="errors" type="button">Show</button>
+        </div>
+        <div id="errors-details" hidden>
+          <div class="card">
+            <ul id="errors-list"></ul>
+            <p id="errors-empty">No errors</p>
+          </div>
+          <div class="actions">
+            <button id="errors-copy" type="button">Copy all</button>
           </div>
         </div>
       </section>

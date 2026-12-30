@@ -5,10 +5,12 @@ import { createRange } from "./range.js";
 import { setUpSide } from "./side-page.js";
 import { findBest, formatKind, formatSize } from "./size.js";
 import { setUpAiRow } from "./tools-ai.js";
+import { setUpErrorsRow } from "./tools-errors.js";
 import { setUpInternetRow } from "./tools-internet.js";
 import { setUpScreenshotButton } from "./tools-screenshot.js";
 import { setUpSiteRow } from "./tools-site.js";
 import { setUpSlowRow } from "./tools-slow.js";
+import { setUpSpeedButtons } from "./tools-speed.js";
 import { setUpSpeedTest } from "./tools-speedtest.js";
 import { formatLeft } from "./time-left.js";
 
@@ -62,7 +64,9 @@ const canPeek = () => working.size === 0;
 
 setUpAiRow(() => page);
 setUpSpeedTest();
-const showInternet = setUpInternetRow();
+const errors = setUpErrorsRow();
+const showSpeed = setUpSpeedButtons();
+const showInternet = setUpInternetRow(errors.getText);
 const showSite = setUpSiteRow();
 const showSlow = setUpSlowRow();
 const showScreenshot = setUpScreenshotButton(() => page);
@@ -194,6 +198,7 @@ async function showTitle() {
   const { id, url, title } = current;
   const isSeen = isWeb(current) && (await seesVideo(id));
   if (current !== page) return;
+  showSpeed(current, isSeen);
   const box = byId("title");
   box.hidden = !isSeen;
   if (!isSeen) return;
@@ -217,6 +222,7 @@ function showPage() {
   for (const [name, show] of Object.entries(rows)) show(states[name] ?? { url: null });
   showTitle();
   showSlow(page);
+  errors.show(page);
   showInternet(page);
   showSite(page);
   showScreenshot();

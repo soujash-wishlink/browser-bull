@@ -49,6 +49,13 @@ svg {
 .tile:hover:enabled { border-color: var(--quiet); background: none; }
 .tile kbd { justify-self: end; background: none; color: var(--quiet); }
 .tile span { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Three smaller cards for the speed of the video. */
+#speed-row { grid-template-columns: repeat(3, 1fr); margin: 4px 0; }
+#speed-row .tile { gap: 4px 6px; padding: 8px 10px; }
+#speed-row svg, #speed-row b { width: 24px; height: 24px; padding: 0; background: none; }
+#speed-row svg { stroke: none; fill: var(--accent); }
+#speed-row b { width: auto; font-size: 15px; font-weight: 500; line-height: 24px; }
+#speed-row b.bad { color: var(--wrong); }
 .tile:disabled { opacity: 0.5; }
 .stop { display: none; }
 .running .stop { display: block; fill: var(--accent); }
@@ -159,6 +166,11 @@ dt { max-width: 150px; overflow: hidden; color: var(--quiet); text-overflow: ell
 dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 h4 { margin: 12px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 500; }
 #failures dt { color: var(--wrong); }
+#errors-list { padding: 0; list-style: none; font-size: 12px; }
+#errors-list li + li { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+#errors-list p { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+#errors-list span, #errors-empty { color: var(--quiet); font-size: 11px; overflow-wrap: anywhere; }
+.text .bad { color: var(--wrong); }
 #site-icons { display: flex; gap: 4px; margin-top: 3px; }
 #site-icons svg { display: block; width: 20px; height: 20px; padding: 3px; border-radius: 6px; stroke: var(--wrong); }
 #site-details dd { display: -webkit-box; overflow-wrap: anywhere; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }

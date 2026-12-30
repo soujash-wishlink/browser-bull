@@ -29,7 +29,7 @@ toolbar icon.
 - **Press Option with `>` or `<`** (Alt on Windows and Linux) to play the video on the
   page faster or slower, from 0.25x to 3x. **Option+0** is the normal speed. The
   speed stays for the next videos on the same page. These keys do nothing while you
-  type, or without a video.
+  type, or without a video. The panel has the same as buttons, under **Multimedia**.
 - **Press Option+P** (Alt+P on Windows and Linux) to float the video in a small window
   that stays on top while you use other tabs and apps. Press it again, in any tab, to
   put the video back. If the video is in a frame from another site, click it first.
@@ -173,6 +173,20 @@ copies everything as text, with the time. It has your IP address, so look where 
   address after "?", because that part can be secret.
 - Pages that were open before the extension show less, until you reload them. "At least"
   means that some sizes are not known.
+
+## Page errors
+
+The **Page errors** row, under **Developer**, shows how many errors the page in front has made.
+Click **Show** to see them: uncaught errors, failed promises, `console.error`, and what the
+security policy of the page refused. The same error again only counts up. **Copy all** in
+this row and in the **Internet** row copies them as text.
+
+- Failed requests are in the **Internet** row.
+- Some red lines of Chrome's Console, such as those about CORS, are visible only there.
+- The errors stay in the memory of Chrome until the page changes. Email addresses, login
+  tokens and secret parts of addresses are replaced with "…", but other private words in an
+  error can stay, so look where you paste it.
+- A page that was open before the extension must be loaded again.
 
 ## Shared data
 

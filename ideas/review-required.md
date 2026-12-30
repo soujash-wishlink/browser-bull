@@ -27,7 +27,8 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## For developers
 
-- **Page errors:** the error messages of the page in the Internet details and in **Copy all**.
+- **Page errors:** the red errors of the page in the Developer section, with their number, and in **Copy all** of Internet. Built, being tried now.
+- **Video speed buttons:** Slower, Normal and Faster above Download video. Built, being tried now.
 - **Limit the whole speed:** slow down everything in a tab, also images. It needs the debugger permission, and Chrome shows a bar while it is on.
 
 ## Setup

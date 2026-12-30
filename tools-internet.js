@@ -42,7 +42,7 @@ function drawSteps(steps) {
 }
 
 // Returns show(page), which shows the details of another page while the row is open.
-export function setUpInternetRow() {
+export function setUpInternetRow(getErrors) {
   let page = {};
   let connection = new Map(); // Label to value. Without a value, it is not there yet.
   let details = null; // Of the page.
@@ -123,6 +123,7 @@ export function setUpInternetRow() {
     text += writeRows([["Answer", state], ...numbers, ...times.slice(0, 3), ...rows]);
     if (failures.length > 0) text += `\n\nFailed requests\n${writeRows(failures)}`;
     if (calls.length > 0) text += `\n\nSlowest API calls\n${writeRows(calls)}`;
+    if (getErrors()) text += `\n\nPage errors\n${getErrors()}`;
     return text;
   });
 

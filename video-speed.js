@@ -91,5 +91,5 @@
   chrome.runtime.onMessage.addListener(({ videoStep }) => {
     if (videoStep !== undefined && !signal.aborted) change(videoStep);
   });
-  globalThis.browserBullVideoSpeed = { stop, setActive: (value) => (isActive = value) };
+  globalThis.browserBullVideoSpeed = { stop, read: () => findVideo()?.playbackRate ?? null, setActive: (value) => (isActive = value) };
 })();
