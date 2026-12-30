@@ -88,16 +88,14 @@
 
     <section id="developer" class="group" aria-label="Developer">
       <p class="label">Developer</p>
-      <section>
-        <div class="row">
+      <div class="tiles">
+        <button id="ai" class="tile" type="button" title="For an AI chat">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v10h-8l-4 3.5v-3.5H5zM8.5 9h7M8.5 12h4.5"/></svg>
-          <div class="text">
-            <h2>Copy for AI</h2>
-            <p id="ai-status" role="status">Copies the screen as text</p>
-          </div>
-          <button id="ai" type="button">Copy</button>
-        </div>
-      </section>
+          <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          <span id="ai-status" role="status">Copy Screen as Text</span>
+          <kbd id="ai-key"></kbd>
+        </button>
+      </div>
 
       <section id="slow-row">
         <div class="row">

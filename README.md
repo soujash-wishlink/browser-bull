@@ -23,8 +23,8 @@ toolbar icon.
   at the top, and those of other windows are below, each group with its name. In both,
   the last used tabs come first until you type. While the search is open, the letters that you
   type go to it, also if the page still has the keyboard. A click in the page stops that.
-- **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy** under **Developer** in
-  the panel, to copy what is on the screen as short text. Paste it into any AI chat
+- **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**
+  under **Developer** in the panel, to copy what is on the screen as short text. Paste it into any AI chat
   instead of a screenshot. See [Copy for AI](#copy-for-ai).
 - **Press Option with `>` or `<`** (Alt on Windows and Linux) to play the video on the
   page faster or slower, from 0.25x to 3x. **Option+0** is the normal speed. The

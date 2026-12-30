@@ -261,7 +261,7 @@ const KEYS = {
   screenshot: "Screenshot",
   "search-tabs": "Search tabs",
   "close-duplicates": "Close duplicates",
-  "copy-for-ai": "Copy for AI",
+  "copy-for-ai": "Copy as text",
 };
 const VIDEO_KEYS = {
   faster: "Play faster",
@@ -274,6 +274,7 @@ Promise.all([chrome.commands.getAll(), fixedKeys(), videoKeys()]).then(([command
     const { shortcut } = commands.find((command) => command.name === name) ?? {};
     const key = document.createElement("kbd");
     key.textContent = shortcut || fixed[name] || video[name] || "–";
+    if (name === "copy-for-ai") byId("ai-key").textContent = key.textContent;
     const item = document.createElement("span");
     item.className = "key";
     item.append(key, label);
