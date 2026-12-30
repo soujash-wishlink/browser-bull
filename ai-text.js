@@ -13,7 +13,7 @@ export const formatCopied = (tokens) =>
 
 export class NotReadable extends Error {}
 
-export function formatPage({ title, url, scrolled, selected, screen, click }) {
+export function formatPage({ title, url, scrolled, selected, screen, click, marks = [] }) {
   const address = cleanAddress(url);
   const where = click?.address && click.address !== address ? ` (on ${click.address})` : "";
   const lines = [
@@ -25,6 +25,12 @@ export function formatPage({ title, url, scrolled, selected, screen, click }) {
   if (scrolled !== null) lines.push(`Scrolled: ${scrolled}% of the way down`);
   if (click) lines.push(`Last click: ${click.text}${where}`);
   if (selected) lines.push(`Selected text: "${selected}"`);
+  if (marks.length > 0) {
+    lines.push("", "I marked these parts with numbers:");
+    marks.forEach(({ what, where, note }, index) => {
+      lines.push(`${index + 1}. ${what} (${where})${note ? `. My note: ${note}` : ""}`);
+    });
+  }
   lines.push("", "On screen:", screen || "(no text)");
   return lines.join("\n");
 }

@@ -37,4 +37,6 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
+- **Marker:** `Option+M` puts numbered marks with notes on the page, and copies them as a picture or as text. Built, being tried now.
+- **Tabs in order:** the list of tabs has the order of the browser and a close button. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.

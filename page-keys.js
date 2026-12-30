@@ -1,11 +1,11 @@
-// Runs in every page: Option+C copies the page title as a link, and Option+O opens or closes
-// the tools. Chrome allows an extension only four shortcuts of its own. Option+O is one of
+// Runs in every page: Option+C copies the page title as a link, Option+M starts or closes the
+// marker, and Option+O opens or closes the tools. Chrome allows an extension only four shortcuts of its own. Option+O is one of
 // them, so the page gets it only if Chrome did not set it.
 (() => {
   globalThis.browserBullToolsKey?.stop(); // Left by an older version.
   globalThis.browserBullPageKeys?.stop();
 
-  const KEYS = { KeyC: "copy-title", KeyO: "tools" };
+  const KEYS = { KeyC: "copy-title", KeyM: "marker", KeyO: "tools" };
   const controller = new AbortController();
   const stop = () => controller.abort();
 

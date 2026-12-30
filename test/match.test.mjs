@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { groupByWindow, markMatches, searchTabs, shortAddress, siteName } from "../match.js";
+import { findLast, groupByWindow, markMatches, searchTabs, shortAddress, siteName } from "../match.js";
 
-const tab = (title, url, lastAccessed = 0) => ({ title, url, lastAccessed });
+const tab = (title, url, index = 0, windowId = 1) => ({ title, url, index, windowId });
 const titles = (tabs, query) => searchTabs(tabs, query).map(({ title }) => title);
 const TABS = [
   tab("Inbox (934) - Gmail", "https://mail.google.com/mail/u/0/", 5),
@@ -11,8 +11,10 @@ const TABS = [
   tab("New Tab", "chrome://newtab/", 1),
 ];
 
-test("shows all tabs in the order of last use when nothing is typed", () => {
-  assert.deepEqual(titles(TABS, " ").map((title) => title.slice(0, 3)), ["Fix", "Caf", "Inb", "New"]);
+test("shows all tabs in the order of the browser when nothing is typed", () => {
+  assert.deepEqual(titles(TABS, " ").map((title) => title.slice(0, 3)), ["New", "Inb", "Caf", "Fix"]);
+  const two = [tab("b", "", 1, 2), tab("d", "", 0, 3), tab("a", "", 0, 2)];
+  assert.deepEqual(titles(two, ""), ["a", "b", "d"]);
 });
 
 test("finds a tab by its title or its address", () => {
@@ -52,4 +54,14 @@ test("puts the tabs of this window first", () => {
   assert.deepEqual(show(groupByWindow(list, 5)), ["This window: 2,4", "Other windows: 1,3"]);
   assert.deepEqual(show(groupByWindow(list, 9)), ["Other windows: 1,2,3,4"]);
   assert.deepEqual(groupByWindow([], 5), []);
+});
+
+test("finds the tab that was in front before", () => {
+  const list = [
+    { id: 1, windowId: 5, lastAccessed: 9 }, { id: 2, windowId: 5, lastAccessed: 3 },
+    { id: 3, windowId: 5, lastAccessed: 6 }, { id: 4, windowId: 7, lastAccessed: 8 },
+  ];
+  assert.equal(findLast(list, 5, 1).id, 3);
+  assert.equal(findLast([list[0], list[3]], 5, 1).id, 4);
+  assert.equal(findLast([list[0]], 5, 1), undefined);
 });

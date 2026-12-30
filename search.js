@@ -1,5 +1,5 @@
 import { leave, setUpSide } from "./side-page.js";
-import { groupByWindow, markMatches, searchTabs, siteName } from "./match.js";
+import { findLast, groupByWindow, markMatches, searchTabs, siteName } from "./match.js";
 
 const query = document.getElementById("query");
 const list = document.getElementById("list");
@@ -8,18 +8,17 @@ let found = [];
 let items = []; // The rows of the found tabs.
 let selected = 0;
 
-// All tabs of all windows, without the tab in front: the user is there already.
+// All tabs of all windows, and which one is in front.
 async function readTabs() {
   const [all, current] = await Promise.all([chrome.tabs.query({}), chrome.windows.getCurrent()]);
-  const others = all.filter(({ url }) => url !== location.href);
-  const active = others.filter((tab) => tab.active);
+  const tabs = all.filter(({ url }) => url !== location.href);
+  const active = tabs.filter((tab) => tab.active);
   // The search can have a window of its own. Then the window before it counts.
   const here =
     active.find(({ windowId }) => windowId === current.id) ??
     active.sort((a, b) => b.lastAccessed - a.lastAccessed)[0];
-  const tabs = others.filter(({ id }) => id !== here?.id);
   const windowId = here?.windowId;
-  return { tabs, windowId, hasOthers: tabs.some((tab) => tab.windowId !== windowId) };
+  return { tabs, windowId, frontId: here?.id, hasOthers: tabs.some((tab) => tab.windowId !== windowId) };
 }
 let open = readTabs();
 
@@ -58,7 +57,7 @@ function fill(element, text) {
   }
 }
 
-function createItem(tab, index) {
+function createItem(tab, index, isFront) {
   const item = document.createElement("li");
   item.id = `tab-${index}`;
   item.setAttribute("role", "option");
@@ -72,10 +71,23 @@ function createItem(tab, index) {
   const address = document.createElement("span");
   address.className = "address";
   fill(address, siteName(tab.url));
-  item.append(icon, title, address);
+  const close = document.createElement("span");
+  close.className = "close";
+  close.textContent = "✕";
+  close.title = "Close this tab";
+  close.addEventListener("click", (event) => {
+    event.stopPropagation(); // The row goes to the tab.
+    closeTab(tab, index);
+  });
+  if (isFront) {
+    item.classList.add("front");
+    item.setAttribute("aria-current", "true");
+  }
+  item.append(icon, title, address, close);
   item.title = tab.url;
   item.addEventListener("mousemove", () => index !== selected && select(index));
   item.addEventListener("click", () => jump(tab));
+  item.addEventListener("mousedown", (event) => event.preventDefault()); // The search keeps the keys.
   return item;
 }
 
@@ -97,12 +109,13 @@ function select(index) {
   query.setAttribute("aria-activedescendant", item?.id ?? "");
 }
 
-// Keeps the selected tab, if its id is given and it is still in the list.
-async function render(keptId) {
-  const { tabs, windowId, hasOthers } = await open;
+// Selects the tab with the id, or else the row at the place. Without both, it selects the
+// best fit, or the last used tab, so that Enter alone goes back to it.
+async function render(keptId, place) {
+  const { tabs, windowId, frontId, hasOthers } = await open;
   const groups = groupByWindow(searchTabs(tabs, query.value), windowId);
   found = groups.flatMap((group) => group.tabs);
-  items = found.map(createItem);
+  items = found.map((tab, index) => createItem(tab, index, tab.id === frontId));
   list.replaceChildren(
     ...groups.flatMap((group) => {
       const rows = group.tabs.map((tab) => items[found.indexOf(tab)]);
@@ -111,16 +124,25 @@ async function render(keptId) {
   );
   list.hidden = found.length === 0;
   empty.hidden = found.length > 0;
-  const kept = found.findIndex(({ id }) => id === keptId);
-  select(Math.max(0, kept));
+  const isTyped = query.value.trim() !== "";
+  const id = keptId ?? (place === undefined && !isTyped ? findLast(tabs, windowId, frontId)?.id : undefined);
+  const kept = found.findIndex((tab) => tab.id === id);
+  select(kept >= 0 ? kept : Math.max(0, Math.min(place ?? 0, found.length - 1)));
 }
 
 // The background worker goes to the tab, because this page closes as soon as
 // another tab or window comes to the front.
 function jump(tab) {
   if (!tab) return;
-  chrome.runtime.sendMessage({ jumpTo: { id: tab.id, windowId: tab.windowId } });
+  if (!items[found.indexOf(tab)]?.classList.contains("front")) chrome.runtime.sendMessage({ jumpTo: { id: tab.id, windowId: tab.windowId } });
   leave();
+}
+
+// The next row takes its place, so the pointer can close one after the other.
+async function closeTab({ id }, index) {
+  await chrome.tabs.remove(id).catch(() => {}); // It is closed already.
+  open = readTabs();
+  render(undefined, index);
 }
 
 // The side panel can stay open while the tabs change.
@@ -129,10 +151,10 @@ function refreshSoon() {
   clearTimeout(refresh);
   refresh = setTimeout(() => {
     open = readTabs();
-    render(found[selected]?.id);
+    render(found[selected]?.id, selected);
   }, 150);
 }
-for (const event of ["onActivated", "onCreated", "onRemoved", "onAttached"]) {
+for (const event of ["onActivated", "onCreated", "onRemoved", "onMoved", "onAttached", "onDetached"]) {
   chrome.tabs[event].addListener(refreshSoon);
 }
 chrome.tabs.onUpdated.addListener((id, { title, url }) => {

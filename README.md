@@ -18,14 +18,15 @@ toolbar icon.
   a closed tab again, press Chrome's own key: Cmd+Shift+T (Ctrl+Shift+T).
 - **Press Option+T** (Alt+T on Windows and Linux) to search the open tabs of all
   windows in the side panel. The same key closes it. Esc closes it too, or goes back to
-  the tools if they were open. Type a few letters of the title or the address, choose with the arrow
-  keys, and press Enter to go to the tab. The tabs of this window are
-  at the top, and those of other windows are below, each group with its name. In both,
-  the last used tabs come first until you type. While the search is open, the letters that you
-  type go to it, also if the page still has the keyboard. A click in the page stops that.
+  the tools if they were open. Type a few letters of the title or the address, choose with
+  the arrow keys, and press Enter to go to the tab. Enter alone goes back to the last tab. The
+  tabs are in the order of the browser, with a dot at the one in front, and those of other
+  windows are below. **✕** closes a tab. When you type, the best fit is first.
 - **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**
   in the panel, to copy what is on the screen as short text. Paste it into any AI chat
   instead of a screenshot. See [Copy for AI](#copy-for-ai).
+- **Press Option+M** (Alt+M on Windows and Linux), or click **Marker** in the panel, to put
+  numbered marks on the page. See [Marker](#marker).
 - **Press Option with `>` or `<`** (Alt on Windows and Linux) to play the video on the
   page faster or slower, from 0.25x to 3x. **Option+0** is the normal speed. The
   speed stays for the next videos on the same page. These keys do nothing while you
@@ -173,6 +174,19 @@ copies everything as text, with the time. It has your IP address, so look where 
   address after "?", because that part can be secret.
 - Pages that were open before the extension show less, until you reload them. "At least"
   means that some sizes are not known.
+
+## Marker
+
+The marker shows somebody else what you mean, for example in an AI chat.
+
+- **Click** something to mark it, or **drag** a box around an area. The page does not notice it.
+- Type a short note and press Enter, or press Enter for a mark without a note. Click a note to
+  change it, and a number to remove its mark.
+- **Copy picture** copies what you see, with the marks. On a page without `https`, it saves the
+  picture to Downloads. A full page screenshot has the marks too.
+- **Copy text** copies the screen as text, with a list of the marks: what each one is, where it
+  is in the code, its size and your note.
+- Esc, Option+M or **✕** closes the marker. Nothing is saved, and a reload removes the marks.
 
 ## Page errors
 

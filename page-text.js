@@ -525,13 +525,61 @@
     return null;
   }
 
+  // ---- What the user marked. See marker.js.
+
+  // The visible texts inside of an area, without any text in a field.
+  function textInArea(root, area) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    const parts = [];
+    for (let node = walker.nextNode(); node && parts.length < 60; node = walker.nextNode()) {
+      const element = parentOf(node);
+      if (!node.data.trim() || !element || SKIP.test(tagOf(element)) || !isShown(element)) continue;
+      let isTyped = false;
+      for (let at = element; at && !isTyped; at = parentOf(at)) isTyped = isPrivate(kindOf(at));
+      if (isTyped) continue;
+      range.selectNodeContents(node);
+      const { left, right, top, bottom, width } = range.getBoundingClientRect();
+      const x = (left + right) / 2;
+      const y = (top + bottom) / 2;
+      if (width > 0 && x >= area.left && x <= area.right && y >= area.top && y <= area.bottom) parts.push(node.data);
+    }
+    return tidy(parts.join(" "));
+  }
+
+  // Such as "button#save.primary", so that a developer finds it in the code.
+  function shortSelector(element) {
+    const id = element.id ? `#${element.id}` : "";
+    const classes = [...element.classList].slice(0, 2).map((name) => `.${name}`).join("");
+    return shorten(tagOf(element) + id + classes, 80);
+  }
+
+  function describeMark({ element, area, isElement, note }) {
+    const size = `${Math.round(area.width)} × ${Math.round(area.height)} px`;
+    const control = isElement ? findControl(element) : null;
+    let what;
+    if (control) what = quote(control.kind, nameOf(control.element, control.kind));
+    else {
+      const kind = isElement ? kindOf(element) : null;
+      const words = kind ? nameOf(element, kind) : textInArea(element, area);
+      if (kind) what = quote(kind, words);
+      else what = words ? `${isElement ? "text" : "area with"} "${shorten(words, 200)}"` : "area without text";
+    }
+    return { what, where: `${isElement ? "" : "in "}${shortSelector(element)}, ${size}`, note };
+  }
+
   // clickId says which click is the last one of the tab. It can be on another page.
   function describe(clickId) {
     styles.clear();
+    const marker = globalThis.browserBullMarker;
+    const marked = marker?.list() ?? [];
+    marker?.setHidden(true); // It covers the page.
     try {
       const element = clicked && clicked.id === clickId ? clicked.element.deref() : null;
-      return { scrolled: scrolledPercent(), selected: selectedText(), screen: describeScreen(element) };
+      const marks = marked.map(describeMark);
+      return { scrolled: scrolledPercent(), selected: selectedText(), screen: describeScreen(element), marks };
     } finally {
+      marker?.setHidden(false);
       styles.clear();
     }
   }
@@ -568,7 +616,8 @@
 
   function onClick(event) {
     if (!chrome.runtime?.id) return stop(); // The extension was updated or removed.
-    if (!event.isTrusted) return;
+    // A click on the marker is not a click on the page.
+    if (!event.isTrusted || event.target.hasAttribute?.("data-enhanced-browser-marker")) return;
     styles.clear();
     try {
       const [target] = event.composedPath();

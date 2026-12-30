@@ -66,6 +66,7 @@ setUpAiRow(() => page);
 setUpSpeedTest();
 const errors = setUpErrorsRow();
 const showSpeed = setUpSpeedButtons();
+byId("marker").addEventListener("click", () => chrome.runtime.sendMessage({ marker: page.id }));
 const showInternet = setUpInternetRow(errors.getText);
 const showSite = setUpSiteRow();
 const showSlow = setUpSlowRow();
@@ -221,6 +222,7 @@ const rows = {
 function showPage() {
   for (const [name, show] of Object.entries(rows)) show(states[name] ?? { url: null });
   showTitle();
+  byId("marker").disabled = !isWeb(page);
   showSlow(page);
   errors.show(page);
   showInternet(page);

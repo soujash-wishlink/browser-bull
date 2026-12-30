@@ -31,7 +31,7 @@ function rate(word, title, address) {
 }
 
 // Returns the tabs that have every word, best first. Tabs that fit equally well,
-// and all tabs when nothing is typed, are in the order of last use.
+// and all tabs when nothing is typed, are in the order of the browser.
 export function searchTabs(tabs, query) {
   const words = plain(query).split(/\s+/).filter(Boolean);
   return tabs
@@ -42,8 +42,16 @@ export function searchTabs(tabs, query) {
       return { tab, score: rates.includes(0) ? -1 : rates.reduce((sum, rate) => sum + rate, 0) };
     })
     .filter(({ score }) => score >= 0)
-    .sort((a, b) => b.score - a.score || (b.tab.lastAccessed ?? 0) - (a.tab.lastAccessed ?? 0))
+    .sort((a, b) => b.score - a.score || a.tab.windowId - b.tab.windowId || a.tab.index - b.tab.index)
     .map(({ tab }) => tab);
+}
+
+// The tab that the user had in front before this one, in this window if there is one.
+export function findLast(tabs, windowId, frontId) {
+  const byUse = tabs
+    .filter(({ id }) => id !== frontId)
+    .sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0));
+  return byUse.find((tab) => tab.windowId === windowId) ?? byUse[0];
 }
 
 // Puts the tabs of this window before the others, and keeps the order in both groups.

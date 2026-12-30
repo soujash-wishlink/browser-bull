@@ -12,6 +12,7 @@ export async function fixedKeys() {
   return {
     "copy-for-ai": isMac ? "⌥⇧C" : "Alt+Shift+C",
     "copy-title": isMac ? "⌥C" : "Alt+C",
+    marker: isMac ? "⌥M" : "Alt+M", // It has no command.
     _execute_action: isMac ? "⌥O" : "Alt+O",
   };
 }

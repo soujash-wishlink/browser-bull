@@ -24,6 +24,7 @@ async function render() {
   const rows = commands.map(({ name, description, shortcut }) =>
     createRow(name === "_execute_action" ? "Open or close the tools" : description, shortcut || fixed[name] || ""),
   );
+  rows.push(createRow("Mark parts of the page with numbers", fixed.marker));
   // The shortcuts that have a key come first.
   rows.sort((a, b) => Boolean(b.querySelector("kbd")) - Boolean(a.querySelector("kbd")));
   const { os } = await chrome.runtime.getPlatformInfo();

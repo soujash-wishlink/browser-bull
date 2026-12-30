@@ -35,5 +35,10 @@ li { scroll-margin-top: 34px; }
 .title, .address { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .title { flex: 1; font-size: 14px; }
 .address { flex-shrink: 0; max-width: 32%; color: var(--quiet); font-size: 12px; }
+.front .title { font-weight: 600; }
+li.front { position: relative; }
+.front::before { position: absolute; left: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); content: ""; }
+.close { flex-shrink: 0; width: 24px; height: 24px; margin-right: -4px; border-radius: 50%; color: var(--quiet); font-size: 11px; line-height: 24px; text-align: center; }
+.close:hover { background: var(--fill-hover); color: var(--ink); }
 b { color: var(--accent); font-weight: 700; }
 p { padding: 20px; color: var(--quiet); }
