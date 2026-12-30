@@ -42,4 +42,4 @@ Tried, useful and kept.
 - **Slow APIs:** the API calls of one tab wait 1, 3 or 10 seconds, or fail.
 - **Window and spark icon:** with a black, white and grey look.
 - **Version in the panel:** the last line shows it.
-- **Video section:** Download video and Record video in one line that opens and closes.
+- **Multimedia section:** Download video and Record video in one line that opens and closes.

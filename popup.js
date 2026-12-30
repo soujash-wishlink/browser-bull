@@ -178,7 +178,7 @@ async function showVideoNote() {
   const working = states.find(({ running }) => running);
   const saved = states.find((state) => state.id && state.url === url);
   const isSeen = /^https?:/.test(url) && (await seesVideo(id));
-  let note = isSeen ? "Found on this page" : "";
+  let note = isSeen ? "Video found" : "";
   if (saved) note = "Saved";
   if (working) {
     const { percent, text } = working;
