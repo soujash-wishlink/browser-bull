@@ -47,8 +47,9 @@ li { scroll-margin-top: 34px; }
 .title, .address { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .title { flex: 1; font-size: 14px; }
 .address { flex-shrink: 0; max-width: 32%; color: var(--quiet); font-size: 12px; }
-/* The key that goes to the tab. A tab without one keeps the place free. */
-.key { flex-shrink: 0; min-width: 18px; margin-right: -2px; color: var(--quiet); font-size: 11px; }
+/* The keys that go to the tab. A tab without one keeps the place free. */
+.key { flex-shrink: 0; min-width: 36px; margin-right: -4px; color: var(--quiet); font-size: 11px; line-height: 15px; }
+.key span { display: block; white-space: nowrap; }
 .front .title { font-weight: 600; }
 /* The only filled row is the tab in front, as in the tab bar of a browser. */
 .front { background: var(--fill-hover); }

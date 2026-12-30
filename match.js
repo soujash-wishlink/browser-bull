@@ -77,6 +77,14 @@ export function keyNumber(index, lastIndex) {
   return index === lastIndex ? 9 : null;
 }
 
+// Says if a tab is the "next" or the "previous" one of the tab in front. After the last tab, the
+// browser starts again with the first. With two tabs, the other one is the next.
+export function neighborOf(index, frontIndex, lastIndex) {
+  if (index === frontIndex) return null;
+  if (index === (frontIndex === lastIndex ? 0 : frontIndex + 1)) return "next";
+  return index === (frontIndex === 0 ? lastIndex : frontIndex - 1) ? "previous" : null;
+}
+
 // The place in the browser for a tab that lands above or below another one in the list. The
 // list is turned around, so above in the list is to the right in the browser.
 export function dropIndex(tab, target, isAbove) {

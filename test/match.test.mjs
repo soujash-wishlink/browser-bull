@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dropIndex, findLast, groupByWindow, keyNumber, markMatches, searchTabs, shortAddress, siteName } from "../match.js";
+import { dropIndex, findLast, groupByWindow, keyNumber, markMatches, neighborOf, searchTabs, shortAddress, siteName } from "../match.js";
 
 const tab = (title, url, index = 0, windowId = 1) => ({ title, url, index, windowId });
 const titles = (tabs, query) => searchTabs(tabs, query).map(({ title }) => title);
@@ -82,6 +82,16 @@ test("knows the number key of a tab", () => {
   assert.equal(show(3), "123");
   assert.equal(show(9), "123456789");
   assert.equal(show(11), "12345678--9");
+});
+
+test("knows the next and the previous tab", () => {
+  const show = (front, count) => Array.from({ length: count }, (_, index) => neighborOf(index, front, count - 1)?.[0] ?? "-").join("");
+  assert.equal(show(1, 4), "p-n-");
+  assert.equal(show(3, 4), "n-p-");
+  assert.equal(show(0, 4), "-n-p");
+  assert.equal(show(0, 2), "-n");
+  assert.equal(show(1, 2), "n-");
+  assert.equal(show(0, 1), "-");
 });
 
 test("finds the tab that was in front before", () => {

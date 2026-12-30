@@ -22,17 +22,18 @@ toolbar icon.
   keys, and press Enter to go to the tab. Enter alone goes back to the last tab of the
   window. A click goes to a tab too, and the list stays open for the next one. The newest
   tab, at the right end of the browser, is at the top, and the one in front is highlighted.
-  Tabs of your window show the key of the browser that goes to them, such as ⌘1. **✕**
-  closes a tab. A tab with a video or music also has a button that plays or pauses it, and
-  buttons for the next and the previous video if the site has them, such as YouTube. Drag a
-  tab to change its place, also to another window. Each window has a number, in the order in
-  which you opened them, a **+** for a new tab in the background, and a **✕** that asks
-  before it closes all tabs. The pencil gives a window your own name, which stays after a
-  restart if the browser opens the same tabs again. Click the name of a window to fold it in
-  the list. It stays folded until you open it, and you can drop a tab on it. **+ New
-  window** opens a window that stays behind. From full screen on a Mac, it waits in the
-  Dock, and opens in full screen when you click it in the list. Drop a tab on it to move the
-  tab to a new window. When you type, the best fit is first.
+  Tabs of your window show the key of the browser that goes to them, such as ⌘1, or ⌥⌘→ and
+  ⌥⌘← for the next and the previous tab. **✕** closes a tab. A tab with a video or music
+  also has a button that plays or pauses it, and buttons for the next and the previous video
+  if the site has them, such as YouTube. Drag a tab to change its place, also to another
+  window. Each window has a number, in the order in which you opened them, a **+** for a new
+  tab in the background, and a **✕** that asks before it closes all tabs. The pencil gives a
+  window your own name, which stays after a restart if the browser opens the same tabs
+  again. Click the name of a window to fold it in the list. It stays folded until you open
+  it, and you can drop a tab on it. **+ New window** opens a window that stays behind. From
+  full screen on a Mac, it waits in the Dock, and opens in full screen when you click it in
+  the list. Drop a tab on it to move the tab to a new window. When you type, the best fit is
+  first.
 - **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**
   in the panel, to copy what is on the screen as short text. Paste it into any AI chat
   instead of a screenshot. See [Copy for AI](#copy-for-ai).

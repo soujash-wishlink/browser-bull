@@ -37,4 +37,5 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
+- **Next and previous tab keys:** the tabs beside the one in front show `⌥⌘→` and `⌥⌘←`. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.
