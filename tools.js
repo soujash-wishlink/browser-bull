@@ -1,4 +1,4 @@
-import { aiKey } from "./keys.js";
+import { fixedKeys } from "./keys.js";
 import { hasVideo, videoTitle } from "./page-video.js";
 import { createPeek } from "./peek.js";
 import { createRange } from "./range.js";
@@ -282,17 +282,18 @@ byId("version").textContent = `Version ${chrome.runtime.getManifest().version}`;
 
 // The keys that are set in Chrome now, with short names.
 const KEYS = {
+  _execute_action: "Open tools",
   "copy-title": "Copy title",
   screenshot: "Screenshot",
   "search-tabs": "Search tabs",
   "close-duplicates": "Close duplicates",
   "copy-for-ai": "Copy for AI",
 };
-Promise.all([chrome.commands.getAll(), aiKey()]).then(([commands, fixedKey]) => {
+Promise.all([chrome.commands.getAll(), fixedKeys()]).then(([commands, fixed]) => {
   for (const [name, label] of Object.entries(KEYS)) {
     const { shortcut } = commands.find((command) => command.name === name) ?? {};
     const key = document.createElement("kbd");
-    key.textContent = shortcut || (name === "copy-for-ai" ? fixedKey : "–");
+    key.textContent = shortcut || fixed[name] || "–";
     const item = document.createElement("span");
     item.className = "key";
     item.append(key, label);

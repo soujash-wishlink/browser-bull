@@ -1,4 +1,4 @@
-import { aiKey, splitKeys } from "./keys.js";
+import { fixedKeys, splitKeys } from "./keys.js";
 
 const create = (tag, className, ...children) => {
   const element = document.createElement(tag);
@@ -20,9 +20,9 @@ function createRow(name, shortcut) {
 // Shows the keys that are set in Chrome now. The user can change them, and Chrome
 // leaves a key empty if another extension already uses it.
 async function render() {
-  const [commands, fixedKey] = await Promise.all([chrome.commands.getAll(), aiKey()]);
+  const [commands, fixed] = await Promise.all([chrome.commands.getAll(), fixedKeys()]);
   const rows = commands.map(({ name, description, shortcut }) =>
-    createRow(name === "_execute_action" ? "Open the panel" : description, shortcut || (name === "copy-for-ai" ? fixedKey : "")),
+    createRow(name === "_execute_action" ? "Open or close the tools" : description, shortcut || fixed[name] || ""),
   );
   // The shortcuts that have a key come first.
   rows.sort((a, b) => Boolean(b.querySelector("kbd")) - Boolean(a.querySelector("kbd")));

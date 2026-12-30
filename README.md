@@ -8,6 +8,9 @@ toolbar icon.
 - **Click the icon** to open the tools in Chrome's side panel: a speed test, and a button
   that downloads the video on the page. The panel stays open and follows the tab in
   front. Click the icon again to close it. **Tabs** at the top changes to the tab search.
+- **Press Option+O** (Alt+O on Windows and Linux) on any website to open or close the
+  tools. For a key that also works on Chrome's own pages, such as New Tab, open
+  `chrome://extensions/shortcuts` and set **Activate the extension**.
 - **Press Option+S** (Alt+S on Windows and Linux) to take a screenshot of the
   whole page, not only the visible part. It is saved to Downloads as a PNG.
 - **Press Option+C** (Alt+C on Windows and Linux) to copy the page title as a

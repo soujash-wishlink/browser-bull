@@ -29,6 +29,15 @@ async function connect(view) {
 
 export function setUpSide(view) {
   connect(view);
+  // The key of tools-key.js, while the panel has the keys.
+  addEventListener("keydown", (event) => {
+    const { code, altKey, ctrlKey, metaKey, shiftKey, repeat } = event;
+    if (code !== "KeyO" || !altKey || ctrlKey || metaKey || shiftKey) return;
+    event.preventDefault();
+    if (repeat) return;
+    if (view === "tools") leave();
+    else location.replace(TOOLS);
+  });
   document.getElementById("to-left").addEventListener("click", () => {
     chrome.tabs.create({ url: "chrome://settings/?search=side+panel" });
   });

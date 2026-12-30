@@ -4,8 +4,13 @@ export function splitKeys(shortcut) {
   return shortcut.match(/[⌘⌥⌃⇧]|[^⌘⌥⌃⇧+]+/g) ?? [];
 }
 
-// The key of Copy for AI in page-text.js. It works also without a Chrome shortcut.
-export async function aiKey() {
+// The keys of page-text.js and tools-key.js, by the name of their command. They work also
+// without a Chrome shortcut.
+export async function fixedKeys() {
   const { os } = await chrome.runtime.getPlatformInfo();
-  return os === "mac" ? "⌥⇧C" : "Alt+Shift+C";
+  const isMac = os === "mac";
+  return {
+    "copy-for-ai": isMac ? "⌥⇧C" : "Alt+Shift+C",
+    _execute_action: isMac ? "⌥O" : "Alt+O",
+  };
 }

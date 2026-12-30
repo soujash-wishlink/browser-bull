@@ -39,6 +39,10 @@ chrome.runtime.onMessage.addListener(({ sideOpened }, sender, answer) => {
   if (sideOpened !== undefined) answer(wanted.get(sideOpened) ?? "tools.html");
 });
 
-chrome.action.onClicked.addListener(({ windowId }) => {
+function openTools({ windowId }) {
   openSide(windowId, "tools").catch((error) => console.log("The tools did not open:", error));
+}
+chrome.action.onClicked.addListener(openTools);
+chrome.runtime.onMessage.addListener(({ toolsKey }, { tab }) => {
+  if (toolsKey && tab) openTools(tab); // See tools-key.js.
 });
