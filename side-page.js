@@ -42,10 +42,11 @@ export function setUpSide(view) {
   // The keys of page-keys.js, while the panel has the keyboard.
   addEventListener("keydown", (event) => {
     const { code, altKey, ctrlKey, metaKey, shiftKey, repeat } = event;
-    if (!["KeyC", "KeyM", "KeyO"].includes(code) || !altKey || ctrlKey || metaKey || shiftKey) return;
+    if (!["KeyC", "KeyD", "KeyM", "KeyO"].includes(code) || !altKey || ctrlKey || metaKey || shiftKey) return;
     event.preventDefault();
     if (repeat) return;
     if (code === "KeyC") chrome.runtime.sendMessage({ pageKey: "copy-title" });
+    else if (code === "KeyD") chrome.runtime.sendMessage({ pageKey: "download" });
     else if (code === "KeyM") chrome.runtime.sendMessage({ pageKey: "marker" });
     else if (view === "tools") window.close();
     else location.replace(TOOLS);

@@ -17,9 +17,9 @@ export async function fixedKeys() {
   };
 }
 
-// The keys of video-speed.js and float.js.
+// The keys of video-speed.js and float.js, and the download key of page-keys.js.
 export async function videoKeys() {
   const { os } = await chrome.runtime.getPlatformInfo();
   const alt = (key) => (os === "mac" ? `⌥${key}` : `Alt+${key}`);
-  return { faster: alt(">"), slower: alt("<"), normal: alt("0"), float: alt("P") };
+  return { faster: alt(">"), slower: alt("<"), normal: alt("0"), float: alt("P"), download: alt("D") };
 }

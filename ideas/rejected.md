@@ -15,3 +15,4 @@ Tried or considered, and not kept.
 - **Picture of the video:** a small picture at the top of the panel. Not useful, because the video is already on the page. The title stays.
 - **Bull icon and blue:** the first icon and the second colour. Replaced by a window with a spark, and black, white and grey.
 - **One open section at a time:** opening a section of the panel closed the other one. It looked bad.
+- **Download button in the player:** a round button on the video, with the sizes and the progress. The look was not good. `Option+D` does it instead.

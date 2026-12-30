@@ -45,6 +45,9 @@ toolbar icon.
   page faster or slower, from 0.25x to 3x. **Option+0** is the normal speed. The
   speed stays for the next videos on the same page. These keys do nothing while you
   type, or without a video. The panel has the same as buttons, under **Multimedia**.
+- **Press Option+D** (Alt+D on Windows and Linux) to download the video of the page in the
+  highest quality, without a question. Messages on the page show the start and the end. Press
+  it again to see how far it is. The key does nothing while you type.
 - **Press Option+P** (Alt+P on Windows and Linux) to float the video in a small window that
   stays on top while you use other tabs and apps. Press it again, in any tab, to put the
   video back. If the video is in a frame from another site, click it first. On YouTube, the

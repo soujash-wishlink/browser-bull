@@ -32,12 +32,13 @@ async function render() {
   rows.push(createRow("Open a closed tab again (Chrome's own key)", reopen));
   document.getElementById("list").replaceChildren(...rows);
   // These keys are fixed. See video-speed.js and float.js.
-  const { faster, slower, normal, float } = await videoKeys();
+  const { faster, slower, normal, float, download } = await videoKeys();
   document.getElementById("video-keys").replaceChildren(
     createRow("Play faster, up to 3x", faster),
     createRow("Play slower", slower),
     createRow("Normal speed", normal),
     createRow("Float the video on top, or put it back", float),
+    createRow("Download the video in the highest quality", download),
   );
 }
 

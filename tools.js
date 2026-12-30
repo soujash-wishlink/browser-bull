@@ -278,6 +278,7 @@ const VIDEO_KEYS = {
   slower: "Video slower",
   normal: "Normal speed",
   float: "Float video",
+  download: "Download video",
 };
 Promise.all([chrome.commands.getAll(), fixedKeys(), videoKeys()]).then(([commands, fixed, video]) => {
   const keyOf = (name) =>

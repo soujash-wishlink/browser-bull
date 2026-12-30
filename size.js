@@ -20,6 +20,12 @@ export function findBest(choices) {
   return choices.findIndex(({ side, sound, speed }) => speed || (!sound && side <= 1080));
 }
 
+// The largest picture, or the sound if there is no picture. Returns its place in the list.
+export function findHighest(choices) {
+  const rank = ({ side, sound }) => (sound ? -1 : (side ?? 0));
+  return choices.reduce((best, choice, i) => (rank(choice) > rank(choices[best]) ? i : best), 0);
+}
+
 export function formatKind({ side, sound, speed }) {
   if (speed) return `${speed}x`;
   if (sound) return "Sound";
