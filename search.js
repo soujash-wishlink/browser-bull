@@ -1,13 +1,17 @@
-import { leave, setUpSide } from "./side-page.js";
+import { leave, setUpSide, VISIT } from "./side-page.js";
 import { setUpDrag } from "./search-drag.js";
 import { dropIndex, findLast, groupByWindow, markMatches, searchTabs, siteName } from "./match.js";
 
 const query = document.getElementById("query");
 const list = document.getElementById("list");
+const newWindow = document.getElementById("new-window");
 const empty = document.getElementById("empty");
 let found = [];
 let items = []; // The rows of the found tabs.
 let selected = 0;
+const folds = new Map(); // Window id to true or false, if the user folded or opened it.
+let own = null; // The window of this page.
+chrome.windows.getCurrent().then((current) => (own = current));
 
 // All tabs of all windows, and which one is in front.
 async function readTabs() {
@@ -103,16 +107,44 @@ function askToClose(windowId) {
   render(found[selected]?.id, selected);
 }
 
-function createHeading({ id, name, isHere, count }) {
+const isTyped = () => query.value.trim() !== "";
+// Only this window is open at first. A search shows what it found in all of them.
+const isFolded = ({ id, isHere }) => !isTyped() && (folds.get(id) ?? !isHere);
+
+// Rows slide open or closed.
+const SLIDE = { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 160, easing: "ease" };
+function slide(windowId, direction) {
+  const shown = { height: "44px", opacity: 1, overflow: "hidden" };
+  const rows = items.filter((_, index) => found[index].windowId === windowId);
+  return Promise.all(rows.map((row) => row.animate([shown, { ...shown, height: "0", opacity: 0 }], { ...SLIDE, direction, fill: "forwards" }).finished));
+}
+
+async function toggle(group) {
+  if (isTyped()) return;
+  const willFold = !isFolded(group);
+  if (willFold) await slide(group.id, "normal");
+  folds.set(group.id, willFold);
+  await render(found[selected]?.id, selected);
+  if (!willFold) await slide(group.id, "reverse");
+}
+
+function createHeading(group) {
+  const { id, name, isHere, count, front } = group;
   const heading = document.createElement("li");
   heading.className = "heading";
+  heading.classList.toggle("folded", isFolded(group));
+  heading.dataset.windowId = id;
   heading.setAttribute("role", "presentation");
+  heading.addEventListener("click", (event) => {
+    if (!event.target.closest(".close")) toggle(group);
+  });
   const label = document.createElement("strong");
   label.textContent = name;
   const tabs = `${count} ${count === 1 ? "tab" : "tabs"}`;
   const detail = document.createElement("span");
   detail.className = "detail";
-  detail.textContent = isHere ? `${tabs}, this window` : tabs;
+  // The title of its front tab helps to know a folded window.
+  detail.textContent = [tabs, isHere ? "this window" : isFolded(group) && front].filter(Boolean).join(" · ");
   const close = document.createElement("span");
   const isAsked = asked === id;
   close.className = isAsked ? "close sure" : "close";
@@ -142,6 +174,10 @@ function select(index) {
 async function render(keptId, place) {
   const { tabs, windowId, frontId, hasOthers } = await open;
   const groups = groupByWindow(searchTabs(tabs, query.value), tabs, windowId);
+  for (const group of groups) {
+    group.front = tabs.find((tab) => tab.active && tab.windowId === group.id)?.title;
+    if (hasOthers && isFolded(group)) group.tabs = [];
+  }
   found = groups.flatMap((group) => group.tabs);
   items = found.map((tab, index) => createItem(tab, index, tab.id === frontId));
   list.replaceChildren(
@@ -150,10 +186,9 @@ async function render(keptId, place) {
       return hasOthers ? [createHeading(group), ...rows] : rows;
     }),
   );
-  list.hidden = found.length === 0;
-  empty.hidden = found.length > 0;
-  const isTyped = query.value.trim() !== "";
-  const id = keptId ?? (place === undefined && !isTyped ? findLast(tabs, windowId, frontId)?.id : undefined);
+  list.hidden = groups.length === 0;
+  empty.hidden = groups.length > 0;
+  const id = keptId ?? (place === undefined && !isTyped() ? findLast(tabs, windowId, frontId)?.id : undefined);
   const kept = found.findIndex((tab) => tab.id === id);
   select(kept >= 0 ? kept : Math.max(0, Math.min(place ?? 0, found.length - 1)));
 }
@@ -170,13 +205,23 @@ function jump(tab) {
   leave();
 }
 
-// A click goes to the tab, and the list stays for the next one. A search with a window of
-// its own closes, because that window would stay behind the tab.
-async function visit(tab, index) {
+// Opens the list in another window. Chrome allows this only soon after a click.
+function showTabsIn(windowId) {
+  chrome.runtime.sendMessage({ showTabsIn: windowId });
+  chrome.sidePanel.open({ windowId }).catch((error) => console.log("The list did not open there:", error));
+}
+
+// A click goes to the tab, and the list stays for the next one. It also opens in the window
+// of the tab. A search with a window of its own closes, because it would stay behind the tab.
+function visit(tab, index) {
+  if (own?.type !== "normal") return jump(tab);
   select(index);
-  const { type } = await chrome.windows.getCurrent();
-  if (type === "normal") goTo(tab);
-  else jump(tab);
+  if (tab.windowId !== own.id) {
+    showTabsIn(tab.windowId);
+    folds.clear();
+    refreshSoon();
+  }
+  goTo(tab);
 }
 
 // The next row takes its place, so the pointer can close one after the other.
@@ -189,18 +234,42 @@ async function closeTab({ id }, index) {
 // While the user types, the list is not in the order of the browser.
 const drag = setUpDrag(list, {
   getRows: () => items,
-  canDrag: () => query.value.trim() === "",
-  drop: (from, to, isAbove) => moveTab(found[from], found[to], isAbove),
+  canDrag: () => !isTyped(),
+  drop(row, above, below) {
+    const tabOf = (part) => found[items.indexOf(part)];
+    const tab = tabOf(row);
+    if (tabOf(below)) return moveTab(tab, tabOf(below).windowId, dropIndex(tab, tabOf(below), true));
+    if (tabOf(above)) return moveTab(tab, tabOf(above).windowId, dropIndex(tab, tabOf(above), false));
+    return moveTab(tab, Number(above.dataset.windowId), -1); // Below a folded window: its newest tab.
+  },
+  zone: newWindow,
+  leave: (row) => moveToNewWindow(found[items.indexOf(row)]),
   end: refresh,
 });
 
-async function moveTab(tab, target, isAbove) {
-  const place = { windowId: target.windowId, index: dropIndex(tab, target, isAbove) };
+// The new window stays behind, so that the user can move more tabs.
+async function moveToNewWindow({ id, windowId, incognito }) {
+  const { tabs } = await open;
+  if (tabs.filter((tab) => tab.windowId === windowId).length === 1) return; // It has its own window.
+  try {
+    await chrome.windows.create({ tabId: id, incognito, focused: false });
+  } catch (error) {
+    console.log("The browser did not move the tab:", error);
+  }
+}
+
+newWindow.addEventListener("click", async () => {
+  const { id } = await chrome.windows.create({ incognito: own?.incognito ?? false });
+  if (own?.type === "normal") showTabsIn(id);
+  else window.close();
+});
+
+async function moveTab(tab, windowId, index) {
   const isFront = items[found.indexOf(tab)].classList.contains("front");
   try {
-    await chrome.tabs.move(tab.id, place);
+    await chrome.tabs.move(tab.id, { windowId, index });
     // The front tab stays in front when it goes to another window.
-    if (isFront && tab.windowId !== target.windowId) await chrome.tabs.update(tab.id, { active: true });
+    if (isFront && tab.windowId !== windowId) await chrome.tabs.update(tab.id, { active: true });
   } catch (error) {
     console.log("The browser did not move the tab:", error); // Such as to a private window.
   }
@@ -259,9 +328,12 @@ async function takeKeys() {
 }
 
 render();
-// Chrome gives the keys to the side panel only if the page asks for them.
-window.focus();
-query.focus();
-if (!document.hasFocus()) takeKeys().catch(() => {}); // Chrome blocks its own pages.
+// After a click on a tab of another window, the keys are for that tab.
+if (location.hash !== VISIT) {
+  // Chrome gives the keys to the side panel only if the page asks for them.
+  window.focus();
+  query.focus();
+  if (!document.hasFocus()) takeKeys().catch(() => {}); // Chrome blocks its own pages.
+}
 
 setUpSide("search");

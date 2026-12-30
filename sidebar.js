@@ -4,9 +4,13 @@ const WAIT_MS = 3000;
 const shown = new Map(); // Window id to { view, port, hasKeys } of its open side panel.
 const wanted = new Map(); // Window id to the page that its side panel must open.
 
-function openAt(windowId, page) {
+function want(windowId, page) {
   wanted.set(windowId, page);
   setTimeout(() => wanted.delete(windowId), WAIT_MS);
+}
+
+function openAt(windowId, page) {
+  want(windowId, page);
   return chrome.sidePanel.open({ windowId });
 }
 
@@ -39,6 +43,14 @@ chrome.runtime.onConnect.addListener((port) => {
 
 chrome.runtime.onMessage.addListener(({ sideOpened }, sender, answer) => {
   if (sideOpened !== undefined) answer(wanted.get(sideOpened) ?? "tools.html");
+});
+
+// The tab search shows a tab of another window, and that window gets the list too.
+chrome.runtime.onMessage.addListener(({ showTabsIn: windowId }) => {
+  if (windowId === undefined) return;
+  const now = shown.get(windowId);
+  if (now?.view === "tools") now.port.postMessage("visit");
+  else if (!now) want(windowId, "search.html#visit");
 });
 
 function openTools(tab) {

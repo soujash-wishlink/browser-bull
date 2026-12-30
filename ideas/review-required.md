@@ -37,4 +37,6 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
+- **Fold the other windows:** Window 1, 2, 3 stay in the same order, only the one you are in is open, and the list opens in the window you go to. Built, being tried now.
+- **New window:** a button below the list of tabs opens a window, and takes a dropped tab. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.

@@ -48,11 +48,11 @@ test("marks the letters that were found", () => {
   assert.equal(show("Docs", ""), "Docs");
 });
 
-test("numbers the windows and puts this one first", () => {
+test("numbers the windows in a fixed order", () => {
   const all = [{ id: 1, windowId: 7 }, { id: 2, windowId: 5 }, { id: 3, windowId: 7 }, { id: 4, windowId: 12 }];
   const show = (found, here) =>
     groupByWindow(found, all, here).map(({ name, isHere, count, tabs }) => `${name}${isHere ? "*" : ""} ${count}: ${tabs.map(({ id }) => id)}`);
-  assert.deepEqual(show(all, 7), ["Window 2* 2: 1,3", "Window 1 1: 2", "Window 3 1: 4"]);
+  assert.deepEqual(show(all, 7), ["Window 1 1: 2", "Window 2* 2: 1,3", "Window 3 1: 4"]);
   assert.deepEqual(show([all[3], all[2]], 5), ["Window 2 2: 3", "Window 3 1: 4"]);
   assert.deepEqual(groupByWindow([], [], 5), []);
 });
@@ -80,6 +80,6 @@ test("finds the tab that was in front before", () => {
     { id: 3, windowId: 5, lastAccessed: 6 }, { id: 4, windowId: 7, lastAccessed: 8 },
   ];
   assert.equal(findLast(list, 5, 1).id, 3);
-  assert.equal(findLast([list[0], list[3]], 5, 1).id, 4);
+  assert.equal(findLast([list[0], list[3]], 5, 1), undefined);
   assert.equal(findLast([list[0]], 5, 1), undefined);
 });

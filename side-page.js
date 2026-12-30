@@ -2,6 +2,7 @@
 const TOOLS = "tools.html";
 const SEARCH = "search.html";
 const FROM_TOOLS = "#tools"; // The search goes back to the tools after it.
+export const VISIT = "#visit"; // The user came here with a click on a tab of this window.
 const KEEP = "keepSidePanelSide";
 const AWAKE_MS = 20000; // Chrome stops the worker after 30 seconds.
 
@@ -25,6 +26,7 @@ async function connect(view) {
   port.onMessage.addListener((order) => {
     if (order === "tools") location.replace(TOOLS);
     else if (order === "search") location.replace(SEARCH + FROM_TOOLS);
+    else if (order === "visit") location.replace(SEARCH + VISIT);
     else window.close();
   });
   port.onDisconnect.addListener(() => {

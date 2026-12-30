@@ -47,17 +47,16 @@ export function searchTabs(tabs, query) {
     .map(({ tab }) => tab);
 }
 
-// The tab that the user had in front before this one, in this window if there is one.
+// The tab of this window that the user had in front before this one.
 export function findLast(tabs, windowId, frontId) {
-  const byUse = tabs
-    .filter(({ id }) => id !== frontId)
-    .sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0));
-  return byUse.find((tab) => tab.windowId === windowId) ?? byUse[0];
+  return tabs
+    .filter((tab) => tab.windowId === windowId && tab.id !== frontId)
+    .sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0))[0];
 }
 
-// Puts the found tabs in one group for each window, this window first. The browser gives no
-// numbers, so the windows count from 1 in the order in which they were opened. The number of
-// a window comes from all tabs, so that it stays the same while the user types.
+// Puts the found tabs in one group for each window. The browser gives no numbers, so the
+// windows count from 1 in the order in which they were opened. The number of a window comes
+// from all tabs, so that it stays the same while the user types.
 export function groupByWindow(found, all, hereId) {
   const ids = [...new Set(all.map(({ windowId }) => windowId))].sort((a, b) => a - b);
   return ids
@@ -68,8 +67,7 @@ export function groupByWindow(found, all, hereId) {
       count: all.filter(({ windowId }) => windowId === id).length,
       tabs: found.filter(({ windowId }) => windowId === id),
     }))
-    .filter(({ tabs }) => tabs.length > 0)
-    .sort((a, b) => b.isHere - a.isHere);
+    .filter(({ tabs }) => tabs.length > 0);
 }
 
 // The place in the browser for a tab that lands above or below another one in the list. The

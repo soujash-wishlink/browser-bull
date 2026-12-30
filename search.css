@@ -25,8 +25,10 @@ li { position: relative; display: flex; align-items: center; gap: 12px; height: 
   background: var(--ground);
   color: var(--quiet);
   font-size: 12px;
-  cursor: default;
 }
+.heading::before { width: 10px; content: "›"; font-size: 16px; line-height: 12px; text-align: center; transform: rotate(90deg); }
+.folded::before { transform: none; }
+.heading:hover::before { color: var(--ink); }
 li + .heading { margin-top: 6px; border-top: 1px solid var(--line); }
 /* The row under the pointer, which Enter opens. */
 li[aria-selected="true"] { box-shadow: inset 0 0 0 1px var(--line); }
@@ -44,7 +46,7 @@ li { scroll-margin-top: 34px; }
 .close:hover { background: var(--fill-hover); color: var(--ink); }
 .front .close:hover { background: var(--ground); }
 .heading strong { color: var(--ink); font-weight: 600; }
-.detail { flex: 1; }
+.detail { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sure { width: auto; padding: 0 10px; border-radius: 12px; background: var(--fill); color: var(--wrong); font-weight: 600; }
 .dragging, .dragging li { cursor: grabbing; }
 .dragging { user-select: none; }
@@ -52,7 +54,12 @@ li { scroll-margin-top: 34px; }
 .dragged, .dragged[aria-selected="true"] { z-index: 2; background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgb(0 0 0 / 0.18); }
 .dragged.front { background: var(--fill-hover); }
 @media (prefers-reduced-motion: reduce) {
-  .dragging li:not(.dragged), .settling { transition: none; }
+  .dragging li:not(.dragged), .settling, .dragged.leaving { transition: none; }
 }
+#new-window { flex-shrink: 0; margin: 8px 16px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: none; font-size: 13px; font-weight: 500; }
+#new-window:hover { background: var(--fill); }
+#new-window.ready { border: 1px dashed var(--quiet); }
+#new-window.over { border: 1px solid var(--accent); background: var(--fill-hover); }
+.dragged.leaving { box-shadow: none; opacity: 0.4; transition: transform 160ms ease; }
 b { color: var(--accent); font-weight: 700; }
 p { padding: 20px; color: var(--quiet); }

@@ -8,9 +8,10 @@ const SETTLE_MS = 160; // As long as the transition in search.css.
 const shift = (element, y) => (element.style.transform = y ? `translateY(${y}px)` : "");
 
 // getRows gives the rows that can move, and canDrag says if they can move now. After a drag,
-// drop(from, to, isAbove) gets the places of two rows, and then end() must draw the list
-// again. isBusy is true from the press to the end, so that nothing else changes the list.
-export function setUpDrag(list, { getRows, canDrag, drop, end }) {
+// drop(row, above, below) gets the parts of the list around its new place, and then end()
+// must draw the list again. The zone is a place below the list, and leave(row) gets a row
+// that lands there. isBusy is true from the press to the end, so that nothing else changes the list.
+export function setUpDrag(list, { getRows, canDrag, drop, zone, leave, end }) {
   let drag = null;
 
   // Finds the places where the row can land: before each of the other parts of the list, or
@@ -35,6 +36,7 @@ export function setUpDrag(list, { getRows, canDrag, drop, end }) {
     list.setPointerCapture(pointerId); // The row does not get a click after this.
     row.classList.add("dragged");
     list.classList.add("dragging");
+    zone.classList.add("ready");
     requestAnimationFrame(scroll);
   }
 
@@ -47,6 +49,13 @@ export function setUpDrag(list, { getRows, canDrag, drop, end }) {
     for (let i = first; i < places.length; i++) {
       if (Math.abs(places[i] - now) < Math.abs(places[place] - now)) place = i;
     }
+    drag.isOut = drag.y >= zone.getBoundingClientRect().top;
+    row.classList.toggle("leaving", drag.isOut);
+    zone.classList.toggle("over", drag.isOut);
+    if (drag.isOut) {
+      place = from; // The row waits in its old place.
+      shift(row, 0);
+    }
     drag.place = place;
     others.forEach((part, i) => {
       if (i >= from && i < place) shift(part, -height);
@@ -57,7 +66,7 @@ export function setUpDrag(list, { getRows, canDrag, drop, end }) {
   function scroll() {
     if (!drag?.isMoving) return;
     const { top, bottom } = list.getBoundingClientRect();
-    const step = drag.y < top + EDGE_PX ? -SCROLL_PX : drag.y > bottom - EDGE_PX ? SCROLL_PX : 0;
+    const step = drag.y < top + EDGE_PX ? -SCROLL_PX : drag.y > bottom - EDGE_PX && !drag.isOut ? SCROLL_PX : 0;
     if (step) {
       list.scrollTop += step;
       show();
@@ -72,18 +81,18 @@ export function setUpDrag(list, { getRows, canDrag, drop, end }) {
       return;
     }
     const { row, others, places, top, from } = drag;
+    const isLeaving = isDrop && drag.isOut;
     const place = isDrop ? drag.place : from;
     drag.isMoving = false;
     drag.isEnding = true;
+    zone.classList.remove("ready", "over");
     row.classList.add("settling");
-    shift(row, places[place] - top);
+    if (!isLeaving) row.classList.remove("leaving");
+    if (!isLeaving) shift(row, places[place] - top);
     if (!isDrop) for (const part of others) shift(part, 0);
-    const rows = getRows();
-    const below = rows.indexOf(others[place]);
-    const above = rows.indexOf(others[place - 1]);
     const settled = new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
-    if (place !== from && below >= 0) await drop(rows.indexOf(row), below, true);
-    else if (place !== from && above >= 0) await drop(rows.indexOf(row), above, false);
+    if (isLeaving) await leave(row);
+    else if (place !== from) await drop(row, others[place - 1], others[place]);
     await settled;
     await end();
     list.classList.remove("dragging");
