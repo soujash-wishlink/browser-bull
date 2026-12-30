@@ -7,6 +7,7 @@ import { findBest, formatKind, formatSize } from "./size.js";
 import { setUpAiRow } from "./tools-ai.js";
 import { setUpInternetRow } from "./tools-internet.js";
 import { setUpScreenshotButton } from "./tools-screenshot.js";
+import { setUpSiteRow } from "./tools-site.js";
 import { setUpSlowRow } from "./tools-slow.js";
 import { setUpSpeedTest } from "./tools-speedtest.js";
 import { formatLeft } from "./time-left.js";
@@ -62,6 +63,7 @@ const canPeek = () => working.size === 0;
 setUpAiRow(() => page);
 setUpSpeedTest();
 const showInternet = setUpInternetRow();
+const showSite = setUpSiteRow();
 const showSlow = setUpSlowRow();
 const showScreenshot = setUpScreenshotButton(() => page);
 
@@ -216,6 +218,7 @@ function showPage() {
   showTitle();
   showSlow(page);
   showInternet(page);
+  showSite(page);
   showScreenshot();
 }
 showPage();

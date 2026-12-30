@@ -174,6 +174,22 @@ copies everything as text, with the time. It has your IP address, so look where 
 - Pages that were open before the extension show less, until you reload them. "At least"
   means that some sizes are not known.
 
+## Shared data
+
+Click **Show** in the **Shared data** row, under **Security**, to see what the site in front
+gets from your browser:
+
+- **Other sites that get data:** the page contacts them too, and they see at least your IP
+  address and browser. Known trackers come first. The list of trackers in `sites.js` is short,
+  so a site without a mark can still be one.
+- **Permissions:** what you allowed, what you blocked, and what the site must ask for.
+- **Saved on your computer:** the number, the size and the names of its cookies, and the size
+  of its other storage. The values of cookies are never shown, because they can be a login.
+- **Can read without asking:** such as your languages, time zone, screen and graphics chip.
+
+It uses no internet, and it stays on your computer. It can't show what the site does with the
+data on its server, and it does not look at what you type.
+
 ## Slow APIs
 
 To see how a page behaves with a slow server, click **Set** in the
@@ -273,6 +289,8 @@ The number is the average of the last 3 seconds, and it updates every second.
   checks in each page if you typed something, and keeps only yes or no. It does
   not send page content anywhere.
 - **Modify data you copy and paste:** to copy the title as a link, and the page as text.
+- **Cookies:** to count the cookies of a site for Shared data. It uses only their names, sizes and
+  end dates.
 - **Manage your downloads:** to see the progress of file downloads, and to
   save screenshots.
 - **Communicate with cooperating native applications:** to start the helper when

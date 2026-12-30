@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Enhanced Browser",
-  "version": "0.61.0",
+  "version": "0.62.0",
   "description": "Internet speed on the icon, video downloads, recording, speed keys and floating video, page screenshots, page text for AI chats, tab search and duplicate tab cleanup.",
   "minimum_chrome_version": "127",
   "icons": {
@@ -12,6 +12,7 @@
   },
   "permissions": [
     "clipboardWrite",
+    "cookies",
     "downloads",
     "favicon",
     "nativeMessaging",

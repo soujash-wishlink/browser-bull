@@ -145,6 +145,45 @@
       </section>
     </section>
 
+    <section class="group" aria-label="Security">
+      <p class="label">Security</p>
+      <section>
+        <div class="row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2.2 2.2L15 10"/></svg>
+          <div class="text">
+            <h2>Shared data</h2>
+            <p>What this site gets</p>
+          </div>
+          <button id="site" type="button">Show</button>
+        </div>
+        <div id="site-details" hidden>
+          <div class="card">
+            <header><h3 id="site-name"></h3><span id="site-state"></span></header>
+            <div id="site-numbers" class="numbers"></div>
+            <div id="site-others" hidden>
+              <h4></h4>
+              <dl></dl>
+            </div>
+            <div id="site-allowed" hidden>
+              <h4></h4>
+              <dl></dl>
+            </div>
+            <div id="site-saved" hidden>
+              <h4></h4>
+              <dl></dl>
+            </div>
+            <div id="site-readable" hidden>
+              <h4></h4>
+              <dl></dl>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="site-copy" type="button">Copy all</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
     <section class="group" aria-label="Shortcuts">
       <div class="head">
         <p class="label">Shortcuts</p>

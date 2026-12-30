@@ -88,7 +88,7 @@ export async function describeConnection(add) {
 }
 
 // For example "Chrome 150.0.7000.10, macOS 26.1".
-async function describeBrowser() {
+export async function describeBrowser() {
   const { fullVersionList, platform, platformVersion } = await navigator.userAgentData.getHighEntropyValues([
     "fullVersionList",
     "platformVersion",
@@ -229,7 +229,7 @@ export function formatPage(times, log, host) {
       ["Largest content", ms(times.largest)],
       ["Redirects", times.redirect > 0 ? formatMs(times.redirect) : null],
       ["Requests", `${times.requests}${times.isFull ? " or more" : ""}${cached}`],
-      ["Failed", formatFailed(log)],
+      ["Failed", formatFailed(log), Boolean(log?.failed)],
       ["Size", formatSize(times, log)],
       ["Slowest file", times.slowFile && `${formatMs(times.slowFile.time)}, ${fileName(times.slowFile.url)}`],
       ["Page from", from],

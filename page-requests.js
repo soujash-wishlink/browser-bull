@@ -1,7 +1,10 @@
-// Counts the requests of each page for the Internet row, and remembers the ones that
-// failed. Only the browser knows why a request failed. It stays in the memory of Chrome.
+// Counts the requests of each page for the Internet and the Shared data rows, and remembers
+// the ones that failed. Only the browser knows why a request failed. It stays in the memory of Chrome.
+import { siteOf, trackerName } from "./sites.js";
+
 const PAGES = { urls: ["http://*/*", "https://*/*"] };
 const MOST = 20; // Failed requests that stay in the list.
+const MOST_SITES = 200;
 const SAVE_MS = 400;
 const NEW_MS = 500; // A page that starts this much later is another page.
 const keyOf = (tabId) => `pageRequests:${tabId}`;
@@ -18,12 +21,15 @@ const ready = chrome.storage.session.get(null).then((items) => {
 });
 
 // Without the start of the page, the numbers are not complete.
-function open(tabId, start, isWhole) {
-  const log = { start, isWhole, main: null, bytes: 0, unsized: 0, failed: 0, failures: [] };
+function open(tabId, start, url) {
+  const isWhole = Boolean(url);
+  const site = isWhole ? siteOf(new URL(url).hostname) : null;
+  // Not ready means that the old page is still there, until the server answers.
+  const log = { start, isWhole, site, isReady: false, main: null, bytes: 0, unsized: 0, failed: 0, failures: [], sites: {} };
   logs.set(tabId, log);
   return log;
 }
-const logOf = (tabId) => logs.get(tabId) ?? open(tabId, 0, false);
+const logOf = (tabId) => logs.get(tabId) ?? open(tabId, 0, null);
 
 function save(tabId) {
   if (timers.has(tabId)) return;
@@ -45,6 +51,15 @@ function fail({ tabId, url, method, timeStamp, initiator }, reason) {
   if (list.length > MOST) list.shift();
 }
 
+// The site that gets a request.
+function countSite(log, url) {
+  const site = siteOf(new URL(url).hostname);
+  if (!log.sites[site] && Object.keys(log.sites).length >= MOST_SITES) return;
+  const entry = (log.sites[site] ??= { count: 0, tracker: null });
+  entry.count++;
+  entry.tracker ??= trackerName(url);
+}
+
 function readHeaders(headers = []) {
   const found = Object.fromEntries(headers.map(({ name, value }) => [name.toLowerCase(), value]));
   const first = (...names) => names.map((name) => found[name]).find(Boolean) ?? null;
@@ -56,13 +71,28 @@ function readHeaders(headers = []) {
   };
 }
 
-const isShown = ({ documentLifecycle }) => documentLifecycle !== "prerender";
+const isShown = ({ documentLifecycle }) => !["prerender", "pending_deletion"].includes(documentLifecycle);
+
+// The page that the user leaves can still send requests. They are not of the new page.
+function isOfPage({ tabId, type, frameId, initiator }) {
+  const log = logs.get(tabId);
+  if (!log?.isWhole || type === "main_frame") return true;
+  if (!log.isReady) return false;
+  if (frameId !== 0 || !/^https?:/.test(initiator ?? "")) return true;
+  return siteOf(new URL(initiator).hostname) === log.site;
+}
+
 const on = (event, handle, ...options) =>
   event.addListener((details) => void ready.then(() => isShown(details) && handle(details)), ...options);
 
 on(
   chrome.webRequest.onBeforeRequest,
-  ({ tabId, timeStamp }) => tabId >= 0 && open(tabId, timeStamp, true),
+  ({ tabId, timeStamp, url }) => tabId >= 0 && open(tabId, timeStamp, url),
+  { ...PAGES, types: ["main_frame"] },
+);
+on(
+  chrome.webRequest.onResponseStarted,
+  ({ tabId }) => tabId >= 0 && (logOf(tabId).isReady = true),
   { ...PAGES, types: ["main_frame"] },
 );
 
@@ -70,9 +100,11 @@ on(
   chrome.webRequest.onCompleted,
   (details) => {
     const { tabId, type, ip, statusCode, fromCache, method } = details;
+    if (!isOfPage(details)) return;
     if (statusCode >= 400) fail(details, String(statusCode));
     if (tabId < 0) return;
     const log = logOf(tabId);
+    countSite(log, details.url);
     const { size, ...headers } = readHeaders(details.responseHeaders);
     if (type === "main_frame") log.main = { ip, status: statusCode, ...headers };
     if (!fromCache && method !== "HEAD" && ![204, 304].includes(statusCode)) {
@@ -89,7 +121,7 @@ on(
   chrome.webRequest.onErrorOccurred,
   (details) => {
     // The page or the user stopped it, for example by going to another page.
-    if (details.error === "net::ERR_ABORTED") return;
+    if (details.error === "net::ERR_ABORTED" || !isOfPage(details)) return;
     fail(details, details.error);
     if (details.tabId >= 0) save(details.tabId);
   },
@@ -97,11 +129,11 @@ on(
 );
 
 // A service worker or the memory of the browser can give the page without a request.
-chrome.runtime.onMessage.addListener(({ pageStart, pageRequests, origin }, { tab, frameId }, answer) => {
+chrome.runtime.onMessage.addListener(({ pageStart, pageRequests, origin }, { tab, frameId, url }, answer) => {
   if (pageStart !== undefined && tab && frameId === 0) {
     ready.then(() => {
       const log = logs.get(tab.id);
-      if (!log || log.start < pageStart - NEW_MS) open(tab.id, pageStart, true);
+      if (!log || log.start < pageStart - NEW_MS) open(tab.id, pageStart, url).isReady = true;
       save(tab.id);
     });
   }
