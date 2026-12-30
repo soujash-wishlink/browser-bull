@@ -69,7 +69,7 @@ function drawMedia(box, tabId) {
   box.hidden = !video;
   previous.hidden = next.hidden = !video?.hasNext;
   play.classList.toggle("playing", Boolean(video?.isPlaying));
-  play.title = video?.isPlaying ? "Pause the video" : "Play the video";
+  play.title = video?.isPlaying ? "Pause" : "Play";
 }
 watchVideos((tabId) => {
   const item = items[found.findIndex(({ id }) => id === tabId)];
@@ -86,9 +86,9 @@ function createMedia(tabId) {
     button.addEventListener("click", () => orderVideo(tabId, getOrder()));
     box.append(button);
   };
-  add("previous", "Previous video", () => "previous");
+  add("previous", "Previous", () => "previous");
   add("play", "", () => (videoOf(tabId)?.isPlaying ? "pause" : "play"));
-  add("next", "Next video", () => "next");
+  add("next", "Next", () => "next");
   box.addEventListener("click", (event) => event.stopPropagation()); // The row goes to the tab.
   drawMedia(box, tabId);
   return box;
@@ -254,7 +254,7 @@ async function render(keptId, place) {
 
 // The background worker goes to the tab, because this page can close before it is done.
 function goTo(tab) {
-  if (!items[found.indexOf(tab)]?.classList.contains("front")) chrome.runtime.sendMessage({ jumpTo: { id: tab.id, windowId: tab.windowId } });
+  if (!items[found.indexOf(tab)]?.classList.contains("front")) chrome.runtime.sendMessage({ jumpTo: { id: tab.id, windowId: tab.windowId, fromId: own?.id } });
 }
 
 // Enter goes to the tab and ends the search.
@@ -309,7 +309,8 @@ const drag = setUpDrag(list, {
 // also without the focus, so there it starts minimized. tab-search.js opens it again.
 async function createBehind(options) {
   const { os } = await chrome.runtime.getPlatformInfo();
-  await chrome.windows.create({ ...options, ...(os === "mac" ? { state: "minimized" } : { focused: false }) });
+  const { id } = await chrome.windows.create({ ...options, ...(os === "mac" ? { state: "minimized" } : { focused: false }) });
+  chrome.storage.session.set({ [`behind-${id}`]: true });
 }
 
 async function moveToNewWindow({ id, windowId, incognito }) {

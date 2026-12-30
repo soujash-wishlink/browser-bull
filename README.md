@@ -22,14 +22,14 @@ toolbar icon.
   keys, and press Enter to go to the tab. Enter alone goes back to the last tab of the
   window. A click goes to a tab too, and the list stays open for the next one. The newest
   tab, at the right end of the browser, is at the top, and the one in front is highlighted.
-  **✕** closes a tab. A tab with a video also has a button that plays or pauses it, and
-  buttons for the next and the previous video if the site has them, such as YouTube. Drag a
-  tab to change its place, also to another window. Each window has a number, in the order in
-  which you opened them, a **+** for a new tab in the background, and a **✕** that asks
-  before it closes all tabs. Click the name of a window to fold it in the list. It stays
-  folded until you open it, and you can drop a tab on it. **+ New window** opens a window
-  that stays behind, on a Mac in the Dock. Drop a tab on it to move the tab to a new window.
-  When you type, the best fit is first.
+  **✕** closes a tab. A tab with a video or music also has a button that plays or pauses it,
+  and buttons for the next and the previous video if the site has them, such as YouTube.
+  Drag a tab to change its place, also to another window. Each window has a number, in the
+  order in which you opened them, a **+** for a new tab in the background, and a **✕** that
+  asks before it closes all tabs. Click the name of a window to fold it in the list. It
+  stays folded until you open it, and you can drop a tab on it. **+ New window** opens a
+  window that stays behind, on a Mac in the Dock. Drop a tab on it to move the tab to a new
+  window. When you type, the best fit is first.
 - **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**
   in the panel, to copy what is on the screen as short text. Paste it into any AI chat
   instead of a screenshot. See [Copy for AI](#copy-for-ai).
@@ -39,9 +39,10 @@ toolbar icon.
   page faster or slower, from 0.25x to 3x. **Option+0** is the normal speed. The
   speed stays for the next videos on the same page. These keys do nothing while you
   type, or without a video. The panel has the same as buttons, under **Multimedia**.
-- **Press Option+P** (Alt+P on Windows and Linux) to float the video in a small window
-  that stays on top while you use other tabs and apps. Press it again, in any tab, to
-  put the video back. If the video is in a frame from another site, click it first.
+- **Press Option+P** (Alt+P on Windows and Linux) to float the video in a small window that
+  stays on top while you use other tabs and apps. Press it again, in any tab, to put the
+  video back. If the video is in a frame from another site, click it first. On YouTube, the
+  browser does not float the video by itself when you go to another tab.
 - **The keys** are under **Shortcuts** in the panel. Click **Change** to see all of them and
   to change them.
 

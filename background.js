@@ -102,5 +102,8 @@ chrome.runtime.onInstalled.addListener(async () => {
     chrome.scripting
       .executeScript({ target: { tabId: id, allFrames: true }, files: CONTENT })
       .catch(() => {}); // Chrome blocks some pages, such as the Web Store.
+    chrome.scripting
+      .executeScript({ target: { tabId: id, allFrames: true }, files: ["media-hook.js"], world: "MAIN" })
+      .catch(() => {});
   }
 });

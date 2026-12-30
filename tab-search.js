@@ -15,11 +15,29 @@ chrome.commands.onCommand.addListener((command, tab) => {
   if (command === "search-tabs" && tab) open(tab);
 });
 
-async function jump({ id, windowId }) {
+// A window that the list made in the background opens as large as the window of the user. On a
+// Mac, it can't go to full screen while it still comes out of the Dock, so this tries again.
+const TRIES = 5;
+const TRY_MS = 800;
+async function matchSize(windowId, fromId) {
+  const key = `behind-${windowId}`;
+  if (!(await chrome.storage.session.get(key))[key]) return;
+  await chrome.storage.session.remove(key);
+  const { state } = await chrome.windows.get(fromId);
+  if (state !== "fullscreen" && state !== "maximized") return;
+  for (let i = 0; i < TRIES; i++) {
+    await new Promise((resolve) => setTimeout(resolve, TRY_MS));
+    if ((await chrome.windows.get(windowId)).state === state) return;
+    await chrome.windows.update(windowId, { state });
+  }
+}
+
+async function jump({ id, windowId, fromId }) {
   try {
     await chrome.tabs.update(id, { active: true });
     const { state } = await chrome.windows.get(windowId);
     await chrome.windows.update(windowId, { focused: true, ...(state === "minimized" && { state: "normal" }) });
+    if (fromId !== undefined) await matchSize(windowId, fromId);
   } catch (error) {
     console.log("The tab closed before the jump:", error);
   }
