@@ -43,3 +43,4 @@ Tried, useful and kept.
 - **Window and spark icon:** with a black, white and grey look.
 - **Version in the panel:** the last line shows it.
 - **Multimedia section:** Download video and Record video in one line that opens and closes.
+- **Smooth sections:** they slide and fade when they open and close.

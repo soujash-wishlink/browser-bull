@@ -14,3 +14,4 @@ Tried or considered, and not kept.
 - **Dark red:** the first colour of the icon and the panel. Too strong.
 - **Picture of the video:** a small picture at the top of the panel. Not useful, because the video is already on the page. The title stays.
 - **Bull icon and blue:** the first icon and the second colour. Replaced by a window with a spark, and black, white and grey.
+- **One open section at a time:** opening a section of the panel closed the other one. It looked bad.
