@@ -53,3 +53,4 @@ Tried, useful and kept.
 - **Screenshot button:** a row in the side panel that saves the whole page, with the percent and **Stop**.
 - **Stop and Close:** stop the test while it runs, and close its result.
 - **Internet details:** the connection and the load times of the page in front, in the Developer section.
+- **More internet details:** failed requests with their reason, the slowest API calls, the server, its cache and the request ID.
