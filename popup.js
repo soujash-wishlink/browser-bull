@@ -170,6 +170,8 @@ const rows = {
 for (const show of Object.values(rows)) show({ url: null }); // Nothing is saved yet.
 port.onMessage.addListener(({ name, state }) => rows[name](state));
 
+byId("version").textContent = `Version ${chrome.runtime.getManifest().version}`;
+
 // The keys that are set in Chrome now, with short names.
 const KEYS = {
   "copy-title": "Copy title",

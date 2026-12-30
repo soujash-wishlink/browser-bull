@@ -131,3 +131,4 @@ kbd {
   font: 500 11px/1.5 system-ui, sans-serif;
   text-align: center;
 }
+#version { padding: 10px 0 8px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 11px; text-align: center; }
