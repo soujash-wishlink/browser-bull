@@ -1,10 +1,9 @@
 body { display: flex; flex-direction: column; height: 100vh; }
 main { flex: 1; min-height: 0; padding: 0 20px; overflow-y: auto; }
 h2 { font-size: 14px; font-weight: 500; }
-section { padding: 14px 0; }
+section { padding: 10px 0; }
 /* A line only between the groups. */
 .group { padding: 16px 0 8px; border-top: 1px solid var(--line); }
-.group section { padding: 10px 0; }
 .label { margin-bottom: 4px; color: var(--quiet); font-size: 12px; }
 #title h2 { display: -webkit-box; overflow: hidden; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .row { display: flex; align-items: center; gap: 12px; }

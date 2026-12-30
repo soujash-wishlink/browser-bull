@@ -5,6 +5,7 @@ import { createRange } from "./range.js";
 import { setUpSide } from "./side-page.js";
 import { findBest, formatKind, formatSize } from "./size.js";
 import { setUpAiRow } from "./tools-ai.js";
+import { setUpScreenshotRow } from "./tools-screenshot.js";
 import { setUpSlowRow } from "./tools-slow.js";
 import { runSpeedTest } from "./speedtest.js";
 import { formatLeft } from "./time-left.js";
@@ -62,6 +63,7 @@ const canPeek = () => working.size === 0;
 
 setUpAiRow(() => page);
 const showSlow = setUpSlowRow();
+const showScreenshot = setUpScreenshotRow(() => page);
 
 // A row for a task that the background worker runs. Its one button starts the
 // task, cancels it, or shows the saved file.
@@ -213,6 +215,7 @@ function showPage() {
   for (const [name, show] of Object.entries(rows)) show(states[name] ?? { url: null });
   showTitle();
   showSlow(page);
+  showScreenshot();
 }
 showPage();
 connect();

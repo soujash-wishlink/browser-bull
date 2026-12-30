@@ -13,9 +13,23 @@ const STYLE = `
   [data-browser-bull="sticky"] { position: relative !important; inset: auto !important; }
 `;
 
+const SHORT = {
+  "Screenshot saved to Downloads": "Saved to Downloads",
+  "Screenshot saved, only the first part of this long page": "Saved the first part only",
+  "Screenshot stopped, because the tab changed": "Stopped, the tab changed",
+  "Screenshot stopped, because the page changed": "Stopped, the page changed",
+};
+
 class Stopped extends Error {} // The message is for the user.
 
 let run = null; // { cancelled } while a screenshot runs.
+let state = null; // What the panel shows while it runs. See tools-screenshot.js.
+
+function tell(windowId, running, text) {
+  const screenshotState = { windowId, running, text };
+  state = running ? screenshotState : null;
+  chrome.runtime.sendMessage({ screenshotState }).catch(() => {}); // The panel can be closed.
+}
 
 async function start(tab) {
   if (!/^https?:/.test(tab?.url ?? "")) return;
@@ -26,6 +40,7 @@ async function start(tab) {
   }
   run = { cancelled: false, time: Date.now() };
   let notice;
+  tell(tab.windowId, true, "Looking at the page…");
   try {
     const cut = await withHiddenPage((ask) => take(tab, run, ask));
     notice = cut ? "Screenshot saved, only the first part of this long page" : "Screenshot saved to Downloads";
@@ -34,6 +49,7 @@ async function start(tab) {
     notice = error instanceof Stopped ? error.message : "Screenshot failed";
   }
   run = null;
+  tell(tab.windowId, false, SHORT[notice] ?? notice);
   // The user can be on another tab now, so show it on the tab in front.
   const [front] = await chrome.tabs
     .query({ active: true, windowId: tab.windowId })
@@ -64,6 +80,7 @@ async function take(tab, current, ask) {
     const height = Math.min(page.height, MAX_HEIGHT);
     let lastCapture = 0;
     for (let y = 0; y < height; y += page.area.height) {
+      tell(tab.windowId, true, `${Math.round((y / height) * 100)}% done`);
       await check();
       const top = await inPage((...a) => globalThis.browserBullScreenshot.scroll(...a), y, y === 0);
       const wait = lastCapture + CAPTURE_MS - Date.now();
@@ -104,4 +121,13 @@ function downloaded(id) {
 
 chrome.commands.onCommand.addListener((command, tab) => {
   if (command === "screenshot") start(tab);
+});
+
+// The button in the panel. See tools-screenshot.js.
+chrome.runtime.onMessage.addListener(({ screenshot }, sender, answer) => {
+  if (screenshot === undefined) return;
+  if (screenshot === "state") answer(state);
+  else if (screenshot === "stop") {
+    if (run) run.cancelled = true;
+  } else chrome.tabs.get(screenshot).then(start, () => {});
 });

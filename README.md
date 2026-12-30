@@ -66,6 +66,8 @@ Nothing leaves the computer.
 
 - Keep the tab in front until it is finished. It takes about half a second for
   each screen. Press the key again to stop it.
+- **Full page screenshot** in the side panel does the same. It shows the percent, and
+  **Stop** ends it. While the panel is open, the page and its picture are narrower.
 - Bars that stay on the screen show once, at the top. Bars at the bottom, such as
   cookie messages, are left out.
 - It saves the first 30,000 pixels of a very long page. On a Retina screen, a page
