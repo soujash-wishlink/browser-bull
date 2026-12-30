@@ -36,7 +36,6 @@ function connect() {
     if (port !== own) return;
     states[name] = state;
     rows[name](state);
-    showVideoNote();
     dropOldChoices();
   });
   own.onDisconnect.addListener(() => {
@@ -205,31 +204,6 @@ async function getRecordHint({ id }) {
 }
 
 const NO_PAGE = "No video on this page";
-// The section with both video rows. It opens by itself if one of them works or has a
-// result, until the user opens or closes a section. Closed, it says what happens inside.
-const videos = byId("videos");
-let isTouched = false;
-for (const summary of document.querySelectorAll("summary")) {
-  summary.addEventListener("click", () => (isTouched = true));
-}
-
-async function showVideoNote() {
-  const current = page;
-  const isSeen = isWeb(current) && (await seesVideo(current.id));
-  if (current !== page) return;
-  const all = Object.values(states);
-  const working = all.find(({ running }) => running);
-  const saved = all.find((state) => state.id && state.url === current.url);
-  let note = isSeen ? "Video found" : "";
-  if (saved) note = "Saved";
-  if (working) {
-    const { percent, text } = working;
-    note = typeof percent === "number" ? `${Math.floor(percent)}% done` : text;
-  }
-  byId("video-note").textContent = note;
-  if (!isTouched && (working || saved)) videos.open = true;
-}
-
 const rows = {
   video: createRow("video", "Check", "Save", NO_PAGE, getVideoHint),
   record: createRow("record", "Record", "Record at", NO_PAGE, getRecordHint),
@@ -238,7 +212,6 @@ const rows = {
 function showPage() {
   for (const [name, show] of Object.entries(rows)) show(states[name] ?? { url: null });
   showTitle();
-  showVideoNote();
   showSlow(page);
 }
 showPage();
@@ -258,7 +231,6 @@ async function follow() {
   if (page.id !== last.id) {
     working.clear();
     states = {};
-    isTouched = false;
     port?.disconnect();
     connect();
   }
@@ -277,8 +249,6 @@ chrome.tabs.onUpdated.addListener((id, { url, title, status }) => {
   if (id === page.id && (url || title || status === "complete")) followSoon();
 });
 setUpSide("tools");
-
-byId("version").textContent = `Version ${chrome.runtime.getManifest().version}`;
 
 // The keys that are set in Chrome now, with short names.
 const KEYS = {

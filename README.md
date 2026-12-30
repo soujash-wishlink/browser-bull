@@ -23,9 +23,10 @@ toolbar icon.
   they were open. Type a few letters of the title or the address, choose with the arrow
   keys, and press Enter to go to the tab. The tabs of this window are
   at the top, and those of other windows are below, each group with its name. In both,
-  the last used tabs come first until you type.
-- **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or open **Developer** in
-  the panel and click **Copy**, to copy what is on the screen as short text. Paste it into any AI chat
+  the last used tabs come first until you type. While the search is open, the letters that you
+  type go to it, also if the page still has the keyboard. A click in the page stops that.
+- **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy** under **Developer** in
+  the panel, to copy what is on the screen as short text. Paste it into any AI chat
   instead of a screenshot. See [Copy for AI](#copy-for-ai).
 - **Press Option with `>` or `<`** (Alt on Windows and Linux) to play the video on the
   page faster or slower, from 0.25x to 3x. **Option+0** is the normal speed. The
@@ -147,8 +148,8 @@ speeds.
 
 ## Slow APIs
 
-To see how a page behaves with a slow server, open **Developer** in the panel, click
-**Set** in the **Slow APIs** row and choose 1, 3 or 10 seconds, or **Fail**. The icon shows `slow` or `fail`.
+To see how a page behaves with a slow server, click **Set** in the
+**Slow APIs** row of the panel and choose 1, 3 or 10 seconds, or **Fail**. The icon shows `slow` or `fail`.
 
 - It changes only this tab. It stays after a reload, until you click **Stop** or close
   the tab.

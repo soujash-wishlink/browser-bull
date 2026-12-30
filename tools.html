@@ -28,8 +28,8 @@
       </div>
     </section>
 
-    <details id="videos">
-      <summary>Multimedia<span id="video-note" class="note"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
+    <section id="videos" class="group" aria-label="Multimedia">
+      <p class="label">Multimedia</p>
       <section id="title" class="text" hidden>
         <h2></h2>
         <p></p>
@@ -72,10 +72,10 @@
           <p><span></span><span></span></p>
         </div>
       </section>
-    </details>
+    </section>
 
-    <details id="developer">
-      <summary>Developer<span id="slow-note" class="note"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
+    <section id="developer" class="group" aria-label="Developer">
+      <p class="label">Developer</p>
       <section>
         <div class="row">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v10h-8l-4 3.5v-3.5H5zM8.5 9h7M8.5 12h4.5"/></svg>
@@ -98,18 +98,18 @@
         </div>
         <div id="slow-choices" class="choices" role="group" aria-label="How slow" hidden></div>
       </section>
-    </details>
+    </section>
 
-    <details id="keys">
-      <summary>Shortcuts<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
+    <section id="keys" class="group" aria-label="Shortcuts">
+      <p class="label">Shortcuts</p>
       <button id="shortcuts" type="button" title="See and change the keys"></button>
-    </details>
-    <p id="version"></p>
+    </section>
     </main>
     <footer id="side" hidden>
       <button id="to-left" type="button">Show this on the left</button>
       <button id="keep-side" type="button" aria-label="Keep it on the right">Keep it here</button>
     </footer>
+    <p id="version"></p>
     <script type="module" src="tools.js"></script>
   </body>
 </html>

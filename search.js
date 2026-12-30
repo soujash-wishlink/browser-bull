@@ -140,18 +140,37 @@ chrome.tabs.onUpdated.addListener((id, { title, url }) => {
 });
 
 query.addEventListener("input", () => render());
+// Does the work of the keys that are not text. Says if it knew the key.
+function useKey(key) {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[key];
+  if (step && found.length > 0) select((selected + step + found.length) % found.length);
+  else if (key === "Enter") jump(found[selected]);
+  else if (key === "Escape") leave();
+  else return false;
+  return true;
+}
 query.addEventListener("keydown", (event) => {
   if (event.isComposing) return; // Enter ends the word in some languages.
-  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-  if (step && found.length > 0) select((selected + step + found.length) % found.length);
-  else if (event.key === "Enter") jump(found[selected]);
-  else if (event.key === "Escape") leave();
-  else return;
-  event.preventDefault();
+  if (useKey(event.key)) event.preventDefault();
 });
+
+// The keys of the web page, if it still has the keyboard. See search-keys.js.
+async function takeKeys() {
+  const { id: windowId } = await chrome.windows.getCurrent();
+  const [tab] = await chrome.tabs.query({ active: true, windowId });
+  const target = { tabId: tab.id, allFrames: true };
+  await chrome.scripting.executeScript({ target, files: ["search-keys.js"], injectImmediately: true });
+  chrome.tabs.connect(tab.id, { name: "search-keys" }).onMessage.addListener((key) => {
+    if (useKey(key)) return;
+    query.value = key === "Backspace" ? query.value.slice(0, -1) : query.value + key;
+    render();
+  });
+}
+
 render();
 // Chrome gives the keys to the side panel only if the page asks for them.
 window.focus();
 query.focus();
+if (!document.hasFocus()) takeKeys().catch(() => {}); // Chrome blocks its own pages.
 
 setUpSide("search");

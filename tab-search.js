@@ -1,9 +1,9 @@
 // Opens the tab search in the side panel. The same key closes it.
 import { openSide } from "./sidebar.js";
 
-async function open(windowId) {
+async function open(tab) {
   try {
-    await openSide(windowId, "search");
+    await openSide(tab, "search");
   } catch (error) {
     // For example a window without a side panel.
     console.log("Tab search opens in a window:", error);
@@ -12,7 +12,7 @@ async function open(windowId) {
 }
 
 chrome.commands.onCommand.addListener((command, tab) => {
-  if (command === "search-tabs" && tab) open(tab.windowId);
+  if (command === "search-tabs" && tab) open(tab);
 });
 
 async function jump({ id, windowId }) {

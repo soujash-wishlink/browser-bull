@@ -46,3 +46,4 @@ footer { display: flex; justify-content: space-between; padding: 8px 20px; borde
 footer button { min-width: 0; padding: 4px 0; background: none; color: var(--quiet); font-size: 12px; font-weight: 400; }
 footer button:hover:enabled { background: none; color: var(--ink); }
 [hidden] { display: none !important; }
+#version { padding: 10px 0 8px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 11px; text-align: center; }

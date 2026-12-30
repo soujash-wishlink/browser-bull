@@ -37,6 +37,7 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
+- **Open sections:** Multimedia, Developer and Shortcuts are always open in the side panel, without dropdowns. Built, being tried now.
 - **Tools in the side panel:** the icon opens the tools in Chrome's side panel, next to the tab search. Built, being tried now.
 - **Keyboard shortcut:** `Option+O` opens and closes the tools. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.

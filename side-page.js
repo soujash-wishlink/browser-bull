@@ -1,5 +1,6 @@
 // What both views of the side panel share: the tools and the tab search.
 const TOOLS = "tools.html";
+const SEARCH = "search.html";
 const FROM_TOOLS = "#tools"; // The search goes back to the tools after it.
 const KEEP = "keepSidePanelSide";
 const AWAKE_MS = 20000; // Chrome stops the worker after 30 seconds.
@@ -16,19 +17,26 @@ async function connect(view) {
   const { id, type } = await chrome.windows.getCurrent();
   if (type !== "normal") return;
   const port = chrome.runtime.connect({ name: `side ${view} ${id}` });
-  const timer = setInterval(() => port.postMessage("open"), AWAKE_MS);
+  const tell = () => port.postMessage({ hasKeys: document.hasFocus() });
+  const timer = setInterval(tell, AWAKE_MS);
+  const controller = new AbortController();
+  for (const event of ["focus", "blur"]) addEventListener(event, tell, { signal: controller.signal });
+  tell();
   port.onMessage.addListener((order) => {
     if (order === "tools") location.replace(TOOLS);
+    else if (order === "search") location.replace(SEARCH + FROM_TOOLS);
     else leave();
   });
   port.onDisconnect.addListener(() => {
     clearInterval(timer);
+    controller.abort();
     connect(view);
   });
 }
 
 export function setUpSide(view) {
   connect(view);
+  document.getElementById("version").textContent = `Version ${chrome.runtime.getManifest().version}`;
   // The key of tools-key.js, while the panel has the keys.
   addEventListener("keydown", (event) => {
     const { code, altKey, ctrlKey, metaKey, shiftKey, repeat } = event;
