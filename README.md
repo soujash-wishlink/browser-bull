@@ -19,7 +19,8 @@ toolbar icon.
 - **Press Option+T** (Alt+T on Windows and Linux) to search the open tabs of all
   windows in the side panel. The same key closes it. Esc closes it too, or goes back to
   the tools if they were open. Type a few letters of the title or the address, choose with
-  the arrow keys, and press Enter to go to the tab. Enter alone goes back to the last tab. The
+  the arrow keys, and press Enter to go to the tab. Enter alone goes back to the last tab. A
+  click goes to a tab too, and the list stays open for the next one. The
   tabs are in the order of the browser, with a dot at the one in front, and those of other
   windows are below. **✕** closes a tab. When you type, the best fit is first.
 - **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**

@@ -37,4 +37,5 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
+- **Tabs stay after a click:** a click in the list goes to the tab, and the list stays open. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.

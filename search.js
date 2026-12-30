@@ -86,7 +86,7 @@ function createItem(tab, index, isFront) {
   item.append(icon, title, address, close);
   item.title = tab.url;
   item.addEventListener("mousemove", () => index !== selected && select(index));
-  item.addEventListener("click", () => jump(tab));
+  item.addEventListener("click", () => visit(tab, index));
   item.addEventListener("mousedown", (event) => event.preventDefault()); // The search keeps the keys.
   return item;
 }
@@ -130,12 +130,25 @@ async function render(keptId, place) {
   select(kept >= 0 ? kept : Math.max(0, Math.min(place ?? 0, found.length - 1)));
 }
 
-// The background worker goes to the tab, because this page closes as soon as
-// another tab or window comes to the front.
+// The background worker goes to the tab, because this page can close before it is done.
+function goTo(tab) {
+  if (!items[found.indexOf(tab)]?.classList.contains("front")) chrome.runtime.sendMessage({ jumpTo: { id: tab.id, windowId: tab.windowId } });
+}
+
+// Enter goes to the tab and ends the search.
 function jump(tab) {
   if (!tab) return;
-  if (!items[found.indexOf(tab)]?.classList.contains("front")) chrome.runtime.sendMessage({ jumpTo: { id: tab.id, windowId: tab.windowId } });
+  goTo(tab);
   leave();
+}
+
+// A click goes to the tab, and the list stays for the next one. A search with a window of
+// its own closes, because that window would stay behind the tab.
+async function visit(tab, index) {
+  select(index);
+  const { type } = await chrome.windows.getCurrent();
+  if (type === "normal") goTo(tab);
+  else jump(tab);
 }
 
 // The next row takes its place, so the pointer can close one after the other.
@@ -157,6 +170,8 @@ function refreshSoon() {
 for (const event of ["onActivated", "onCreated", "onRemoved", "onMoved", "onAttached", "onDetached"]) {
   chrome.tabs[event].addListener(refreshSoon);
 }
+// The page that gave its keys must have them again when the user comes back to it.
+chrome.tabs.onActivated.addListener(() => pageKeys?.disconnect());
 chrome.tabs.onUpdated.addListener((id, { title, url }) => {
   if (title || url) refreshSoon();
 });
@@ -177,13 +192,15 @@ query.addEventListener("keydown", (event) => {
   if (useKey(event.key)) event.preventDefault();
 });
 
+let pageKeys = null;
 // The keys of the web page, if it still has the keyboard. See search-keys.js.
 async function takeKeys() {
   const { id: windowId } = await chrome.windows.getCurrent();
   const [tab] = await chrome.tabs.query({ active: true, windowId });
   const target = { tabId: tab.id, allFrames: true };
   await chrome.scripting.executeScript({ target, files: ["search-keys.js"], injectImmediately: true });
-  chrome.tabs.connect(tab.id, { name: "search-keys" }).onMessage.addListener((key) => {
+  pageKeys = chrome.tabs.connect(tab.id, { name: "search-keys" });
+  pageKeys.onMessage.addListener((key) => {
     if (useKey(key)) return;
     query.value = key === "Backspace" ? query.value.slice(0, -1) : query.value + key;
     render();
