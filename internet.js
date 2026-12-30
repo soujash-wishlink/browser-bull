@@ -1,0 +1,161 @@
+// The details of the internet connection and of the page in front, for developers. It asks
+// only after a click, and uses about 15 KB.
+import { measureDelays, median } from "./speedtest.js";
+
+const WAIT_MS = 5000;
+const SPEED_TRACE = "https://speed.cloudflare.com/cdn-cgi/trace";
+const V4_TRACE = "https://1.1.1.1/cdn-cgi/trace";
+const V6_TRACE = "https://[2606:4700:4700::1111]/cdn-cgi/trace";
+const DNS = "https://cloudflare-dns.com/dns-query?type=TXT&name=";
+
+// Cloudflare answers with lines such as "ip=192.0.2.1".
+export const parseTrace = (text) =>
+  Object.fromEntries(text.split("\n").filter((line) => line.includes("=")).map((line) => line.split(/=(.*)/s, 2)));
+
+// The name that gives the network of an address. The parts are in reverse.
+export function networkName(ip) {
+  if (!ip.includes(":")) return `${ip.split(".").reverse().join(".")}.origin.asn.cymru.com`;
+  const [head, tail = ""] = ip.split("::");
+  const split = (part) => (part ? part.split(":") : []);
+  const missing = 8 - split(head).length - split(tail).length;
+  const groups = ip.includes("::") ? [...split(head), ...Array(missing).fill("0"), ...split(tail)] : split(ip);
+  const digits = groups.map((group) => group.padStart(4, "0")).join("");
+  return `${[...digits].reverse().join(".")}.origin6.asn.cymru.com`;
+}
+
+// From "55836 | IN | apnic | 2010-01-01 | RELIANCEJIO-IN - Reliance Jio, IN".
+export function cleanProvider(text) {
+  const name = text.split(" | ").at(-1).replace(/,\s*[A-Z]{2}$/, "");
+  return name.replace(/^[A-Z\d_-]+\s+(?:-\s+)?(?=\S)/, "").trim() || name;
+}
+
+const get = (url, options) =>
+  fetch(url, { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(WAIT_MS), ...options }).then(
+    (response) => (response.ok ? response : Promise.reject(new Error(`HTTP ${response.status}`))),
+  );
+const getTrace = (url) => get(url).then(async (response) => parseTrace(await response.text())).catch(() => null);
+
+async function askDns(name) {
+  const response = await get(DNS + name, { headers: { accept: "application/dns-json" } });
+  const { Answer: [{ data }] } = await response.json();
+  return data.replaceAll('"', "");
+}
+
+async function findProvider(ip) {
+  try {
+    const number = /^\d+/.exec(await askDns(networkName(ip)))[0];
+    const name = cleanProvider(await askDns(`AS${number}.asn.cymru.com`));
+    return `${name} (AS${number})`;
+  } catch {
+    return null;
+  }
+}
+
+function countryName(code) {
+  try {
+    return new Intl.DisplayNames("en", { type: "region" }).of(code);
+  } catch {
+    return code ?? null;
+  }
+}
+
+export function formatDelay(times) {
+  const spread = Math.round(Math.max(...times) - Math.min(...times));
+  return `${Math.round(median(times))} ms${spread > 0 ? `, varies by ${spread} ms` : ""}`;
+}
+
+// Calls add(label, value) for each detail. Null means that it is not known.
+export async function describeConnection(add) {
+  add("Status", navigator.onLine ? "Online" : "Offline");
+  if (!navigator.onLine) return;
+  // First and alone, because other requests at the same time make it slower.
+  add("Delay", await measureDelays(AbortSignal.timeout(WAIT_MS)).then(formatDelay, () => null));
+  const [main, v4, v6] = await Promise.all([SPEED_TRACE, V4_TRACE, V6_TRACE].map(getTrace));
+  const known = main ?? v4 ?? v6;
+  const ips = [main, v4, v6].filter(Boolean).map(({ ip }) => ip);
+  const ipv4 = ips.find((ip) => !ip.includes(":"));
+  const ipv6 = ips.find((ip) => ip.includes(":"));
+  add("IPv4 address", ipv4 ?? "None");
+  add("IPv6 address", ipv6 ?? "None");
+  add("Provider", ipv4 || ipv6 ? await findProvider(ipv4 ?? ipv6) : null);
+  add("Country", countryName(known?.loc));
+  add("Nearest server", known ? `Cloudflare ${known.colo}` : null);
+  add("Cloudflare WARP", known ? (known.warp === "off" ? "Off" : "On") : null);
+}
+
+// Runs in the page. The browser measured all of this when the page loaded.
+function readTimes() {
+  const [page] = performance.getEntriesByType("navigation");
+  if (!page) return null;
+  const files = performance.getEntriesByType("resource");
+  const slowest = files.reduce((a, b) => (b.duration > (a?.duration ?? 0) ? b : a), null);
+  const all = [page, ...files];
+  return {
+    protocol: page.nextHopProtocol,
+    status: page.responseStatus,
+    dns: page.domainLookupEnd - page.domainLookupStart,
+    connect: page.connectEnd - page.connectStart,
+    tls: page.secureConnectionStart ? page.connectEnd - page.secureConnectionStart : 0,
+    wait: page.responseStart ? page.responseStart - page.requestStart : null,
+    paint: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null,
+    load: page.loadEventEnd || null,
+    requests: all.length,
+    cached: all.filter((item) => item.transferSize === 0 && item.decodedBodySize > 0).length,
+    failed: all.filter((item) => item.responseStatus >= 400).length,
+    bytes: all.reduce((sum, item) => sum + (item.transferSize || 0), 0),
+    isHidden: all.some((item) => item.transferSize === 0 && item.decodedBodySize === 0),
+    slowest: slowest && { url: slowest.name, time: slowest.duration },
+  };
+}
+
+const PROTOCOLS = { "http/1.1": "HTTP/1.1", h2: "HTTP/2", h3: "HTTP/3" };
+export const formatMs = (ms) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} sec` : `${Math.round(ms)} ms`);
+export function formatBytes(bytes) {
+  if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(1)} MB`;
+  return `${Math.round(bytes / 1000)} KB`;
+}
+
+function fileName(address) {
+  try {
+    const { hostname, pathname } = new URL(address);
+    return pathname.split("/").filter(Boolean).at(-1) ?? hostname;
+  } catch {
+    return "a file";
+  }
+}
+
+// The lines for the page in front, from its times and its server.
+export function formatPage(times, server) {
+  const lines = [["Server address", server?.ip ?? null]];
+  if (!times) return lines;
+  const status = times.status || server?.status;
+  // Without a new connection, these are zero.
+  const isNew = times.connect > 0;
+  lines.push(
+    ["Answer", status ? String(status) : null],
+    ["Protocol", PROTOCOLS[times.protocol] ?? (times.protocol || null)],
+    ["DNS lookup", isNew ? formatMs(times.dns) : "Not needed"],
+    ["Connect", isNew ? formatMs(times.connect - times.tls) : "Already open"],
+    ["TLS", times.tls > 0 ? formatMs(times.tls) : isNew ? "None" : "Already open"],
+    ["Server answers after", times.wait === null ? null : formatMs(times.wait)],
+    ["First content", times.paint === null ? null : formatMs(times.paint)],
+    ["Fully loaded", times.load === null ? null : formatMs(times.load)],
+    ["Requests", `${times.requests}${times.cached ? `, ${times.cached} from cache` : ""}`],
+    ["Downloaded", `${times.isHidden ? "At least " : ""}${formatBytes(times.bytes)}`],
+  );
+  if (times.failed) lines.push(["Failed requests", String(times.failed)]);
+  if (times.slowest) lines.push(["Slowest file", `${fileName(times.slowest.url)}, ${formatMs(times.slowest.time)}`]);
+  return lines;
+}
+
+// Uses no internet. Null means that Chrome does not let extensions read the page.
+export async function describePage({ id, url }) {
+  if (!/^https?:/.test(url)) return null;
+  try {
+    const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: id }, func: readTimes });
+    const server = await chrome.runtime.sendMessage({ pageServer: id });
+    return formatPage(result, server);
+  } catch {
+    return null;
+  }
+}

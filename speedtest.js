@@ -44,8 +44,8 @@ async function request(path, options) {
   return response;
 }
 
-async function measurePing() {
-  const signal = AbortSignal.timeout(MAX_MS);
+// The delays of five small requests, in milliseconds.
+export async function measureDelays(signal) {
   const times = [];
   for (let i = 0; i < 6; i++) {
     const start = performance.now();
@@ -53,13 +53,13 @@ async function measurePing() {
     // The first request also opens the connection, so it does not count.
     if (i > 0) times.push(performance.now() - start);
   }
-  return median(times);
+  return times;
 }
 
-async function measure(onProgress, runStream) {
+async function measure(onProgress, runStream, stopped) {
   const limit = AbortSignal.timeout(MAX_MS);
   const failed = new AbortController(); // Stops the other streams.
-  const either = AbortSignal.any([limit, failed.signal]);
+  const either = AbortSignal.any([limit, failed.signal, stopped]);
   const counter = createCounter(performance.now());
   const add = (bytes) => {
     counter.add(bytes, performance.now());
@@ -69,7 +69,7 @@ async function measure(onProgress, runStream) {
     await Promise.all(Array.from({ length: STREAMS }, () => runStream(add, either)));
   } catch (error) {
     // Our own time limit is a normal end. Any other error is a real failure.
-    if (!limit.aborted) {
+    if (stopped.aborted || !limit.aborted) {
       failed.abort();
       throw error;
     }
@@ -95,12 +95,12 @@ async function uploadStream(add, signal) {
   }
 }
 
-// Calls update() with { status, ping, download, upload } as results come in.
-export async function runSpeedTest(update) {
+// Calls update() with { status, ping, download, upload } as results come in. The signal stops it.
+export async function runSpeedTest(update, signal) {
   update({ status: "Testing ping…" });
-  update({ ping: await measurePing() });
+  update({ ping: median(await measureDelays(AbortSignal.any([AbortSignal.timeout(MAX_MS), signal]))) });
   update({ status: "Testing download…" });
-  await measure((download) => update({ download }), downloadStream);
+  await measure((download) => update({ download }), downloadStream, signal);
   update({ status: "Testing upload…" });
-  await measure((upload) => update({ upload }), uploadStream);
+  await measure((upload) => update({ upload }), uploadStream, signal);
 }

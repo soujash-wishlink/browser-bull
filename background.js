@@ -2,6 +2,7 @@ import { createLiveMeter, formatBadge, formatRate } from "./meter.js";
 import "./close-duplicates.js";
 import "./copy-for-ai.js";
 import "./float-relay.js";
+import "./page-server.js";
 import "./record-video.js";
 import "./screenshot.js";
 import "./self-update.js";

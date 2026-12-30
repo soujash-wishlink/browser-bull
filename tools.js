@@ -5,15 +5,13 @@ import { createRange } from "./range.js";
 import { setUpSide } from "./side-page.js";
 import { findBest, formatKind, formatSize } from "./size.js";
 import { setUpAiRow } from "./tools-ai.js";
+import { setUpInternetRow } from "./tools-internet.js";
 import { setUpScreenshotRow } from "./tools-screenshot.js";
 import { setUpSlowRow } from "./tools-slow.js";
-import { runSpeedTest } from "./speedtest.js";
+import { setUpSpeedTest } from "./tools-speedtest.js";
 import { formatLeft } from "./time-left.js";
 
 const byId = (id) => document.getElementById(id);
-const start = byId("start");
-const status = byId("status");
-const NOTE = "Uses up to 60 MB";
 const FOLLOW_MS = 100;
 
 const isWeb = ({ url }) => /^https?:/.test(url); // Extensions can't work on Chrome's own pages.
@@ -62,6 +60,8 @@ const working = new Set(); // The names of the rows that save now.
 const canPeek = () => working.size === 0;
 
 setUpAiRow(() => page);
+setUpSpeedTest();
+const showInternet = setUpInternetRow();
 const showSlow = setUpSlowRow();
 const showScreenshot = setUpScreenshotRow(() => page);
 
@@ -215,6 +215,7 @@ function showPage() {
   for (const [name, show] of Object.entries(rows)) show(states[name] ?? { url: null });
   showTitle();
   showSlow(page);
+  showInternet(page);
   showScreenshot();
 }
 showPage();
@@ -282,33 +283,4 @@ Promise.all([chrome.commands.getAll(), fixedKeys(), videoKeys()]).then(([command
 
 byId("shortcuts").addEventListener("click", () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("shortcuts.html") });
-});
-
-const formatMbps = (mbps) => (mbps < 10 ? mbps.toFixed(1) : String(Math.round(mbps)));
-
-function show({ status: text, ping, download, upload }) {
-  if (text) status.textContent = text;
-  if (ping !== undefined) byId("ping").textContent = Math.round(ping);
-  if (download !== undefined) byId("download").textContent = formatMbps(download);
-  if (upload !== undefined) byId("upload").textContent = formatMbps(upload);
-}
-
-// Closing the panel stops the test, because the test runs in this page.
-start.addEventListener("click", async () => {
-  start.disabled = true;
-  start.textContent = "Testing";
-  byId("results").hidden = false;
-  for (const id of ["ping", "download", "upload"]) byId(id).textContent = "–";
-  try {
-    await runSpeedTest(show);
-    status.textContent = NOTE;
-  } catch (error) {
-    console.log("Speed test failed:", error);
-    if (!navigator.onLine) status.textContent = "You are offline";
-    else if (error.message === "HTTP 429") status.textContent = "Try again later";
-    else status.textContent = "Test failed";
-  } finally {
-    start.disabled = false;
-    start.textContent = "Again";
-  }
 });

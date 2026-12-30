@@ -13,6 +13,7 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Speed test
 
+- **Stop and Close:** stop the test while it runs, and close its result. Built, being tried now.
 - **Last results:** keep the last five tests to compare them.
 - **Small test:** a lighter test of about 10 MB for mobile data.
 - **Plain verdict:** say what the speed is good for, such as calls or 4K video.
@@ -27,6 +28,7 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## For developers
 
+- **Internet details:** the connection and the load times of the page in front, in the Developer section. Built, being tried now.
 - **Limit the whole speed:** slow down everything in a tab, also images. It needs the debugger permission, and Chrome shows a bar while it is on.
 
 ## Setup

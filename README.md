@@ -44,7 +44,8 @@ pin next to Enhanced Browser.
 
 Enhanced Browser uses no data of its own until you click **Start** for a speed test.
 One test uses at most 56 MB, against Cloudflare's public speed test servers, so
-Cloudflare sees your IP address. The test stops if you close the tools.
+Cloudflare sees your IP address. **Stop** ends the test, and it also stops if you close the
+tools. The **Internet** row uses about 15 KB when you click **Show**.
 
 Save and record only videos that you have the right to save.
 
@@ -145,6 +146,23 @@ speeds.
 - The quality is the one that the player shows, so choose it in the player first.
 - It uses the same internet as watching the video once.
 - It does not record copy-protected videos (DRM), such as Netflix, or live videos.
+
+## Internet
+
+Click **Show** in the **Internet** row of the panel to see:
+
+- **Your connection:** the delay, your IPv4 and IPv6 address, your provider, the country,
+  the nearest Cloudflare server, and if Cloudflare WARP is on.
+- **The page in front:** the address of its server, the protocol, the times of DNS, connect,
+  TLS, the first answer, the first content and the full load, the number and the size of the
+  requests, and the slowest file. It follows the tab in front.
+
+**Copy all** copies it as text. It has your IP address, so look where you paste it.
+
+- The first part asks Cloudflare. To find the provider, it looks up your IP address in the
+  public DNS list of Team Cymru, through Cloudflare. The second part uses no internet.
+- Sites can hide the size of files from other servers. Then it says "At least".
+- **Server address** is unknown for pages that were open before the extension.
 
 ## Slow APIs
 

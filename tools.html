@@ -25,6 +25,7 @@
       <div id="results" hidden>
         <p class="big"><b id="download">–</b> Mbps</p>
         <p class="small">Up <b id="upload">–</b> Mbps<span></span>Ping <b id="ping">–</b> ms</p>
+        <button id="close-results" class="link" type="button" hidden>Close</button>
       </div>
     </section>
 
@@ -108,6 +109,25 @@
           <button id="slow" type="button">Set</button>
         </div>
         <div id="slow-choices" class="choices" role="group" aria-label="How slow" hidden></div>
+      </section>
+
+      <section>
+        <div class="row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg>
+          <div class="text">
+            <h2>Internet</h2>
+            <p id="internet-status" role="status">Connection and page speed</p>
+          </div>
+          <button id="internet" type="button">Show</button>
+        </div>
+        <div id="internet-details" hidden>
+          <h3>Your connection</h3>
+          <dl id="internet-connection"></dl>
+          <h3 id="internet-page-title"></h3>
+          <dl id="internet-page"></dl>
+          <button id="internet-copy" class="link" type="button">Copy all</button>
+          <button id="internet-again" class="link" type="button">Check again</button>
+        </div>
       </section>
     </section>
 
