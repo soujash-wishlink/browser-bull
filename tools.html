@@ -117,13 +117,12 @@
     <section id="developer" class="group" aria-label="Developer">
       <p class="label">Developer</p>
       <section id="slow-row">
-        <div class="row">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 5 8 5.5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5.5-8 8.5s8 3.5 8 8.5"/></svg>
-          <div class="text">
-            <h2>Slow APIs</h2>
-            <p id="slow-status" role="status">Only in this tab</p>
-          </div>
-          <button id="slow" type="button">Set</button>
+        <div class="tiles">
+          <button id="slow" class="tile" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 5 8 5.5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5.5-8 8.5s8 3.5 8 8.5"/></svg>
+            <svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7.5h9v9h-9z"/></svg>
+            <span id="slow-status" role="status">Slow APIs</span>
+          </button>
         </div>
         <div id="slow-choices" class="choices" role="group" aria-label="How slow" hidden></div>
       </section>

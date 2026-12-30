@@ -54,6 +54,12 @@ svg {
 #quick .tile { align-content: start; }
 #quick .tile kbd { min-width: 0; max-width: 100%; overflow: hidden; padding: 0; text-overflow: ellipsis; }
 #quick .tile span { display: -webkit-box; line-height: 1.3; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* One small card, with its choices below it. */
+#slow-row { padding: 4px 0; }
+#slow-row .tiles { grid-template-columns: repeat(3, 1fr); }
+#slow.running { border-color: var(--wrong); }
+#slow.running span { color: var(--wrong); }
+#slow-choices { margin: 0 0 8px; }
 /* Three smaller cards for the speed of the video. */
 #speed-row { grid-template-columns: repeat(3, 1fr); margin: 4px 0; }
 #speed-row .tile { gap: 4px 6px; padding: 8px 10px; }

@@ -1,4 +1,4 @@
-// The Slow APIs row of the panel. See slow.js.
+// The Slow APIs card of the panel. See slow.js.
 const CHOICES = [
   ["1", "1 sec"],
   ["3", "3 sec"],
@@ -9,7 +9,6 @@ const byId = (id) => document.getElementById(id);
 const button = byId("slow");
 const line = byId("slow-status");
 const box = byId("slow-choices");
-const NOTE = "Only in this tab";
 
 // Returns show(page), which shows the choice of another tab.
 export function setUpSlowRow() {
@@ -19,9 +18,10 @@ export function setUpSlowRow() {
 
   function draw() {
     const [, label] = CHOICES.find(([choice]) => choice === current) ?? [];
-    if (!label) line.textContent = NOTE;
-    else line.textContent = current === "fail" ? "Every call fails" : `Every call waits ${label}`;
-    button.textContent = current ? "Stop" : "Set";
+    if (!label) line.textContent = "Slow APIs";
+    else line.textContent = current === "fail" ? "Calls fail" : `Waits ${label}`;
+    button.classList.toggle("running", Boolean(current));
+    button.title = current ? "Stop it" : "Slow down the API calls of this tab";
     for (const pick of box.children) {
       pick.setAttribute("aria-pressed", pick.value === current);
     }
@@ -31,7 +31,7 @@ export function setUpSlowRow() {
     const from = page;
     const result = await ask(choice);
     if (from !== page) return; // The user is in another tab now.
-    if (result === null) line.textContent = "Not possible on this page";
+    if (result === null) line.textContent = "Not possible";
     else {
       current = result;
       draw();
@@ -60,7 +60,6 @@ export function setUpSlowRow() {
     if (page !== next) return;
     current = result ?? "";
     button.disabled = !isWeb;
-    byId("slow-row").classList.toggle("unlikely", !isWeb);
     if (isOther) box.hidden = !current;
     draw();
   };
