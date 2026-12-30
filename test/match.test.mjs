@@ -55,6 +55,9 @@ test("numbers the windows in a fixed order", () => {
   assert.deepEqual(show(all, 7), ["Window 1 1: 2", "Window 2* 2: 1,3", "Window 3 1: 4"]);
   assert.deepEqual(show([all[3], all[2]], 5), ["Window 2 2: 3", "Window 3 1: 4"]);
   assert.deepEqual(groupByWindow([], [], 5), []);
+  // Window 12 took the place of window 6, which is gone.
+  const placeOf = (id) => (id === 12 ? 6 : id);
+  assert.deepEqual(groupByWindow(all, all, 5, placeOf).map(({ id, name }) => `${id} ${name}`), ["5 Window 1", "12 Window 2", "7 Window 3"]);
 });
 
 test("finds the place in the browser for a dropped tab", () => {

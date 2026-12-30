@@ -28,7 +28,8 @@ toolbar icon.
   order in which you opened them, a **+** for a new tab in the background, and a **✕** that
   asks before it closes all tabs. Click the name of a window to fold it in the list. It
   stays folded until you open it, and you can drop a tab on it. **+ New window** opens a
-  window that stays behind, on a Mac in the Dock. Drop a tab on it to move the tab to a new
+  window that stays behind. From full screen on a Mac, it waits in the Dock, and opens in
+  full screen when you click it in the list. Drop a tab on it to move the tab to a new
   window. When you type, the best fit is first.
 - **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**
   in the panel, to copy what is on the screen as short text. Paste it into any AI chat

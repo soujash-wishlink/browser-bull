@@ -1,4 +1,5 @@
 import { leave, setUpSide, VISIT } from "./side-page.js";
+import { bringOut, createBehind, isKeptFolded, isWaiting, placeOf, readKept, setFold, watchKept } from "./search-windows.js";
 import { orderVideo, videoOf, watchVideos } from "./search-videos.js";
 import { setUpDrag } from "./search-drag.js";
 import { dropIndex, findLast, groupByWindow, markMatches, searchTabs, siteName } from "./match.js";
@@ -139,28 +140,11 @@ function askToClose(windowId) {
   render(found[selected]?.id, selected);
 }
 
-// Says for a window if it is folded. All side panels share this until the browser closes, so
-// that nothing opens or folds by itself when the user goes to another window.
-const FOLD = "fold-";
-const folds = new Map();
-const readFolds = chrome.storage.session.get().then((all) => {
-  for (const [key, isFold] of Object.entries(all)) if (key.startsWith(FOLD)) folds.set(key, isFold);
-});
-function setFold(windowId, isFold) {
-  folds.set(FOLD + windowId, isFold);
-  chrome.storage.session.set({ [FOLD + windowId]: isFold });
-}
-chrome.storage.session.onChanged.addListener((changes) => {
-  for (const [key, { newValue }] of Object.entries(changes)) {
-    if (!key.startsWith(FOLD) || folds.get(key) === newValue) continue;
-    folds.set(key, newValue);
-    refreshSoon();
-  }
-});
+watchKept(refreshSoon);
 
 const isTyped = () => query.value.trim() !== "";
 // All windows are open until the user folds one. A search shows what it found in all of them.
-const isFolded = ({ id }) => !isTyped() && (folds.get(FOLD + id) ?? false);
+const isFolded = ({ id }) => !isTyped() && isKeptFolded(id);
 
 // Rows slide open or closed.
 const SLIDE = { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 160, easing: "ease" };
@@ -230,8 +214,8 @@ function select(index) {
 // best fit, or the last used tab, so that Enter alone goes back to it.
 async function render(keptId, place) {
   const { tabs, windowId, frontId, hasOthers } = await open;
-  await readFolds;
-  const groups = groupByWindow(searchTabs(tabs, query.value), tabs, windowId);
+  await readKept;
+  const groups = groupByWindow(searchTabs(tabs, query.value), tabs, windowId, placeOf);
   for (const group of groups) {
     group.front = tabs.find((tab) => tab.active && tab.windowId === group.id)?.title;
     group.isOnly = !hasOthers;
@@ -254,14 +238,22 @@ async function render(keptId, place) {
 
 // The background worker goes to the tab, because this page can close before it is done.
 function goTo(tab) {
-  if (!items[found.indexOf(tab)]?.classList.contains("front")) chrome.runtime.sendMessage({ jumpTo: { id: tab.id, windowId: tab.windowId, fromId: own?.id } });
+  if (!items[found.indexOf(tab)]?.classList.contains("front")) chrome.runtime.sendMessage({ jumpTo: { id: tab.id, windowId: tab.windowId } });
 }
 
 // Enter goes to the tab and ends the search.
-function jump(tab) {
+async function jump(tab) {
   if (!tab) return;
-  goTo(tab);
+  if (!(await openWaiting(tab, () => {}))) goTo(tab);
   leave();
+}
+
+async function openWaiting(tab, onWindow) {
+  if (!own || !isWaiting(tab.windowId)) return false;
+  return bringOut(tab, own.id, onWindow).catch((error) => {
+    console.log("The window did not open:", error);
+    return false;
+  });
 }
 
 // Opens the list in another window. Chrome allows this only soon after a click.
@@ -272,9 +264,10 @@ function showTabsIn(windowId) {
 
 // A click goes to the tab, and the list stays for the next one. It also opens in the window
 // of the tab. A search with a window of its own closes, because it would stay behind the tab.
-function visit(tab, index) {
+async function visit(tab, index) {
   if (own?.type !== "normal") return jump(tab);
   select(index);
+  if (await openWaiting(tab, showTabsIn)) return;
   if (tab.windowId !== own.id) {
     showTabsIn(tab.windowId);
     refreshSoon();
@@ -305,26 +298,18 @@ const drag = setUpDrag(list, {
   end: refresh,
 });
 
-// Makes a window in the background. On a Mac in full screen, Chrome shows a window in front
-// also without the focus, so there it starts minimized. tab-search.js opens it again.
-async function createBehind(options) {
-  const { os } = await chrome.runtime.getPlatformInfo();
-  const { id } = await chrome.windows.create({ ...options, ...(os === "mac" ? { state: "minimized" } : { focused: false }) });
-  chrome.storage.session.set({ [`behind-${id}`]: true });
-}
-
 async function moveToNewWindow({ id, windowId, incognito }) {
   const { tabs } = await open;
   if (tabs.filter((tab) => tab.windowId === windowId).length === 1) return; // It has its own window.
   try {
-    await createBehind({ tabId: id, incognito });
+    await createBehind({ tabId: id, incognito }, own.id);
   } catch (error) {
     console.log("The browser did not move the tab:", error);
   }
 }
 
 newWindow.addEventListener("click", () => {
-  createBehind({ incognito: own?.incognito ?? false });
+  createBehind({ incognito: own.incognito }, own.id);
 });
 
 // The tab opens in the background. A click on its row goes there.

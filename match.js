@@ -56,9 +56,9 @@ export function findLast(tabs, windowId, frontId) {
 
 // Puts the found tabs in one group for each window. The browser gives no numbers, so the
 // windows count from 1 in the order in which they were opened. The number of a window comes
-// from all tabs, so that it stays the same while the user types.
-export function groupByWindow(found, all, hereId) {
-  const ids = [...new Set(all.map(({ windowId }) => windowId))].sort((a, b) => a - b);
+// from all tabs, so that it stays the same while the user types. placeOf(id) gives a window the place of another.
+export function groupByWindow(found, all, hereId, placeOf = (id) => id) {
+  const ids = [...new Set(all.map(({ windowId }) => windowId))].sort((a, b) => placeOf(a) - placeOf(b));
   return ids
     .map((id, i) => ({
       id,
