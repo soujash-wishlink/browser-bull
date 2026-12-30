@@ -14,6 +14,10 @@ test("finds a named window again after a restart", () => {
   assert.deepEqual(show(matchNames(names, [{ id: 1, pages: ["x"] }, { id: 2, pages: ["m"] }])), ["1 Work x", "2 Music m"]);
   // New ids.
   assert.deepEqual(show(matchNames(names, [{ id: 8, pages: ["m", "n"] }, { id: 9, pages: ["a", "c", "d"] }])), ["9 Work a,c,d", "8 Music m,n"]);
+  // A window that was open at the same time does not take the name of a closed one.
+  const beside = matchNames([names[0]], [{ id: 1, pages: ["a"] }, { id: 5, pages: ["a"] }]);
+  assert.deepEqual(show(matchNames(beside, [{ id: 5, pages: ["a"] }])), ["1 Work a"]);
+  assert.deepEqual(show(matchNames(beside, [{ id: 5, pages: ["a"] }, { id: 7, pages: ["a"] }])), ["7 Work a"]);
   // Too few of the pages: the name waits.
   assert.deepEqual(show(matchNames(names, [{ id: 9, pages: ["a", "d"] }])), ["1 Work a,b,c", "2 Music m"]);
   // A window without pages never takes another one, and no window gets two names.

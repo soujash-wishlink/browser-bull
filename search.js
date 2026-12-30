@@ -14,7 +14,7 @@ import {
 } from "./search-windows.js";
 import { orderVideo, videoOf, watchVideos } from "./search-videos.js";
 import { setUpDrag } from "./search-drag.js";
-import { dropIndex, findLast, groupByWindow, keyNumber, markMatches, neighborOf, searchTabs, siteName } from "./match.js";
+import { dropIndex, findLast, groupByWindow, keyNumber, markMatches, neighborOf, searchTabs, shortAddress, siteName } from "./match.js";
 
 const query = document.getElementById("query");
 const list = document.getElementById("list");
@@ -30,6 +30,8 @@ chrome.windows.getCurrent().then((current) => (own = current));
 async function readTabs() {
   const [all, current] = await Promise.all([chrome.tabs.query({}), chrome.windows.getCurrent()]);
   const tabs = all.filter(({ url }) => url !== location.href);
+  // A tab that did not load yet has only the address where it goes.
+  for (const tab of tabs) tab.url ||= tab.pendingUrl ?? "";
   const active = tabs.filter((tab) => tab.active);
   // The search can have a window of its own. Then the window before it counts.
   const here =
@@ -59,10 +61,12 @@ function createKey(keys, number, neighbor) {
   return key;
 }
 
-// Chrome's own store of site icons, so this does not load anything.
+// Chrome's own store of site icons, so this does not load anything. The panel keeps the picture
+// of an address, so a page that gets its icon later needs another address.
+const iconTurns = new Map(); // Page to the number of its new icons.
 function iconOf({ url }) {
   const icon = new URL(chrome.runtime.getURL("/_favicon/"));
-  icon.search = new URLSearchParams({ pageUrl: url, size: "32" });
+  icon.search = new URLSearchParams({ pageUrl: url, size: "32", turn: iconTurns.get(url) ?? 0 });
   return icon.href;
 }
 
@@ -87,6 +91,7 @@ function isFaint(icon) {
 }
 
 function fill(element, text) {
+  element.textContent = "";
   for (const { text: part, match } of markMatches(text, query.value)) {
     const piece = match ? document.createElement("b") : document.createTextNode("");
     piece.textContent = part;
@@ -126,6 +131,7 @@ function createMedia(tabId) {
   return box;
 }
 
+const nameOf = ({ title, url }) => title || shortAddress(url) || "Loading";
 function createItem(tab, index, isFront) {
   const item = document.createElement("li");
   item.id = `tab-${index}`;
@@ -136,7 +142,7 @@ function createItem(tab, index, isFront) {
   icon.alt = "";
   const title = document.createElement("span");
   title.className = "title";
-  fill(title, tab.title || tab.url);
+  fill(title, nameOf(tab));
   const address = document.createElement("span");
   address.className = "address";
   fill(address, siteName(tab.url));
@@ -168,7 +174,7 @@ function askToClose(windowId) {
   clearTimeout(askTimer);
   asked = windowId;
   if (windowId !== null) askTimer = setTimeout(() => askToClose(null), ASK_MS);
-  render(found[selected]?.id, selected);
+  if (!isNaming) redraw(); // The end of a new name does it too.
 }
 
 watchKept(refreshSoon);
@@ -222,7 +228,7 @@ async function toggle(group) {
   const willFold = !isFolded(group);
   if (willFold) await slide(group.id, "normal");
   setFold(group.id, willFold);
-  await render(found[selected]?.id, selected);
+  await redraw();
   if (!willFold) await slide(group.id, "reverse");
 }
 
@@ -245,10 +251,11 @@ function createHeading(group) {
   rename.append(document.getElementById("pencil").content.cloneNode(true));
   rename.addEventListener("click", () => askName(group, label));
   const tabs = `${count} ${count === 1 ? "tab" : "tabs"}`;
+  const shown = isTyped() ? `${group.tabs.length} of ${tabs}` : tabs;
   const detail = document.createElement("span");
   detail.className = "detail";
   // The title of its front tab helps to know a folded window.
-  detail.textContent = [tabs, isHere ? !isOnly && "this window" : isFolded(group) && front].filter(Boolean).join(" · ");
+  detail.textContent = [shown, isHere ? !isOnly && "this window" : isFolded(group) && front].filter(Boolean).join(" · ");
   const add = document.createElement("span");
   add.className = "add";
   add.textContent = "+";
@@ -285,7 +292,8 @@ async function render(keptId, place) {
   const { tabs, names, windowId, frontId, hasOthers } = await open;
   await readKept;
   const keys = await readKeys;
-  const groups = groupByWindow(searchTabs(tabs, query.value), tabs, windowId, placeOf);
+  const matches = searchTabs(tabs, query.value, windowId);
+  const groups = groupByWindow(matches, tabs, windowId, placeOf);
   for (const group of groups) {
     group.front = tabs.find((tab) => tab.active && tab.windowId === group.id)?.title;
     group.isOnly = !hasOthers;
@@ -309,9 +317,17 @@ async function render(keptId, place) {
   );
   list.hidden = groups.length === 0;
   empty.hidden = groups.length > 0;
-  const id = keptId ?? (place === undefined && !isTyped() ? findLast(tabs, windowId, frontId)?.id : undefined);
+  const first = () => (isTyped() ? matches[0] : findLast(tabs, windowId, frontId))?.id; // The best fit can be in any window.
+  const id = keptId ?? (place === undefined ? first() : undefined);
   const kept = found.findIndex((tab) => tab.id === id);
   select(kept >= 0 ? kept : Math.max(0, Math.min(place ?? 0, found.length - 1)));
+}
+
+// Draws the list again in the same place.
+async function redraw(keptId = found[selected]?.id) {
+  const top = list.scrollTop;
+  await render(keptId, selected);
+  list.scrollTop = top;
 }
 
 // The background worker goes to the tab, because this page can close before it is done.
@@ -420,10 +436,16 @@ async function refresh() {
   if (frontId !== shownFront) followUntil = Date.now() + FOLLOW_MS;
   shownFront = frontId;
   const isFollowing = Date.now() < followUntil && !isTyped();
-  const top = list.scrollTop;
-  await render(isFollowing ? frontId : found[selected]?.id, selected);
-  list.scrollTop = top;
+  const wasSeen = isFrontSeen();
+  await redraw(isFollowing ? frontId : undefined);
   if (isFollowing) showFront(SLIDE.duration > 0 ? "smooth" : "instant");
+  else if (wasSeen && !isFrontSeen()) showFront("instant"); // New tabs above it pushed it away.
+}
+
+function isFrontSeen() {
+  const front = list.querySelector(".front")?.getBoundingClientRect();
+  const { top, bottom } = list.getBoundingClientRect();
+  return Boolean(front) && front.bottom > top && front.bottom <= bottom + 1;
 }
 
 function showFront(behavior) {
@@ -431,19 +453,46 @@ function showFront(behavior) {
   if (item && item === items[0]) list.scrollTo({ top: 0, behavior }); // Also shows the heading.
   else item?.scrollIntoView({ block: "nearest", behavior });
 }
+const REFRESH_MS = 150;
+let isPressed = false; // A row must not change between the press and the end of a click.
+let isLate = false; // A change came during a press.
 function refreshSoon() {
-  clearTimeout(refreshTimer);
-  refreshTimer = setTimeout(() => {
-    if (!drag.isBusy() && !isNaming) refresh(); // The end of a drag or of a new name does it too.
-  }, 150);
+  // The first change starts the time, so that a page that changes all the time can't stop it.
+  refreshTimer ??= setTimeout(() => {
+    refreshTimer = null;
+    if (isPressed) isLate = true;
+    else if (!drag.isBusy() && !isNaming) refresh(); // The end of a drag or of a new name does it too.
+  }, REFRESH_MS);
 }
+function endPress() {
+  isPressed = false;
+  if (isLate) refreshSoon();
+  isLate = false;
+}
+list.addEventListener("pointerdown", () => (isPressed = true));
+addEventListener("pointerup", endPress);
+addEventListener("pointercancel", endPress);
+addEventListener("pointermove", ({ buttons }) => isPressed && buttons === 0 && endPress()); // It went up outside.
+
 for (const event of ["onActivated", "onCreated", "onRemoved", "onMoved", "onAttached", "onDetached"]) {
   chrome.tabs[event].addListener(refreshSoon);
 }
 // The page that gave its keys must have them again when the user comes back to it.
 chrome.tabs.onActivated.addListener(() => pageKeys?.disconnect());
-chrome.tabs.onUpdated.addListener((id, { title, url }) => {
-  if (title || url) refreshSoon();
+chrome.tabs.onUpdated.addListener((id, { title, url, favIconUrl }, tab) => {
+  if (favIconUrl) iconTurns.set(tab.url, (iconTurns.get(tab.url) ?? 0) + 1);
+  const index = found.findIndex((other) => other.id === id);
+  // Some pages change their title all the time. Then only the text of the row changes.
+  if (url || index < 0 || isTyped()) {
+    // A folded window shows only the title of its front tab.
+    if (url || (title && (tab.active || isTyped()))) refreshSoon();
+    return;
+  }
+  const item = items[index];
+  if (favIconUrl) item.querySelector("img").src = iconOf(tab);
+  if (!title) return;
+  found[index].title = title;
+  fill(item.querySelector(".title"), nameOf(found[index]));
 });
 
 query.addEventListener("input", () => render());

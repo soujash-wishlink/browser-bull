@@ -27,9 +27,9 @@ export async function watchVideos(onChange) {
     frames.set(tab.id, videos);
     onChange(tab.id);
   });
-  chrome.tabs.onUpdated.addListener((id, { url, status }) => {
-    if (url) {
-      frames.delete(id); // Another page.
+  chrome.tabs.onUpdated.addListener((id, { url, status, discarded }) => {
+    if (url || discarded) {
+      frames.delete(id); // Another page, or the browser put the tab to sleep.
       onChange(id);
     }
     if (url || status === "complete") ask(id);

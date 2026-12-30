@@ -30,6 +30,13 @@ test("puts the best fit first", () => {
   assert.deepEqual(titles(list, "doc"), ["Docs", "Some docs", "Undocked"]);
 });
 
+test("puts the tab of this window first if two fit equally well", () => {
+  const list = [tab("Docs", "https://a.com/", 0, 1), tab("Docs", "https://b.com/", 0, 2), tab("My docs", "https://c.com/", 0, 2)];
+  const show = (here) => searchTabs(list, "docs", here).map(({ url }) => url[8]).join("");
+  assert.equal(show(1), "abc");
+  assert.equal(show(2), "bac");
+});
+
 test("makes short addresses", () => {
   assert.equal(shortAddress("https://www.a.com/"), "a.com");
   assert.equal(shortAddress("https://a.com/b?c#d"), "a.com/b");

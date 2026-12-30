@@ -52,6 +52,8 @@ li { scroll-margin-top: 34px; }
 .front .title { font-weight: 600; }
 /* The only filled row is the tab in front, as in the tab bar of a browser. */
 .front { background: var(--fill-hover); }
+/* The list scrolls so far that the tabs beside the one in front also show, with their keys. */
+.front { scroll-margin: 78px 0 44px; }
 .close, .add { flex-shrink: 0; width: 24px; height: 24px; margin-right: -4px; border-radius: 50%; color: var(--quiet); font-size: 11px; line-height: 24px; text-align: center; }
 .close:hover, .add:hover { background: var(--fill-hover); color: var(--ink); }
 .add { font-size: 18px; font-weight: 300; }

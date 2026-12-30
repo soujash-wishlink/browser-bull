@@ -32,8 +32,9 @@ function rate(word, title, address) {
 
 // Returns the tabs that have every word, best first. Tabs that fit equally well,
 // and all tabs when nothing is typed, start with the one at the right end of the browser,
-// because new tabs open there.
-export function searchTabs(tabs, query) {
+// because new tabs open there. Of two best ones, the one in this window is first.
+export function searchTabs(tabs, query, hereId) {
+  const isOther = ({ windowId }) => (windowId === hereId ? 0 : 1);
   const words = plain(query).split(/\s+/).filter(Boolean);
   return tabs
     .map((tab) => {
@@ -43,7 +44,7 @@ export function searchTabs(tabs, query) {
       return { tab, score: rates.includes(0) ? -1 : rates.reduce((sum, rate) => sum + rate, 0) };
     })
     .filter(({ score }) => score >= 0)
-    .sort((a, b) => b.score - a.score || a.tab.windowId - b.tab.windowId || b.tab.index - a.tab.index)
+    .sort((a, b) => b.score - a.score || isOther(a.tab) - isOther(b.tab) || a.tab.windowId - b.tab.windowId || b.tab.index - a.tab.index)
     .map(({ tab }) => tab);
 }
 

@@ -37,4 +37,5 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
+- **Fixes in Tabs:** Enter opens the best fit of all windows, new site icons show, names stay with their window, and a few more. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.
