@@ -1,32 +1,57 @@
-// Drags the rows of the tab list. A line shows where the row will land.
+// Drags the rows of the tab list. The row follows the pointer, and the others slide away to
+// show the free place where it will land.
 const START_PX = 5; // A shorter move is a click.
 const EDGE_PX = 36; // The list scrolls while the pointer is this near to its end.
 const SCROLL_PX = 8;
+const SETTLE_MS = 160; // As long as the transition in search.css.
 
-// getRows gives the rows that can move, canDrag says if they can move now, and
-// drop(from, to, isAbove) gets the places of two rows. isBusy is true from the press to
-// the end, so that the list does not change under the pointer.
+const shift = (element, y) => (element.style.transform = y ? `translateY(${y}px)` : "");
+
+// getRows gives the rows that can move, and canDrag says if they can move now. After a drag,
+// drop(from, to, isAbove) gets the places of two rows, and then end() must draw the list
+// again. isBusy is true from the press to the end, so that nothing else changes the list.
 export function setUpDrag(list, { getRows, canDrag, drop, end }) {
   let drag = null;
 
-  function clearLine() {
-    drag.target?.classList.remove("line-above", "line-below");
-    drag.target = null;
+  // Finds the places where the row can land: before each of the other parts of the list, or
+  // at the end. A window's name is a part too, so a row can land above or below it.
+  function start(pointerId) {
+    const { row } = drag;
+    const parts = [...list.children];
+    const rows = getRows();
+    const boxes = parts.map((part) => part.getBoundingClientRect());
+    drag.from = parts.indexOf(row);
+    drag.height = boxes[drag.from].height;
+    drag.others = parts.filter((part) => part !== row);
+    // A name that sticks to the top is not in its own place, so the row before it counts.
+    const tops = parts.map((part, i) => (rows.includes(part) || i === 0 ? boxes[i].top : boxes[i - 1].bottom));
+    tops.push(boxes.at(-1).bottom);
+    drag.top = tops[drag.from];
+    drag.places = [...tops.slice(0, drag.from + 1), ...tops.slice(drag.from + 2).map((top) => top - drag.height)];
+    drag.first = rows.includes(parts[0]) ? 0 : 1; // Nothing lands above the first name.
+    drag.place = drag.from;
+    drag.startScroll = list.scrollTop;
+    drag.isMoving = true;
+    list.setPointerCapture(pointerId); // The row does not get a click after this.
+    row.classList.add("dragged");
+    list.classList.add("dragging");
+    requestAnimationFrame(scroll);
   }
 
-  // Finds the row that is nearest to the pointer, and on which side of it the pointer is.
-  function showLine() {
-    clearLine();
-    let least = Infinity;
-    for (const row of getRows()) {
-      const { top, height } = row.getBoundingClientRect();
-      const away = drag.y - (top + height / 2);
-      if (Math.abs(away) >= least) continue;
-      least = Math.abs(away);
-      drag.target = row;
-      drag.isAbove = away < 0;
+  function show() {
+    const { row, top, places, first, others, from, height } = drag;
+    const wanted = top + drag.y - drag.startY + list.scrollTop - drag.startScroll;
+    const now = Math.min(Math.max(wanted, places[first]), places.at(-1));
+    shift(row, now - top);
+    let place = first;
+    for (let i = first; i < places.length; i++) {
+      if (Math.abs(places[i] - now) < Math.abs(places[place] - now)) place = i;
     }
-    drag.target?.classList.add(drag.isAbove ? "line-above" : "line-below");
+    drag.place = place;
+    others.forEach((part, i) => {
+      if (i >= from && i < place) shift(part, -height);
+      else shift(part, i < from && i >= place ? height : 0);
+    });
   }
 
   function scroll() {
@@ -35,47 +60,53 @@ export function setUpDrag(list, { getRows, canDrag, drop, end }) {
     const step = drag.y < top + EDGE_PX ? -SCROLL_PX : drag.y > bottom - EDGE_PX ? SCROLL_PX : 0;
     if (step) {
       list.scrollTop += step;
-      showLine();
+      show();
     }
     requestAnimationFrame(scroll);
   }
 
-  function stop() {
-    if (!drag) return;
-    clearLine();
-    drag.row.classList.remove("dragged");
+  // Lets the row slide to its place, and moves the tab at the same time.
+  async function stop(isDrop) {
+    if (!drag?.isMoving) {
+      if (!drag?.isEnding) drag = null;
+      return;
+    }
+    const { row, others, places, top, from } = drag;
+    const place = isDrop ? drag.place : from;
+    drag.isMoving = false;
+    drag.isEnding = true;
+    row.classList.add("settling");
+    shift(row, places[place] - top);
+    if (!isDrop) for (const part of others) shift(part, 0);
+    const rows = getRows();
+    const below = rows.indexOf(others[place]);
+    const above = rows.indexOf(others[place - 1]);
+    const settled = new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+    if (place !== from && below >= 0) await drop(rows.indexOf(row), below, true);
+    else if (place !== from && above >= 0) await drop(rows.indexOf(row), above, false);
+    await settled;
+    await end();
     list.classList.remove("dragging");
     drag = null;
-    end();
   }
 
   list.addEventListener("pointerdown", (event) => {
     const row = event.target.closest("li");
-    if (event.button !== 0 || event.target.closest(".close") || !getRows().includes(row) || !canDrag()) return;
-    drag = { row, startY: event.clientY, y: event.clientY, target: null, isAbove: false, isMoving: false };
+    if (drag || event.button !== 0 || event.target.closest(".close") || !getRows().includes(row) || !canDrag()) return;
+    drag = { row, startY: event.clientY, y: event.clientY, isMoving: false, isEnding: false };
   });
   list.addEventListener("pointermove", (event) => {
-    if (!drag) return;
-    if (event.buttons === 0) return stop(); // The button went up outside of the panel.
+    if (!drag || drag.isEnding) return;
+    if (event.buttons === 0) return stop(false); // The button went up outside of the panel.
     drag.y = event.clientY;
     if (!drag.isMoving) {
       if (Math.abs(drag.y - drag.startY) < START_PX) return;
-      drag.isMoving = true;
-      list.setPointerCapture(event.pointerId); // The row does not get a click after this.
-      drag.row.classList.add("dragged");
-      list.classList.add("dragging");
-      requestAnimationFrame(scroll);
+      start(event.pointerId);
     }
-    showLine();
+    show();
   });
-  list.addEventListener("pointerup", () => {
-    if (!drag) return;
-    const { row, target, isAbove, isMoving } = drag;
-    const rows = getRows();
-    if (isMoving && target && target !== row) drop(rows.indexOf(row), rows.indexOf(target), isAbove);
-    stop();
-  });
-  list.addEventListener("pointercancel", stop);
+  list.addEventListener("pointerup", () => stop(true));
+  list.addEventListener("pointercancel", () => stop(false));
 
-  return { isBusy: () => drag !== null, cancel: stop };
+  return { isBusy: () => drag !== null, cancel: () => stop(false) };
 }

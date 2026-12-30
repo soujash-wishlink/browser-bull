@@ -43,11 +43,12 @@ li { scroll-margin-top: 34px; }
 .heading strong { color: var(--ink); font-weight: 600; }
 .detail { flex: 1; }
 .sure { width: auto; padding: 0 10px; border-radius: 12px; background: var(--fill); color: var(--wrong); font-weight: 600; }
-.dragging { cursor: grabbing; user-select: none; }
-.dragging li { cursor: grabbing; }
-.dragged { opacity: 0.4; }
-.line-above::after, .line-below::after { position: absolute; right: 8px; left: 8px; height: 2px; border-radius: 1px; background: var(--accent); content: ""; }
-.line-above::after { top: -1px; }
-.line-below::after { bottom: -1px; }
+.dragging, .dragging li { cursor: grabbing; }
+.dragging { user-select: none; }
+.dragging li:not(.dragged), .settling { transition: transform 160ms ease; }
+.dragged, .dragged[aria-selected="true"] { z-index: 2; background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgb(0 0 0 / 0.18); }
+@media (prefers-reduced-motion: reduce) {
+  .dragging li:not(.dragged), .settling { transition: none; }
+}
 b { color: var(--accent); font-weight: 700; }
 p { padding: 20px; color: var(--quiet); }

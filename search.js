@@ -191,7 +191,7 @@ const drag = setUpDrag(list, {
   getRows: () => items,
   canDrag: () => query.value.trim() === "",
   drop: (from, to, isAbove) => moveTab(found[from], found[to], isAbove),
-  end: refreshSoon,
+  end: refresh,
 });
 
 async function moveTab(tab, target, isAbove) {
@@ -207,13 +207,15 @@ async function moveTab(tab, target, isAbove) {
 }
 
 // The side panel can stay open while the tabs change.
-let refresh = null;
+let refreshTimer = null;
+function refresh() {
+  open = readTabs();
+  return render(found[selected]?.id, selected);
+}
 function refreshSoon() {
-  clearTimeout(refresh);
-  refresh = setTimeout(() => {
-    if (drag.isBusy()) return; // The end of the drag calls this again.
-    open = readTabs();
-    render(found[selected]?.id, selected);
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(() => {
+    if (!drag.isBusy()) refresh(); // The end of a drag does it too.
   }, 150);
 }
 for (const event of ["onActivated", "onCreated", "onRemoved", "onMoved", "onAttached", "onDetached"]) {
