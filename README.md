@@ -21,8 +21,8 @@ toolbar icon.
   the tools if they were open. Type a few letters of the title or the address, choose with
   the arrow keys, and press Enter to go to the tab. Enter alone goes back to the last tab. A
   click goes to a tab too, and the list stays open for the next one. The
-  newest tab, at the right end of the browser, is at the top, and a dot marks the one in
-  front. **✕** closes a tab. Drag a tab to change its place, also to another window. With more
+  newest tab, at the right end of the browser, is at the top, and the one in
+  front is highlighted. **✕** closes a tab. Drag a tab to change its place, also to another window. With more
   than one window, each has a number, in the order in which you opened them, and its own **✕**
   that asks before it closes all tabs. When you type, the best fit is first.
 - **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**
