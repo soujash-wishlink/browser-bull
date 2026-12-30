@@ -164,11 +164,13 @@ async function getRecordHint({ id }) {
 
 const NO_PAGE = "No video on this page";
 // The section with both video rows. It opens by itself if one of them works or has a
-// result, until the user opens or closes it. Closed, it says what happens inside.
+// result, until the user opens or closes a section. Closed, it says what happens inside.
 const videos = byId("videos");
 const videoStates = {};
 let isTouched = false;
-videos.querySelector("summary").addEventListener("click", () => (isTouched = true));
+for (const summary of document.querySelectorAll("summary")) {
+  summary.addEventListener("click", () => (isTouched = true));
+}
 
 async function showVideoNote() {
   const { id, url } = await page;
