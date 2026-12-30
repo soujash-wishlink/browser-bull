@@ -1,4 +1,4 @@
-import { fixedKeys, videoKeys } from "./keys.js";
+import { fixedKeys, splitKeys, videoKeys } from "./keys.js";
 import { hasVideo, videoTitle } from "./page-video.js";
 import { createPeek } from "./peek.js";
 import { createRange } from "./range.js";
@@ -254,33 +254,41 @@ chrome.tabs.onUpdated.addListener((id, { url, title, status }) => {
 });
 setUpSide("tools");
 
-// The keys that are set in Chrome now, with short names.
+// The keys that are set in Chrome now, with short names. The two cards at the top show
+// their own keys.
 const KEYS = {
   _execute_action: "Open tools",
-  "copy-title": "Copy title",
-  screenshot: "Screenshot",
   "search-tabs": "Search tabs",
   "close-duplicates": "Close duplicates",
-  "copy-for-ai": "Copy as text",
+  "copy-title": "Copy title",
 };
 const VIDEO_KEYS = {
-  faster: "Play faster",
-  slower: "Play slower",
+  faster: "Video faster",
+  slower: "Video slower",
   normal: "Normal speed",
   float: "Float video",
 };
 Promise.all([chrome.commands.getAll(), fixedKeys(), videoKeys()]).then(([commands, fixed, video]) => {
-  for (const [name, label] of Object.entries({ ...KEYS, ...VIDEO_KEYS })) {
-    const { shortcut } = commands.find((command) => command.name === name) ?? {};
-    const key = document.createElement("kbd");
-    key.textContent = shortcut || fixed[name] || video[name] || "–";
-    const tile = document.querySelector(`[data-key="${name}"]`);
-    if (tile) tile.textContent = key.textContent;
-    const item = document.createElement("span");
-    item.className = "key";
-    item.append(key, label);
-    byId("shortcuts").append(item);
-  }
+  const keyOf = (name) =>
+    commands.find((command) => command.name === name)?.shortcut || fixed[name] || video[name] || "–";
+  const draw = (id, names) => {
+    for (const [name, label] of Object.entries(names)) {
+      const row = document.createElement("div");
+      const term = document.createElement("dt");
+      const value = document.createElement("dd");
+      term.textContent = label;
+      for (const text of splitKeys(keyOf(name))) {
+        const key = document.createElement("kbd");
+        key.textContent = text;
+        value.append(key);
+      }
+      row.append(term, value);
+      byId(id).append(row);
+    }
+  };
+  draw("browser-keys", KEYS);
+  draw("video-keys", VIDEO_KEYS);
+  for (const key of document.querySelectorAll("[data-key]")) key.textContent = keyOf(key.dataset.key);
 });
 
 byId("shortcuts").addEventListener("click", () => {

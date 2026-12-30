@@ -33,8 +33,8 @@ toolbar icon.
 - **Press Option+P** (Alt+P on Windows and Linux) to float the video in a small window
   that stays on top while you use other tabs and apps. Press it again, in any tab, to
   put the video back. If the video is in a frame from another site, click it first.
-- **The keys** are under **Shortcuts** in the panel. Click them to open a page where you
-  can change them.
+- **The keys** are under **Shortcuts** in the panel. Click **Change** to see all of them and
+  to change them.
 
 To have the side panel on the left, open Chrome's settings, **Appearance**, **Side panel
 position**. Chrome uses it for all side panels.
