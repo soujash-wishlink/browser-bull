@@ -101,7 +101,7 @@ export function setUpDrag(list, { getRows, canDrag, drop, zone, leave, end }) {
 
   list.addEventListener("pointerdown", (event) => {
     const row = event.target.closest("li");
-    if (drag || event.button !== 0 || event.target.closest(".close") || !getRows().includes(row) || !canDrag()) return;
+    if (drag || event.button !== 0 || event.target.closest(".close, .play") || !getRows().includes(row) || !canDrag()) return;
     drag = { row, startY: event.clientY, y: event.clientY, isMoving: false, isEnding: false };
   });
   list.addEventListener("pointermove", (event) => {

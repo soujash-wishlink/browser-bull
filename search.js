@@ -1,4 +1,5 @@
 import { leave, setUpSide, VISIT } from "./side-page.js";
+import { toggleVideo, videoOf, watchVideos } from "./search-videos.js";
 import { setUpDrag } from "./search-drag.js";
 import { dropIndex, findLast, groupByWindow, markMatches, searchTabs, siteName } from "./match.js";
 
@@ -61,6 +62,18 @@ function fill(element, text) {
   }
 }
 
+// The button of a tab with a video.
+function drawPlay(button, tabId) {
+  const state = videoOf(tabId);
+  button.hidden = !state;
+  button.classList.toggle("playing", state === "playing");
+  button.title = state === "playing" ? "Pause the video" : "Play the video";
+}
+watchVideos((tabId) => {
+  const item = items[found.findIndex(({ id }) => id === tabId)];
+  if (item) drawPlay(item.querySelector(".play"), tabId);
+});
+
 function createItem(tab, index, isFront) {
   const item = document.createElement("li");
   item.id = `tab-${index}`;
@@ -83,11 +96,18 @@ function createItem(tab, index, isFront) {
     event.stopPropagation(); // The row goes to the tab.
     closeTab(tab, index);
   });
+  const play = document.createElement("span");
+  play.className = "play";
+  play.addEventListener("click", (event) => {
+    event.stopPropagation();
+    toggleVideo(tab.id);
+  });
+  drawPlay(play, tab.id);
   if (isFront) {
     item.classList.add("front");
     item.setAttribute("aria-current", "true");
   }
-  item.append(icon, title, address, close);
+  item.append(icon, title, address, play, close);
   item.title = tab.url;
   item.addEventListener("mousemove", () => index !== selected && select(index));
   item.addEventListener("click", () => visit(tab, index));

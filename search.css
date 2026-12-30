@@ -52,6 +52,11 @@ li { scroll-margin-top: 34px; }
 .front { background: var(--fill-hover); }
 .close { flex-shrink: 0; width: 24px; height: 24px; margin-right: -4px; border-radius: 50%; color: var(--quiet); font-size: 11px; line-height: 24px; text-align: center; }
 .close:hover { background: var(--fill-hover); color: var(--ink); }
+.play { display: grid; flex-shrink: 0; place-items: center; width: 24px; height: 24px; margin-right: -8px; border-radius: 50%; background: var(--fill); }
+.play:hover { background: var(--fill-hover); }
+.play::before { width: 8px; height: 10px; margin-left: 2px; background: var(--ink); content: ""; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.play.playing::before { margin-left: 0; clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+.front .play { background: var(--ground); }
 .front .close:hover { background: var(--ground); }
 .heading strong { color: var(--ink); font-weight: 600; }
 .detail { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
