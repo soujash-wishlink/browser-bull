@@ -2,13 +2,16 @@
 import { shortError } from "./errors.js";
 import { showNotice } from "./notice.js";
 import { SPEEDS, findRecordable, record } from "./record.js";
-import { PROTECTED, createSaver } from "./saver.js";
+import { PLAYER, PROTECTED, createSaver, findConflict } from "./saver.js";
 
-const saver = createSaver("record", { start });
+const saverOf = createSaver("record", { start });
 
 async function start(tab) {
+  const saver = saverOf(tab.id);
   if (saver.port) return;
-  const { port, isMine, say, end } = saver.open(tab);
+  const text = findConflict(PLAYER, saver);
+  if (text) return saver.task.set({ running: false, url: tab.url, text });
+  const { port, isMine, say, end } = saver.open(tab, null); // It does not play yet.
   say({ text: "Starting…" });
   port.onMessage.addListener(({ file, id, error }) => {
     if (error) console.log("Recording failed:", error);
@@ -26,6 +29,9 @@ async function start(tab) {
     });
     if (!isMine()) return;
     saver.pick = null;
+    const conflict = findConflict(PLAYER, saver); // Another tab was faster.
+    if (conflict) return end({ text: conflict });
+    saver.work = PLAYER;
     say({ text: "Starting…" });
     let isFinishing = false;
     const from = { ...found, speed: choices[choice].speed, part };

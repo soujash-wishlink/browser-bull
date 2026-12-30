@@ -13,10 +13,12 @@ const start = byId("start");
 const status = byId("status");
 const NOTE = "Uses up to 60 MB";
 
-const port = chrome.runtime.connect();
 const page = chrome.tabs
   .query({ active: true, lastFocusedWindow: true })
   .then(([{ id, windowId, url = "", title = "" } = {}]) => ({ id, windowId, url, title }));
+
+// The panel shows only the downloads of its own tab.
+const port = chrome.runtime.connect({ name: String((await page).id) });
 
 // The video on the page shows the part while the user moves the slider, but not during
 // a save or a recording, because these can use the same video.
@@ -55,7 +57,7 @@ function createRow(name, startLabel, goLabel, notHere, hintFor) {
   const box = byId(`${name}-choices`);
 
   async function startChoice() {
-    const message = { name, action: "choose", choice: selected, part: range.read() };
+    const message = { name, action: "choose", tab: await page, choice: selected, part: range.read() };
     go.disabled = true; // Only one click counts.
     await peek.back();
     port.postMessage(message);

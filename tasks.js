@@ -1,47 +1,73 @@
-// The long tasks that the popup shows, such as a video download. Each task has a
-// state, and the popup can start it, cancel it or show its file.
+// The long tasks that the popup shows, such as a video download. Each tab has its own
+// state of a task, and its popup can start it, cancel it or show its file.
 import { createTimer } from "./time-left.js";
 
 const tasks = {};
-let popup = null; // The port of the open popup.
+const popups = new Set(); // The ports of the open popups. The name is the id of the tab.
 
+// Returns of(tabId), which gives the task of one tab.
 export function createTask(name, actions) {
-  const getLeft = createTimer();
-  const task = {
-    state: null, // { running, url, text, percent, left, file }
-    set(state) {
-      state.left = getLeft(state.percent, Date.now());
-      task.state = state;
-      popup?.postMessage({ name, state });
-      if (!state.running) chrome.storage.session.set({ [name]: state });
-    },
-    ...actions,
-  };
+  const tabs = new Map(); // Tab id to its task.
+
   // Chrome stops the worker when it is idle, so a finished task is also kept in
   // session storage.
-  task.restored = chrome.storage.session.get(name).then((saved) => {
-    task.state ??= saved[name] ?? null;
+  function save() {
+    const finished = [...tabs].filter(([, { state }]) => state && !state.running);
+    chrome.storage.session.set({
+      [name]: Object.fromEntries(finished.map(([tabId, { state }]) => [tabId, state])),
+    });
+  }
+
+  function of(tabId) {
+    if (tabs.has(tabId)) return tabs.get(tabId);
+    const getLeft = createTimer();
+    const task = {
+      state: null, // { running, url, text, percent, left, file }
+      set(state) {
+        state.left = getLeft(state.percent, Date.now());
+        task.state = state;
+        for (const popup of popups) {
+          if (popup.name === String(tabId)) popup.postMessage({ name, state });
+        }
+        if (!state.running) save();
+      },
+    };
+    tabs.set(tabId, task);
+    return task;
+  }
+
+  const restored = chrome.storage.session.get(name).then(({ [name]: saved = {} }) => {
+    for (const [tabId, state] of Object.entries(saved)) of(Number(tabId)).state ??= state;
   });
-  tasks[name] = task;
-  return task;
+
+  // A task that still runs stays in the list, so that isWorking sees it.
+  chrome.tabs.onRemoved.addListener(async (tabId) => {
+    await restored;
+    if (tabs.get(tabId)?.state?.running) return;
+    if (tabs.delete(tabId)) save();
+  });
+
+  tasks[name] = { of, tabs, actions, restored };
+  return of;
 }
 
-// Says if a task runs now.
-export const isWorking = () => Object.values(tasks).some(({ state }) => state?.running);
+// Says if a task runs now, in any tab.
+export const isWorking = () =>
+  Object.values(tasks).some(({ tabs }) => [...tabs.values()].some(({ state }) => state?.running));
 
 chrome.runtime.onConnect.addListener((port) => {
-  popup = port;
-  for (const [name, task] of Object.entries(tasks)) {
-    task.restored.then(() => {
-      if (task.state && popup === port) port.postMessage({ name, state: task.state });
+  popups.add(port);
+  const tabId = Number(port.name);
+  for (const [name, { of, restored }] of Object.entries(tasks)) {
+    restored.then(() => {
+      const { state } = of(tabId);
+      if (state && popups.has(port)) port.postMessage({ name, state });
     });
   }
   port.onMessage.addListener(async (message) => {
     const { name, action, tab } = message;
     await tasks[name].restored;
-    tasks[name][action](tab, message);
+    tasks[name].actions[action](tab, message);
   });
-  port.onDisconnect.addListener(() => {
-    if (popup === port) popup = null;
-  });
+  port.onDisconnect.addListener(() => popups.delete(port));
 });

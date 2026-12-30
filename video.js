@@ -3,7 +3,7 @@ import { OUTDATED, shortError } from "./errors.js";
 import { videoTitle } from "./page-video.js";
 import { collect, openPlayer } from "./parts.js";
 import { findRecordable } from "./record.js";
-import { PROTECTED, createSaver } from "./saver.js";
+import { DOWNLOAD, PLAYER, PROTECTED, UPDATE, createSaver, findConflict } from "./saver.js";
 import { formatSize } from "./size.js";
 import { getStreams } from "./streams.js";
 import { canUpdate, update } from "./update.js";
@@ -19,18 +19,23 @@ const FINAL = [
   PROTECTED,
   "This video has no sound",
 ];
-const saver = createSaver("video", { start, collect: collectParts, update: updateDownloader });
-const { task } = saver;
+const saverOf = createSaver("video", { start, collect: collectParts, update: updateDownloader });
 
 function start(tab) {
-  if (!saver.port) download(tab, { url: tab.url, choose: true });
+  const saver = saverOf(tab.id);
+  if (saver.port) return;
+  const text = findConflict(DOWNLOAD, saver);
+  if (text) return saver.task.set({ running: false, url: tab.url, text });
+  download(tab, { url: tab.url, choose: true });
 }
 
 // Saves the video with yt-dlp. If it can't use the page, it uses the video lists that
 // the page loaded. The problem is the text of the first try, if this is the second.
 function download(tab, message, problem = null) {
   const { url } = tab;
-  const port = saver.connect();
+  const saver = saverOf(tab.id);
+  const { task } = saver;
+  const port = saver.connect(DOWNLOAD);
   let result = {};
   let onlySound = false;
   let size = ""; // For example " 84 MB".
@@ -82,23 +87,30 @@ function download(tab, message, problem = null) {
 }
 
 // Returns true if an update can help, and shows the button for it.
-async function offerUpdate({ url }) {
-  const port = saver.connect();
+async function offerUpdate({ id, url }) {
+  const saver = saverOf(id);
+  const port = saver.connect(DOWNLOAD);
   const isUseful = await canUpdate(port);
   if (saver.port !== port) return true; // The user did something else.
   saver.port = null;
   port.disconnect();
   const state = isUseful ? { text: OUTDATED, other: "update" } : { text: "Can't get this video" };
-  task.set({ running: false, url, ...state });
+  saver.task.set({ running: false, url, ...state });
   return isUseful;
 }
 
 function updateDownloader(tab) {
-  if (!saver.port) update(saver.open(tab));
+  const saver = saverOf(tab.id);
+  if (saver.port) return;
+  const text = findConflict(UPDATE, saver);
+  if (text) return saver.task.set({ running: false, url: tab.url, text, other: "update" });
+  update(saver.open(tab, UPDATE));
 }
 
 // If the page plays the video, the button can get it in another way.
 async function offerParts({ id, url }) {
+  const saver = saverOf(id);
+  const { task } = saver;
   const found = await findRecordable(id);
   if (!found || saver.port || task.state?.url !== url) return;
   if (found.isProtected) return task.set({ running: false, url, text: PROTECTED });
@@ -108,8 +120,11 @@ async function offerParts({ id, url }) {
 
 // Gets the parts of the video that the player of the page loads.
 async function collectParts(tab) {
+  const saver = saverOf(tab.id);
   if (saver.port) return;
-  const { port, isMine, say, end } = saver.open(tab);
+  const text = findConflict(PLAYER, saver);
+  if (text) return saver.task.set({ running: false, url: tab.url, text, other: "collect" });
+  const { port, isMine, say, end } = saver.open(tab, PLAYER);
   say({ text: "Loading the page again…" });
   port.onMessage.addListener(({ file, id, error }) => {
     if (!error) return end({ file, id, text: "Saved to Downloads" });

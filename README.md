@@ -201,6 +201,11 @@ It uses the internet only after you click. Homebrew can also update the programs
 yt-dlp needs. Then press **Check** again. If there is no newer version yet, the panel
 says so.
 
+Each tab has its own download, and the panel shows only the one of the tab in front.
+Several tabs can save at the same time, and they share your internet speed. A download
+continues if you go to another tab or close its tab. **Get** and **Record** work in only
+one tab at a time, because they play the video.
+
 Videos go to your Downloads folder, as MP4, with the quality in the file name. When a download is finished, the
 button changes to **Open**, which shows the video in Finder.
 Closing the popup does not stop a download, but quitting Chrome does.
