@@ -1,5 +1,6 @@
 import { leave, setUpSide } from "./side-page.js";
-import { findLast, groupByWindow, markMatches, searchTabs, siteName } from "./match.js";
+import { setUpDrag } from "./search-drag.js";
+import { dropIndex, findLast, groupByWindow, markMatches, searchTabs, siteName } from "./match.js";
 
 const query = document.getElementById("query");
 const list = document.getElementById("list");
@@ -91,11 +92,38 @@ function createItem(tab, index, isFront) {
   return item;
 }
 
-function createHeading(name) {
+// Closing a window closes many tabs, so the first click only asks.
+const ASK_MS = 4000;
+let asked = null; // The window that the user can close with one more click.
+let askTimer = null;
+function askToClose(windowId) {
+  clearTimeout(askTimer);
+  asked = windowId;
+  if (windowId !== null) askTimer = setTimeout(() => askToClose(null), ASK_MS);
+  render(found[selected]?.id, selected);
+}
+
+function createHeading({ id, name, isHere, count }) {
   const heading = document.createElement("li");
   heading.className = "heading";
   heading.setAttribute("role", "presentation");
-  heading.textContent = name;
+  const label = document.createElement("strong");
+  label.textContent = name;
+  const tabs = `${count} ${count === 1 ? "tab" : "tabs"}`;
+  const detail = document.createElement("span");
+  detail.className = "detail";
+  detail.textContent = isHere ? `${tabs}, this window` : tabs;
+  const close = document.createElement("span");
+  const isAsked = asked === id;
+  close.className = isAsked ? "close sure" : "close";
+  close.textContent = isAsked ? `Close ${tabs}?` : "✕";
+  close.title = isAsked ? "" : `Close ${name}`;
+  close.addEventListener("click", ({ detail: clicks }) => {
+    if (!isAsked) askToClose(id);
+    else if (clicks === 1) chrome.windows.remove(id).catch(() => {}); // Not the end of a double click.
+  });
+  heading.addEventListener("mousedown", (event) => event.preventDefault()); // The search keeps the keys.
+  heading.append(label, detail, close);
   return heading;
 }
 
@@ -113,13 +141,13 @@ function select(index) {
 // best fit, or the last used tab, so that Enter alone goes back to it.
 async function render(keptId, place) {
   const { tabs, windowId, frontId, hasOthers } = await open;
-  const groups = groupByWindow(searchTabs(tabs, query.value), windowId);
+  const groups = groupByWindow(searchTabs(tabs, query.value), tabs, windowId);
   found = groups.flatMap((group) => group.tabs);
   items = found.map((tab, index) => createItem(tab, index, tab.id === frontId));
   list.replaceChildren(
     ...groups.flatMap((group) => {
       const rows = group.tabs.map((tab) => items[found.indexOf(tab)]);
-      return hasOthers ? [createHeading(group.name), ...rows] : rows;
+      return hasOthers ? [createHeading(group), ...rows] : rows;
     }),
   );
   list.hidden = found.length === 0;
@@ -158,11 +186,32 @@ async function closeTab({ id }, index) {
   render(undefined, index);
 }
 
+// While the user types, the list is not in the order of the browser.
+const drag = setUpDrag(list, {
+  getRows: () => items,
+  canDrag: () => query.value.trim() === "",
+  drop: (from, to, isAbove) => moveTab(found[from], found[to], isAbove),
+  end: refreshSoon,
+});
+
+async function moveTab(tab, target, isAbove) {
+  const place = { windowId: target.windowId, index: dropIndex(tab, target, isAbove) };
+  const isFront = items[found.indexOf(tab)].classList.contains("front");
+  try {
+    await chrome.tabs.move(tab.id, place);
+    // The front tab stays in front when it goes to another window.
+    if (isFront && tab.windowId !== target.windowId) await chrome.tabs.update(tab.id, { active: true });
+  } catch (error) {
+    console.log("The browser did not move the tab:", error); // Such as to a private window.
+  }
+}
+
 // The side panel can stay open while the tabs change.
 let refresh = null;
 function refreshSoon() {
   clearTimeout(refresh);
   refresh = setTimeout(() => {
+    if (drag.isBusy()) return; // The end of the drag calls this again.
     open = readTabs();
     render(found[selected]?.id, selected);
   }, 150);
@@ -183,7 +232,7 @@ function useKey(key) {
   if (step) {
     if (found.length > 0) select((selected + step + found.length) % found.length);
   } else if (key === "Enter") jump(found[selected]);
-  else if (key === "Escape") leave();
+  else if (key === "Escape") drag.isBusy() ? drag.cancel() : leave();
   else return false;
   return true;
 }

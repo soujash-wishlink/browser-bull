@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findLast, groupByWindow, markMatches, searchTabs, shortAddress, siteName } from "../match.js";
+import { dropIndex, findLast, groupByWindow, markMatches, searchTabs, shortAddress, siteName } from "../match.js";
 
 const tab = (title, url, index = 0, windowId = 1) => ({ title, url, index, windowId });
 const titles = (tabs, query) => searchTabs(tabs, query).map(({ title }) => title);
@@ -11,10 +11,10 @@ const TABS = [
   tab("New Tab", "chrome://newtab/", 1),
 ];
 
-test("shows all tabs in the order of the browser when nothing is typed", () => {
-  assert.deepEqual(titles(TABS, " ").map((title) => title.slice(0, 3)), ["New", "Inb", "Caf", "Fix"]);
+test("starts with the newest tab when nothing is typed", () => {
+  assert.deepEqual(titles(TABS, " ").map((title) => title.slice(0, 3)), ["Fix", "Caf", "Inb", "New"]);
   const two = [tab("b", "", 1, 2), tab("d", "", 0, 3), tab("a", "", 0, 2)];
-  assert.deepEqual(titles(two, ""), ["a", "b", "d"]);
+  assert.deepEqual(titles(two, ""), ["b", "a", "d"]);
 });
 
 test("finds a tab by its title or its address", () => {
@@ -48,12 +48,30 @@ test("marks the letters that were found", () => {
   assert.equal(show("Docs", ""), "Docs");
 });
 
-test("puts the tabs of this window first", () => {
-  const list = [{ id: 1, windowId: 7 }, { id: 2, windowId: 5 }, { id: 3, windowId: 7 }, { id: 4, windowId: 5 }];
-  const show = (groups) => groups.map(({ name, tabs }) => `${name}: ${tabs.map(({ id }) => id)}`);
-  assert.deepEqual(show(groupByWindow(list, 5)), ["This window: 2,4", "Other windows: 1,3"]);
-  assert.deepEqual(show(groupByWindow(list, 9)), ["Other windows: 1,2,3,4"]);
-  assert.deepEqual(groupByWindow([], 5), []);
+test("numbers the windows and puts this one first", () => {
+  const all = [{ id: 1, windowId: 7 }, { id: 2, windowId: 5 }, { id: 3, windowId: 7 }, { id: 4, windowId: 12 }];
+  const show = (found, here) =>
+    groupByWindow(found, all, here).map(({ name, isHere, count, tabs }) => `${name}${isHere ? "*" : ""} ${count}: ${tabs.map(({ id }) => id)}`);
+  assert.deepEqual(show(all, 7), ["Window 2* 2: 1,3", "Window 1 1: 2", "Window 3 1: 4"]);
+  assert.deepEqual(show([all[3], all[2]], 5), ["Window 2 2: 3", "Window 3 1: 4"]);
+  assert.deepEqual(groupByWindow([], [], 5), []);
+});
+
+test("finds the place in the browser for a dropped tab", () => {
+  const strip = ["a", "b", "c", "d"];
+  const at = (name, windowId = 1) => ({ name, windowId, index: strip.indexOf(name) });
+  const move = (name, target, isAbove) => {
+    const left = strip.filter((other) => other !== name);
+    left.splice(dropIndex(at(name), at(target), isAbove), 0, name);
+    return left.reverse().join(""); // As in the list.
+  };
+  assert.equal(move("a", "d", true), "adcb");
+  assert.equal(move("a", "c", false), "dcab");
+  assert.equal(move("d", "a", false), "cbad");
+  assert.equal(move("d", "b", true), "cdba");
+  assert.equal(move("b", "c", false), "dcba");
+  assert.equal(dropIndex(at("a", 2), at("c"), true), 3);
+  assert.equal(dropIndex(at("a", 2), at("c"), false), 2);
 });
 
 test("finds the tab that was in front before", () => {

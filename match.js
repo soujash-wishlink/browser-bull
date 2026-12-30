@@ -31,7 +31,8 @@ function rate(word, title, address) {
 }
 
 // Returns the tabs that have every word, best first. Tabs that fit equally well,
-// and all tabs when nothing is typed, are in the order of the browser.
+// and all tabs when nothing is typed, start with the one at the right end of the browser,
+// because new tabs open there.
 export function searchTabs(tabs, query) {
   const words = plain(query).split(/\s+/).filter(Boolean);
   return tabs
@@ -42,7 +43,7 @@ export function searchTabs(tabs, query) {
       return { tab, score: rates.includes(0) ? -1 : rates.reduce((sum, rate) => sum + rate, 0) };
     })
     .filter(({ score }) => score >= 0)
-    .sort((a, b) => b.score - a.score || a.tab.windowId - b.tab.windowId || a.tab.index - b.tab.index)
+    .sort((a, b) => b.score - a.score || a.tab.windowId - b.tab.windowId || b.tab.index - a.tab.index)
     .map(({ tab }) => tab);
 }
 
@@ -54,14 +55,28 @@ export function findLast(tabs, windowId, frontId) {
   return byUse.find((tab) => tab.windowId === windowId) ?? byUse[0];
 }
 
-// Puts the tabs of this window before the others, and keeps the order in both groups.
-// Returns [{ name, tabs }] without empty groups.
-export function groupByWindow(tabs, windowId) {
-  const isHere = (tab) => tab.windowId === windowId;
-  return [
-    { name: "This window", tabs: tabs.filter(isHere) },
-    { name: "Other windows", tabs: tabs.filter((tab) => !isHere(tab)) },
-  ].filter((group) => group.tabs.length > 0);
+// Puts the found tabs in one group for each window, this window first. The browser gives no
+// numbers, so the windows count from 1 in the order in which they were opened. The number of
+// a window comes from all tabs, so that it stays the same while the user types.
+export function groupByWindow(found, all, hereId) {
+  const ids = [...new Set(all.map(({ windowId }) => windowId))].sort((a, b) => a - b);
+  return ids
+    .map((id, i) => ({
+      id,
+      name: `Window ${i + 1}`,
+      isHere: id === hereId,
+      count: all.filter(({ windowId }) => windowId === id).length,
+      tabs: found.filter(({ windowId }) => windowId === id),
+    }))
+    .filter(({ tabs }) => tabs.length > 0)
+    .sort((a, b) => b.isHere - a.isHere);
+}
+
+// The place in the browser for a tab that lands above or below another one in the list. The
+// list is turned around, so above in the list is to the right in the browser.
+export function dropIndex(tab, target, isAbove) {
+  const isBefore = tab.windowId === target.windowId && tab.index < target.index;
+  return target.index - (isBefore ? 1 : 0) + (isAbove ? 1 : 0);
 }
 
 // Splits a text into parts, and marks the letters that a word of the query found.
