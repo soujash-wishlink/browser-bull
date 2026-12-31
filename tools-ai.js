@@ -8,20 +8,17 @@ export function setUpAiRow(getPage) {
 
   button.addEventListener("click", async () => {
     button.disabled = true;
-    button.classList.remove("done");
     clearTimeout(timer);
     try {
       const text = await describePage(getPage());
       await navigator.clipboard.writeText(text);
       note.textContent = `Copied, ${countTokens(text).toLocaleString("en")} tokens`;
-      button.classList.add("done");
     } catch (error) {
       note.textContent = error instanceof NotReadable ? error.message : COPY_FAILED;
     } finally {
       button.disabled = false;
       timer = setTimeout(() => {
         note.textContent = "";
-        button.classList.remove("done");
       }, NOTICE_MS);
     }
   });

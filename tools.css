@@ -175,7 +175,6 @@ progress:indeterminate {
 .keys button:disabled { color: inherit; opacity: 0.5; }
 .keys .note { position: absolute; inset: 0; display: flex; align-items: center; line-height: 1.2; }
 .keys button:has(.note:not(:empty)) > :not(.note) { visibility: hidden; }
-.keys .done .note { color: var(--good); }
 .keys kbd { min-width: 22px; padding: 2px 6px; }
 kbd {
   min-width: 30px;
