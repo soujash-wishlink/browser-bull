@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dropIndex, findLast, groupByWindow, keyNumber, markMatches, neighborOf, searchTabs, shortAddress, siteName } from "../match.js";
+import { dropIndex, findLast, groupByWindow, keyNumber, markMatches, neighborOf, searchClose, searchTabs, shortAddress, siteName } from "../match.js";
 
 const tab = (title, url, index = 0, windowId = 1) => ({ title, url, index, windowId });
 const titles = (tabs, query) => searchTabs(tabs, query).map(({ title }) => title);
@@ -109,4 +109,14 @@ test("finds the tab that was in front before", () => {
   assert.equal(findLast(list, 5, 1).id, 3);
   assert.equal(findLast([list[0], list[3]], 5, 1), undefined);
   assert.equal(findLast([list[0]], 5, 1), undefined);
+});
+
+test("finds a tab with a small typo", () => {
+  const list = [tab("Clipboard - Web APIs", "https://developer.mozilla.org/"), tab("Pull requests", "https://github.com/"), tab("Node.js", "https://nodejs.org/")];
+  const show = (query) => searchClose(list, query).map(({ title }) => title);
+  assert.deepEqual(show("clipbord"), ["Clipboard - Web APIs"]);
+  assert.deepEqual(show("pull reqeust"), ["Pull requests"]);
+  assert.deepEqual(show("gihtub"), ["Pull requests"]);
+  assert.deepEqual(show("code"), []); // Too short: it could be many words.
+  assert.deepEqual(show("wikipedia"), []);
 });

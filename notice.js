@@ -1,10 +1,26 @@
 // Shows a small message on a page. It goes away by itself.
+import { showBadge } from "./badge.js";
+
 export async function showNotice(tabId, text, frameId = 0) {
   try {
     await chrome.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, func: notice, args: [text] });
   } catch {
-    // The tab is closed, or Chrome blocks the page, such as the Web Store.
+    // The tab is closed, or Chrome blocks the page, such as its own pages and the Web Store.
+    if (frameId === 0) await showElsewhere(tabId, text);
   }
+}
+
+const GOOD = /\b(copied|closed|kept|no duplicate|(?<!not )saved|saving|is now version)\b/i;
+export const signOf = (text) => (GOOD.test(text) ? "✓" : "!");
+
+// The side panel shows the message if it is open in this window. If not, the icon shows a sign,
+// with the message as its title.
+async function showElsewhere(tabId, text) {
+  const tab = await chrome.tabs.get(tabId).catch(() => null);
+  if (!tab?.active) return;
+  const panelNotice = { windowId: tab.windowId, text };
+  const isShown = await chrome.runtime.sendMessage({ panelNotice }).catch(() => false);
+  if (!isShown) await showBadge(tabId, signOf(text), text);
 }
 
 // This runs in the page.

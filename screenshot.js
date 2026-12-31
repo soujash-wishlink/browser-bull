@@ -35,7 +35,8 @@ function tell(windowId, running, text) {
 }
 
 async function start(tab) {
-  if (!/^https?:/.test(tab?.url ?? "")) return;
+  if (!tab) return;
+  if (!/^https?:/.test(tab.url ?? "")) return showNotice(tab.id, "Can't take a screenshot of this page");
   if (run) {
     // The key again stops it. A key that is held down repeats, so wait a second.
     if (Date.now() - run.time > 1000) run.cancelled = true;

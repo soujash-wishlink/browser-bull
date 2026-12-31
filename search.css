@@ -35,6 +35,8 @@ li { position: relative; display: flex; align-items: center; gap: 12px; height: 
   font-size: 12px;
 }
 .heading::before { width: 10px; content: "›"; font-size: 16px; line-height: 12px; text-align: center; transform: rotate(90deg); }
+.plain { cursor: default; }
+.plain::before { display: none; }
 .folded::before { transform: none; }
 .heading:hover::before { color: var(--ink); }
 li + .heading { margin-top: 6px; border-top: 1px solid var(--line); }
@@ -136,4 +138,3 @@ li:has(.media:not([hidden])) .address { display: none; }
 .dragged.leaving { box-shadow: none; opacity: 0.4; transition: transform 160ms ease; }
 b { color: var(--accent); font-weight: 700; }
 p { padding: 20px; color: var(--quiet); }
-#empty { flex: 1; }

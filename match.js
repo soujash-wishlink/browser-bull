@@ -30,17 +30,51 @@ function rate(word, title, address) {
   return address.includes(word) ? 1 : 0;
 }
 
+// The number of letters to change, add, leave out or swap to get from one word to the other.
+function distance(a, b) {
+  const rows = [[...Array(b.length + 1).keys()]];
+  for (let i = 1; i <= a.length; i++) {
+    rows.push([i]);
+    for (let j = 1; j <= b.length; j++) {
+      const change = rows[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1);
+      const isSwap = i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1];
+      rows[i].push(Math.min(change, rows[i - 1][j] + 1, rows[i][j - 1] + 1, isSwap ? rows[i - 2][j - 2] + 1 : Infinity));
+    }
+  }
+  return rows[a.length][b.length];
+}
+
+// Says if a word is another one with a small typo, or its start. In a short word, a typo makes
+// too many other words.
+function isClose(word, other) {
+  const most = word.length >= 8 ? 2 : word.length >= 5 ? 1 : 0;
+  if (most === 0 || word[0] !== other[0]) return false;
+  for (let length = word.length - most; length <= Math.min(other.length, word.length + most); length++) {
+    if (distance(word, other.slice(0, length)) <= most) return true;
+  }
+  return false;
+}
+
+function rateClose(word, title, address) {
+  const exact = rate(word, title, address);
+  if (exact > 0) return exact;
+  return `${title} ${address}`.split(/[^\p{L}\p{N}]+/u).some((part) => isClose(word, part)) ? 0.5 : 0;
+}
+
+// The same as searchTabs, but also with small typos. It is for a search that finds nothing.
+export const searchClose = (tabs, query, hereId) => searchTabs(tabs, query, hereId, rateClose);
+
 // Returns the tabs that have every word, best first. Tabs that fit equally well,
 // and all tabs when nothing is typed, start with the one at the right end of the browser,
 // because new tabs open there. Of two best ones, the one in this window is first.
-export function searchTabs(tabs, query, hereId) {
+export function searchTabs(tabs, query, hereId, rateWord = rate) {
   const isOther = ({ windowId }) => (windowId === hereId ? 0 : 1);
   const words = plain(query).split(/\s+/).filter(Boolean);
   return tabs
     .map((tab) => {
       const title = plain(tab.title ?? "");
       const address = plain(shortAddress(tab.url ?? ""));
-      const rates = words.map((word) => rate(word, title, address));
+      const rates = words.map((word) => rateWord(word, title, address));
       return { tab, score: rates.includes(0) ? -1 : rates.reduce((sum, rate) => sum + rate, 0) };
     })
     .filter(({ score }) => score >= 0)

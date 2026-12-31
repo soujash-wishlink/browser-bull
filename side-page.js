@@ -36,6 +36,26 @@ async function connect(view) {
   });
 }
 
+// A message about a page where Chrome does not let the extension show it. See notice.js.
+const NOTICE_MS = 3000;
+let hideTimer = null;
+let ownWindow = null;
+chrome.windows.getCurrent().then(({ id, type }) => (ownWindow = type === "normal" ? id : null));
+chrome.runtime.onMessage.addListener(({ panelNotice }, sender, answer) => {
+  if (!panelNotice || panelNotice.windowId !== ownWindow) return;
+  let box = document.getElementById("panel-notice");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "panel-notice";
+    box.setAttribute("role", "status");
+    document.body.append(box);
+  }
+  box.textContent = panelNotice.text;
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => box.remove(), NOTICE_MS);
+  answer(true);
+});
+
 // Copies a screenshot if the panel has the keyboard. See copy-picture.js.
 chrome.runtime.onMessage.addListener(({ copyPicture: url }, sender, answer) => {
   if (!url || !document.hasFocus()) return;

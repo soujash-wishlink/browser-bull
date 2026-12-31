@@ -33,7 +33,8 @@ toolbar icon.
   it, and you can drop a tab on it. **+ New window** opens a window that stays behind. From
   full screen on a Mac, it waits in the Dock, and opens in full screen when you click it in
   the list. Drop a tab on it to move the tab to a new window. When you type, the best fit is
-  first. A tab that plays sound has a speaker that turns its sound off and on, a pinned tab
+  first, and small typos are fine. If no open tab fits, the list shows pages from your history and
+  bookmarks, and a search on the web. A tab that plays sound has a speaker that turns its sound off and on, a pinned tab
   has a pin, and tabs of a group have its colour. **Recently closed** at the bottom opens a
   closed tab or window again.
 - **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**
@@ -46,7 +47,7 @@ toolbar icon.
   speed stays for the next videos on the same page. These keys do nothing while you
   type, or without a video. The panel has the same as buttons, under **Multimedia**.
 - **Press Option+D** (Alt+D on Windows and Linux) to download the video of the page in the
-  highest quality, without a question. Messages on the page show the start and the end. Press
+  best quality up to 1080p, without a question. For 4K and 8K, use **Check** in the panel. Messages on the page show the start and the end. Press
   it again to see how far it is. The key does nothing while you type.
 - **Press Option+P** (Alt+P on Windows and Linux) to float the video in a small window that
   stays on top while you use other tabs and apps. Press it again, in any tab, to put the
@@ -79,6 +80,11 @@ There is no build step. When `version` in `manifest.json` changes, for example a
 `git pull`, the extension loads itself again within a few seconds of using Chrome. It
 waits for a save, a recording and a slow tab, and it closes the side panel. After a change without a new
 version, click the reload icon on the extension card.
+
+On Chrome's own pages, such as Settings, Chrome does not let an extension show a message. Then the
+message is in the side panel, or the icon shows ✓ or ! for a moment. Point at the icon to read
+the message. The keys that are not Chrome shortcuts, such as Option+C, do not work there, unless the
+side panel has the keyboard.
 
 ## Full page screenshots
 
@@ -349,7 +355,10 @@ The number is the average of the last 3 seconds, and it updates every second.
   you click Check.
 - **Read your browsing history:** Chrome uses this name for the `tabs` permission.
   Tab search needs it for titles and addresses, and duplicate tabs needs it to see
-  empty new tabs. Enhanced Browser does not read or keep your history.
+  empty new tabs.
+- **Read and change your browsing history** and **bookmarks:** tab search looks there, only
+  when no open tab fits what you type. It changes nothing, and nothing leaves the browser until you
+  open a row.
 
 ## Ideas
 

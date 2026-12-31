@@ -38,7 +38,7 @@ async function render() {
     createRow("Play slower", slower),
     createRow("Normal speed", normal),
     createRow("Float the video on top, or put it back", float),
-    createRow("Download the video in the highest quality", download),
+    createRow("Download the video, up to 1080p", download),
   );
 }
 

@@ -5,7 +5,7 @@ import { collect, openPlayer } from "./parts.js";
 import { findRecordable } from "./record.js";
 import { DOWNLOAD, PLAYER, PROTECTED, UPDATE, createSaver, findConflict } from "./saver.js";
 import { showNotice } from "./notice.js";
-import { findHighest, formatKind, formatSize } from "./size.js";
+import { findForKey, formatKind, formatSize } from "./size.js";
 import { getStreams } from "./streams.js";
 import { canUpdate, update } from "./update.js";
 
@@ -30,13 +30,13 @@ function start(tab) {
   download(tab, { url: tab.url, choose: true });
 }
 
-// Option+D: saves the video in the highest quality, without a question. The messages are on the
+// Option+D: saves the video in up to 1080p, without a question. The messages are on the
 // page, because the panel can be closed. While it saves, the key only tells how far it is.
-async function startHighest(tab) {
-  if (!/^https?:/.test(tab.url)) return;
+async function startFromKey(tab) {
+  if (!/^https?:/.test(tab.url)) return showNotice(tab.id, "No video on this page");
   const saver = saverOf(tab.id);
   const { state } = saver.task;
-  if (saver.pick && state.url === tab.url) return pickHighest(saver, tab, state.choices); // The panel asked already.
+  if (saver.pick && state.url === tab.url) return pickForKey(saver, tab, state.choices); // The panel asked already.
   if (saver.pick) saver.cancel(); // These are the sizes of another page.
   else if (saver.port) {
     const percent = typeof state.percent === "number" ? ` · ${Math.floor(state.percent)}%` : "";
@@ -48,10 +48,11 @@ async function startHighest(tab) {
   download(tab, { url: tab.url, choose: true }, null, true);
 }
 
-function pickHighest(saver, tab, choices) {
-  const choice = findHighest(choices);
-  const { size } = choices[choice];
-  showNotice(tab.id, `Saving ${formatKind(choices[choice])}${size ? `, ${formatSize(choices[choice])}` : ""}`);
+function pickForKey(saver, tab, choices) {
+  const choice = findForKey(choices);
+  const { size, side } = choices[choice];
+  const more = choices.some((other) => other.side > side) ? ". Larger sizes are in the tools" : "";
+  showNotice(tab.id, `Saving ${formatKind(choices[choice])}${size ? `, ${formatSize(choices[choice])}` : ""}${more}`);
   saver.isTold = true;
   saver.pick(choice);
 }
@@ -66,8 +67,8 @@ async function tellEnd(tab, { text, other }) {
 }
 
 // Saves the video with yt-dlp. If it can't use the page, it uses the video lists that
-// the page loaded. The problem is the text of the first try, if this is the second. With isHighest, it asks nothing.
-function download(tab, message, problem = null, isHighest = false) {
+// the page loaded. The problem is the text of the first try, if this is the second. With isFromKey, it asks nothing.
+function download(tab, message, problem = null, isFromKey = false) {
   const { url } = tab;
   const saver = saverOf(tab.id);
   const { task } = saver;
@@ -75,7 +76,7 @@ function download(tab, message, problem = null, isHighest = false) {
   let result = {};
   let onlySound = false;
   let size = ""; // For example " 84 MB".
-  saver.isTold = isHighest; // The end shows on the page.
+  saver.isTold = isFromKey; // The end shows on the page.
   task.set({ running: true, url, text: "Looking for the video…" });
   port.onMessage.addListener(({ choices, seconds, percent, part, file, id, error }) => {
     if (saver.port !== port) return;
@@ -96,7 +97,7 @@ function download(tab, message, problem = null, isHighest = false) {
         port.postMessage({ choice });
       };
       task.set({ running: true, url, choices, seconds, text: "Choose what to save" });
-      if (isHighest) pickHighest(saver, tab, choices);
+      if (isFromKey) pickForKey(saver, tab, choices);
     } else if (file) result = { file, id, text: "Saved to Downloads" };
     else {
       const text = part === "sound" && !onlySound ? "Saving sound" : `Saving${size}`;
@@ -114,7 +115,7 @@ function download(tab, message, problem = null, isHighest = false) {
     saver.port = saver.pick = null;
     if (list.length > 0 && !found?.isProtected) {
       const title = videoTitle(tab.title).slice(0, 300);
-      return download(tab, { streams: list, title, choose: true }, result.text ?? "Failed", isHighest);
+      return download(tab, { streams: list, title, choose: true }, result.text ?? "Failed", isFromKey);
     }
     const { isTold } = saver;
     task.set({ running: false, url, text: "Download failed", ...result });
@@ -197,6 +198,6 @@ async function collectParts(tab) {
 chrome.runtime.onMessage.addListener(({ pageKey }, { tab }) => {
   if (pageKey !== "download") return;
   // The key can come from the panel. Then the tab in front counts.
-  if (tab) startHighest(tab);
-  else chrome.tabs.query({ active: true, lastFocusedWindow: true }).then(([front]) => front && startHighest(front));
+  if (tab) startFromKey(tab);
+  else chrome.tabs.query({ active: true, lastFocusedWindow: true }).then(([front]) => front && startFromKey(front));
 });

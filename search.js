@@ -14,14 +14,14 @@ import {
 } from "./search-windows.js";
 import { orderVideo, videoOf, watchVideos } from "./search-videos.js";
 import { drawClosed, setUpClosed } from "./search-closed.js";
+import { createMoreHeading, createMoreRow, findMore, isMore, openMore } from "./search-more.js";
 import { createDrawing, createIcon, iconOf, renewIcon } from "./search-icons.js";
 import { setUpDrag } from "./search-drag.js";
-import { dropIndex, findLast, groupByWindow, keyNumber, markMatches, neighborOf, searchTabs, shortAddress, siteName } from "./match.js";
+import { dropIndex, findLast, groupByWindow, keyNumber, markMatches, neighborOf, searchClose, searchTabs, shortAddress, siteName } from "./match.js";
 
 const query = document.getElementById("query");
 const list = document.getElementById("list");
 const newWindow = document.getElementById("new-window");
-const empty = document.getElementById("empty");
 let found = [];
 let items = []; // The rows of the found tabs.
 let selected = 0;
@@ -301,13 +301,25 @@ function select(index) {
   query.setAttribute("aria-activedescendant", item?.id ?? "");
 }
 
+let drawing = null; // The last render. Enter waits for it, so that it opens what the user typed.
+let turn = 0;
+function render(keptId, place) {
+  drawing = draw(keptId, place, ++turn);
+  return drawing;
+}
 // Selects the tab with the id, or else the row at the place. Without both, it selects the
 // best fit, or the last used tab, so that Enter alone goes back to it.
-async function render(keptId, place) {
+async function draw(keptId, place, now) {
   const { tabs, groups: tabGroups, names, windowId, frontId, hasOthers } = await open;
   await readKept;
   const keys = await readKeys;
-  const matches = searchTabs(tabs, query.value, windowId);
+  let matches = searchTabs(tabs, query.value, windowId);
+  let more = [];
+  if (matches.length === 0 && isTyped()) {
+    matches = searchClose(tabs, query.value, windowId);
+    more = await findMore(query.value);
+  }
+  if (now !== turn) return; // A newer one is on its way.
   const groups = groupByWindow(matches, tabs, windowId, placeOf);
   for (const group of groups) {
     group.front = tabs.find((tab) => tab.active && tab.windowId === group.id);
@@ -329,15 +341,23 @@ async function render(keptId, place) {
     if (tabGroups.has(groupId)) markGroup(items[i], tabGroups.get(groupId), !named.has(groupId));
     named.add(groupId);
   });
+  for (const entry of more) {
+    const index = found.push(entry) - 1;
+    const row = createMoreRow(entry, fill);
+    row.id = `tab-${index}`;
+    row.addEventListener("mousemove", () => index !== selected && select(index));
+    row.addEventListener("click", () => visitMore(entry, index));
+    row.addEventListener("mousedown", (event) => event.preventDefault()); // The search keeps the keys.
+    items.push(row);
+  }
   drawClosed(query.value);
   list.replaceChildren(
     ...groups.flatMap((group) => {
       const rows = group.tabs.map((tab) => items[found.indexOf(tab)]);
       return [createHeading(group), ...rows];
     }),
+    ...(more.length > 0 ? [createMoreHeading(), ...items.slice(-more.length)] : []),
   );
-  list.hidden = groups.length === 0;
-  empty.hidden = groups.length > 0;
   const first = () => (isTyped() ? matches[0] : findLast(tabs, windowId, frontId))?.id; // The best fit can be in any window.
   const id = keptId ?? (place === undefined ? first() : undefined);
   const kept = found.findIndex((tab) => tab.id === id);
@@ -359,8 +379,25 @@ function goTo(tab) {
 // Enter goes to the tab and ends the search.
 async function jump(tab) {
   if (!tab) return;
+  if (isMore(tab)) {
+    await openPage(tab);
+    return leave();
+  }
   if (!(await openWaiting(tab, () => {}))) goTo(tab);
   leave();
+}
+
+async function openPage(entry) {
+  const { windowId } = await open;
+  await openMore(entry, windowId).catch((error) => console.log("The page did not open:", error));
+  if (own?.type !== "normal") await chrome.windows.update(windowId, { focused: true });
+}
+
+// A click opens the page, and the list stays, as for a tab.
+function visitMore(entry, index) {
+  if (own?.type !== "normal") return jump(entry);
+  select(index);
+  return openPage(entry);
 }
 
 async function openWaiting(tab, onWindow) {
@@ -540,7 +577,7 @@ function useKey(key) {
   const step = { ArrowDown: 1, ArrowUp: -1 }[key];
   if (step) {
     if (found.length > 0) select((selected + step + found.length) % found.length);
-  } else if (key === "Enter") jump(found[selected]);
+  } else if (key === "Enter") drawing.then(() => jump(found[selected]));
   else if (key === "Escape") drag.isBusy() ? drag.cancel() : leave();
   else return false;
   return true;

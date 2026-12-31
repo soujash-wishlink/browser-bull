@@ -10,7 +10,8 @@ function copyTitle(tab) {
 }
 
 async function copyNow(tab) {
-  if (!/^https?:/.test(tab?.url ?? "")) return;
+  if (!tab) return;
+  if (!/^https?:/.test(tab.url ?? "")) return showNotice(tab.id, "Can't copy a link to this page");
   const { name, html, text } = titledLink(tab.title ?? "", cleanLink(tab.url));
   let notice = `Copied: ${name}`;
   try {

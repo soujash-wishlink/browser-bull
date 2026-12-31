@@ -1,7 +1,7 @@
 // Loads the extension again when its folder has a new version, so that nobody has to
 // click reload. It reads only the folder on this computer, not the internet.
 import { showNotice } from "./notice.js";
-import { getSlowTabs } from "./slow.js";
+import { getSlowTabs } from "./slow-badge.js";
 import { isWorking } from "./tasks.js";
 
 const EVERY_MS = 5000;

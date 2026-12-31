@@ -47,3 +47,19 @@ footer button { min-width: 0; padding: 4px 0; background: none; color: var(--qui
 footer button:hover:enabled { background: none; color: var(--ink); }
 [hidden] { display: none !important; }
 #version { padding: 10px 0 8px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 11px; text-align: center; }
+#panel-notice {
+  position: fixed;
+  z-index: 10;
+  bottom: 48px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 9px 16px;
+  border-radius: 18px;
+  background: #1b1b1c;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 6px 24px rgb(0 0 0 / 0.3);
+  color: #f0f0f1;
+  font-size: 13px;
+  text-align: center;
+  transform: translateX(-50%);
+}

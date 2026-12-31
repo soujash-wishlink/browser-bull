@@ -20,9 +20,11 @@ export function findBest(choices) {
   return choices.findIndex(({ side, sound, speed }) => speed || (!sound && side <= 1080));
 }
 
-// The largest picture, or the sound if there is no picture. Returns its place in the list.
-export function findHighest(choices) {
-  const rank = ({ side, sound }) => (sound ? -1 : (side ?? 0));
+// The choice of the download key: the best picture up to 1080p, or else the smallest larger one,
+// or the sound if there is no picture. Returns its place in the list.
+const KEY_SIDE = 1080;
+export function findForKey(choices) {
+  const rank = ({ side, sound }) => (sound ? -Infinity : (side ?? 0) <= KEY_SIDE ? (side ?? 0) : -side);
   return choices.reduce((best, choice, i) => (rank(choice) > rank(choices[best]) ? i : best), 0);
 }
 

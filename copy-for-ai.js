@@ -1,14 +1,11 @@
 // The background part of Copy for AI: the shortcut, and the last click of each tab.
 import { cleanAddress } from "./address.js";
 import {
-  clickKey, COPY_FAILED, countTokens, describePage, formatCopied, NotReadable, NOTICE_MS,
+  clickKey, COPY_FAILED, countTokens, describePage, formatCopied, NotReadable,
 } from "./ai-text.js";
+import { showBadge } from "./badge.js";
 import { withHiddenPage } from "./hidden.js";
 import { showNotice } from "./notice.js";
-import { restoreBadge } from "./slow.js";
-
-const DARK = "#1f1f21";
-const GREY = "#5c5c60"; // The colour of the speed. See background.js.
 
 let isCopying = false;
 
@@ -30,24 +27,6 @@ async function copyForAi(tab) {
   }
   showBadge(tab.id, badge);
   await showNotice(tab.id, notice); // The badge has space for about 4 characters.
-}
-
-// A badge for one tab covers the speed, which is the badge for all tabs.
-const timers = new Map(); // Tab id to timer.
-async function showBadge(tabId, text) {
-  const setColor = (color) => chrome.action.setBadgeBackgroundColor({ tabId, color });
-  clearTimeout(timers.get(tabId));
-  const clear = async () => {
-    timers.delete(tabId);
-    if (!(await restoreBadge(tabId))) await setColor(GREY);
-  };
-  timers.set(tabId, setTimeout(() => clear().catch(() => {}), NOTICE_MS));
-  try {
-    await setColor(DARK);
-    await chrome.action.setBadgeText({ tabId, text });
-  } catch {
-    // The tab is closed.
-  }
 }
 
 chrome.commands.onCommand.addListener((command, tab) => {
