@@ -37,11 +37,11 @@ toolbar icon.
   bookmarks, and a search on the web. A tab that plays sound has a speaker that turns its sound off and on, a pinned tab
   has a pin, and tabs of a group have its colour. **Recently closed** at the bottom opens a
   closed tab or window again.
-- **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy Screen as Text**
-  in the panel, to copy what is on the screen as short text. Paste it into any AI chat
+- **Press Option+Shift+C** (Alt+Shift+C on Windows and Linux), or click **Copy screen text**
+  under **Shortcuts** in the panel, to copy what is on the screen as short text. Paste it into any AI chat
   instead of a screenshot. See [Copy for AI](#copy-for-ai).
-- **Press Option+M** (Alt+M on Windows and Linux), or click **Marker** in the panel, to put
-  numbered marks on the page. See [Marker](#marker).
+- **Press Option+M** (Alt+M on Windows and Linux), or click **Mark page** under **Shortcuts**
+  in the panel, to put numbered marks on the page. See [Marker](#marker).
 - **Press Option with `>` or `<`** (Alt on Windows and Linux) to play the video on the
   page faster or slower, from 0.25x to 3x. **Option+0** is the normal speed. The
   speed stays for the next videos on the same page. These keys do nothing while you
@@ -53,7 +53,7 @@ toolbar icon.
   stays on top while you use other tabs and apps. Press it again, in any tab, to put the
   video back. If the video is in a frame from another site, click it first. On YouTube, the
   browser does not float the video by itself when you go to another tab.
-- **The keys** are under **Shortcuts** in the panel. Click **Change** to see all of them and
+- **The keys** are under **Shortcuts** in the panel. The first three rows also work with a click. Click **Change** to see all of them and
   to change them.
 
 To have the side panel on the left, open Chrome's settings, **Appearance**, **Side panel
@@ -93,8 +93,8 @@ Nothing leaves the computer.
 
 - Keep the tab in front until it is finished. It takes about half a second for
   each screen. Press the key again to stop it.
-- **Full page screenshot** in the side panel does the same. It shows the percent, and
-  **Stop** ends it. While the panel is open, the page and its picture are narrower.
+- **Screenshot page**, under **Shortcuts** in the side panel, does the same. It shows the
+  percent, and a click on it stops it. While the panel is open, the page and its picture are narrower.
 - Bars that stay on the screen show once, at the top. Bars at the bottom, such as
   cookie messages, are left out.
 - The picture goes to the clipboard, not to a file. Chrome needs the keyboard in the page or in

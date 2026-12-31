@@ -49,11 +49,6 @@ svg {
 .tile:hover:enabled { border-color: var(--quiet); background: none; }
 .tile kbd { justify-self: end; background: none; color: var(--quiet); }
 .tile span { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* The three cards at the top. Their names can have two lines. */
-#quick { grid-template-columns: repeat(3, 1fr); }
-#quick .tile { align-content: start; }
-#quick .tile kbd { min-width: 0; max-width: 100%; overflow: hidden; padding: 0; text-overflow: ellipsis; }
-#quick .tile span { display: -webkit-box; line-height: 1.3; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 /* The cards of the developer: two by two, with their details below all of them. */
 .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 8px; }
 .tool {
@@ -92,11 +87,8 @@ svg {
 #speed-row b { width: auto; font-size: 15px; font-weight: 500; line-height: 24px; }
 #speed-row b.bad { color: var(--wrong); }
 .tile:disabled { opacity: 0.5; }
-.stop { display: none; }
-.running .stop { display: block; fill: var(--accent); }
-.running > svg:not(.stop) { display: none; }
-.done .tick, .tile.done .tick { display: block; animation: pop 0.25s ease-out; }
-.done .row > svg:not(.tick), .tile.done > svg:not(.tick) { display: none; }
+.done .tick { display: block; animation: pop 0.25s ease-out; }
+.done .row > svg:not(.tick) { display: none; }
 @keyframes pop { from { transform: scale(0.7); } }
 section .row > svg, section .text { transition: opacity 0.2s; }
 .unlikely .row > svg, .unlikely .text { opacity: 0.5; }
@@ -171,10 +163,19 @@ progress:indeterminate {
 /* Two cards side by side, or one below the other if they do not fit. */
 .keys { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
 .keys .card { display: block; flex: 1 1 0; min-width: max-content; margin: 0; padding: 4px 12px; }
-.keys .card div { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 34px; }
-.keys .card div + div { border-top: 1px solid var(--line); }
+.keys dl { display: block; }
+.keys dl div, .keys button { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 34px; }
+.keys dl div + div, .keys button + * { border-top: 1px solid var(--line); }
 .keys dt { color: var(--ink); }
-.keys dd { display: flex; gap: 4px; }
+.keys dd, .keys [data-key] { display: flex; gap: 4px; }
+/* The first rows also work with a click. */
+.keys button { position: relative; width: 100%; min-width: 0; padding: 0; border-radius: 0; background: none; font-size: 12px; font-weight: 400; text-align: left; }
+.keys button:hover:enabled { background: none; }
+.keys button:hover:enabled > :first-child { text-decoration: underline; text-underline-offset: 3px; }
+.keys button:disabled { color: inherit; opacity: 0.5; }
+.keys .note { position: absolute; inset: 0; display: flex; align-items: center; line-height: 1.2; }
+.keys button:has(.note:not(:empty)) > :not(.note) { visibility: hidden; }
+.keys .done .note { color: var(--good); }
 .keys kbd { min-width: 22px; padding: 2px 6px; }
 kbd {
   min-width: 30px;

@@ -1,16 +1,14 @@
-// The Full page screenshot button of the panel. See screenshot.js.
+// The Screenshot page row of the panel. See screenshot.js.
 import { NOTICE_MS } from "./ai-text.js";
 
 export function setUpScreenshotButton(getPage) {
   const button = document.getElementById("screenshot");
-  const line = document.getElementById("screenshot-status");
-  const name = line.textContent;
+  const note = button.querySelector(".note");
   let isRunning = false;
   let timer = null;
 
-  function draw(text = name, isDone = false) {
-    line.textContent = button.title = text;
-    button.classList.toggle("running", isRunning);
+  function draw(text = "", isDone = false) {
+    note.textContent = button.title = text;
     button.classList.toggle("done", isDone);
     button.disabled = !isRunning && !/^https?:/.test(getPage().url);
   }
@@ -34,6 +32,6 @@ export function setUpScreenshotButton(getPage) {
   chrome.runtime.sendMessage({ screenshot: "state" }).then((state) => state && show(state));
   // For another page. A running one, or its result, stays as it is.
   return () => {
-    if (line.textContent === name) draw();
+    if (!note.textContent) draw();
   };
 }

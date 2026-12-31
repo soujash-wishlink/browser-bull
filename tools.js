@@ -265,8 +265,8 @@ chrome.tabs.onUpdated.addListener((id, { url, title, status }) => {
 });
 setUpSide("tools");
 
-// The keys that are set in Chrome now, with short names. The two cards at the top show
-// their own keys.
+// The keys that are set in Chrome now, with short names. The rows that are buttons are in
+// the page already.
 const KEYS = {
   _execute_action: "Open tools",
   "search-tabs": "Search tabs",
@@ -283,24 +283,27 @@ const VIDEO_KEYS = {
 Promise.all([chrome.commands.getAll(), fixedKeys(), videoKeys()]).then(([commands, fixed, video]) => {
   const keyOf = (name) =>
     commands.find((command) => command.name === name)?.shortcut || fixed[name] || video[name] || "–";
+  const signs = (name) =>
+    splitKeys(keyOf(name)).map((text) => {
+      const key = document.createElement("kbd");
+      key.textContent = text;
+      return key;
+    });
   const draw = (id, names) => {
     for (const [name, label] of Object.entries(names)) {
       const row = document.createElement("div");
       const term = document.createElement("dt");
       const value = document.createElement("dd");
       term.textContent = label;
-      for (const text of splitKeys(keyOf(name))) {
-        const key = document.createElement("kbd");
-        key.textContent = text;
-        value.append(key);
-      }
+      value.append(...signs(name));
       row.append(term, value);
       byId(id).append(row);
     }
   };
   draw("browser-keys", KEYS);
   draw("video-keys", VIDEO_KEYS);
-  for (const key of document.querySelectorAll("[data-key]")) key.textContent = keyOf(key.dataset.key);
+  for (const key of document.querySelectorAll("kbd[data-key]")) key.textContent = keyOf(key.dataset.key);
+  for (const keys of document.querySelectorAll("span[data-key]")) keys.append(...signs(keys.dataset.key));
 });
 
 byId("shortcuts").addEventListener("click", () => {

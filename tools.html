@@ -12,28 +12,7 @@
       <a href="search.html#tools">Tabs</a>
     </nav>
     <main>
-    <div id="quick" class="tiles">
-      <button id="screenshot" class="tile" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5M12 8v8m-3-3l3 3 3-3"/></svg>
-        <svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7.5h9v9h-9z"/></svg>
-        <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-        <kbd data-key="screenshot"></kbd>
-        <span id="screenshot-status" role="status">Full page screenshot</span>
-      </button>
-      <button id="ai" class="tile" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v10h-8l-4 3.5v-3.5H5zM8.5 9h7M8.5 12h4.5"/></svg>
-        <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-        <kbd data-key="copy-for-ai"></kbd>
-        <span id="ai-status" role="status">Copy Screen as Text</span>
-      </button>
-      <button id="marker" class="tile" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.2-4.7L16.2 4.3a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L9.2 18.3zM14 6.5l3.5 3.5"/></svg>
-        <kbd data-key="marker"></kbd>
-        <span>Marker</span>
-      </button>
-    </div>
-
-    <!-- Each of the other tools is one section. -->
+    <!-- Each tool is one section. -->
     <section>
       <div class="row">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17.5a8.5 8.5 0 1 1 15 0M12 13.5l4-4.5"/></svg>
@@ -226,7 +205,24 @@
         <button id="shortcuts" type="button">Change</button>
       </div>
       <div class="keys">
-        <dl id="browser-keys" class="card"></dl>
+        <div class="card">
+          <!-- These rows are buttons too. The note covers the row while it has text. -->
+          <button id="screenshot" type="button">
+            <span>Screenshot page</span>
+            <span data-key="screenshot"></span>
+            <span class="note" role="status"></span>
+          </button>
+          <button id="ai" type="button">
+            <span>Copy screen text</span>
+            <span data-key="copy-for-ai"></span>
+            <span class="note" role="status"></span>
+          </button>
+          <button id="marker" type="button">
+            <span>Mark page</span>
+            <span data-key="marker"></span>
+          </button>
+          <dl id="browser-keys"></dl>
+        </div>
         <dl id="video-keys" class="card"></dl>
       </div>
     </section>

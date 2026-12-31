@@ -37,4 +37,5 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
+- **Shorter top of the tools:** the screenshot, the screen text and the marker are rows under **Shortcuts**, with plain names. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.
