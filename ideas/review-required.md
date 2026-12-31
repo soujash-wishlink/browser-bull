@@ -37,11 +37,4 @@ Ideas to try one by one. After trying one, move its line to [accepted](accepted.
 
 ## Panel
 
-- **Screenshot to the clipboard:** `Option+S` copies the full page screenshot instead of saving a file. Built, being tried now.
 - **Hide the number:** turn off the speed on the icon when it distracts.
-- **An answer to every key:** on Chrome's own pages, the message is in the panel or as a sign on the icon. Built, being tried now.
-- **Download key up to 1080p:** `Option+D` no longer takes 4K or 8K by itself. Built, being tried now.
-
-## Tab search
-
-- **Never a dead end:** history, bookmarks and a web search when no open tab fits, and small typos. Built, being tried now.

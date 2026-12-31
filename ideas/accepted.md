@@ -86,4 +86,7 @@ Tried, useful and kept.
 - **Recently closed:** a part below the tabs that opens closed tabs in your window, and closed windows again.
 - **Sound, pins and groups in Tabs:** a speaker that mutes a tab, a pin, and the colours of the groups.
 - **Active tab of a folded window:** on a line of its own below the name of the window.
-- **Download key:** `Option+D` saves the video in the highest quality.
+- **Download key:** `Option+D` saves the video in up to 1080p. Larger sizes are under **Check**.
+- **Screenshot to the clipboard:** `Option+S` copies the full page screenshot instead of saving a file.
+- **Never a dead end in Tabs:** history, bookmarks and a web search when no open tab fits, and small typos.
+- **An answer to every key:** on Chrome's own pages, the message is in the panel or as a sign on the icon.
